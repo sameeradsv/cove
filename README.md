@@ -1,8 +1,8 @@
 # Cove
 
-Cove is an interactive 3D home and interior design viewer. The current model shows the W-07 residence, including room layouts, furniture, joinery, ceiling fixtures, and adjustable lighting.
+Cove is an interactive 3D home and interior design viewer. The current model, T11 2707, includes room layouts, furniture, joinery, ceiling fixtures, and adjustable lighting.
 
-[Open the viewer](https://sameeradsv.github.io/cove/)
+[Open T11 2707](https://sameeradsv.github.io/cove/)
 
 ## Controls
 
