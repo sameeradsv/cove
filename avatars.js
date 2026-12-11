@@ -2,21 +2,25 @@
   "use strict";
 
   const avatars = [
-    {id:"woman", name:"Mira", height:1.65, skin:"#b87959", shirt:"#63684d", pants:"#3c3f3c", hair:"#302620", style:"bun", outfit:"jacket", top:"#ded4be", shoes:"#dad4c6", build:.94},
-    {id:"man", name:"Arun", height:1.76, skin:"#a76b4d", shirt:"#335c63", pants:"#363d49", hair:"#241f1d", style:"swept", outfit:"jacket", top:"#ddd9cf", shoes:"#c5c9c2", build:1.05},
-    {id:"nina", name:"Nina", height:1.60, skin:"#d59a7c", shirt:"#a45e4e", pants:"#455369", hair:"#60392d", style:"bob", outfit:"knit", top:"#e4b397", shoes:"#e4d9c6", build:.89},
-    {id:"dev", name:"Dev", height:1.82, skin:"#84523e", shirt:"#ab855b", pants:"#343f39", hair:"#211b1b", style:"crop", outfit:"jacket", top:"#333c37", shoes:"#c6bfb1", build:1.10},
-    {id:"leela", name:"Leela", height:1.70, skin:"#975e45", shirt:"#376864", pants:"#685647", hair:"#2c2321", style:"braid", outfit:"knit", top:"#7caaa0", shoes:"#e2d3be", build:.96},
-    {id:"sam", name:"Sam", height:1.73, skin:"#c38865", shirt:"#64617e", pants:"#474d49", hair:"#46302a", style:"wave", outfit:"jacket", top:"#e3d9c7", shoes:"#d0c8ba", build:1.00}
+    {id:"woman", name:"Mira", height:1.65, skin:"#b87959", shirt:"#63684d", pants:"#3c3f3c", hair:"#302620", style:"bun", outfit:"jacket", top:"#ded4be", shoes:"#dad4c6", build:.94, fit:.93},
+    {id:"man", name:"Arun", height:1.76, skin:"#a76b4d", shirt:"#335c63", pants:"#363d49", hair:"#241f1d", style:"swept", outfit:"jacket", top:"#ddd9cf", shoes:"#c5c9c2", build:1.05, fit:1},
+    {id:"nina", name:"Nina", height:1.60, skin:"#d59a7c", shirt:"#a45e4e", pants:"#455369", hair:"#60392d", style:"bob", outfit:"knit", top:"#e4b397", shoes:"#e4d9c6", build:.89, fit:1.25},
+    {id:"dev", name:"Dev", height:1.82, skin:"#84523e", shirt:"#ab855b", pants:"#343f39", hair:"#211b1b", style:"crop", outfit:"jacket", top:"#333c37", shoes:"#c6bfb1", build:1.10, fit:1.10},
+    {id:"leela", name:"Leela", height:1.70, skin:"#975e45", shirt:"#376864", pants:"#685647", hair:"#2c2321", style:"braid", outfit:"knit", top:"#7caaa0", shoes:"#e2d3be", build:.96, fit:.87},
+    {id:"sam", name:"Sam", height:1.73, skin:"#c38865", shirt:"#64617e", pants:"#474d49", hair:"#46302a", style:"wave", outfit:"jacket", top:"#e3d9c7", shoes:"#d0c8ba", build:1.00, fit:1.15}
   ];
   const get = id => avatars.find(avatar => avatar.id === id) || avatars[0];
   const meshes = new WeakMap();
 
   function buildAvatar(avatar) {
     const mesh = [];
-    const {skin,shirt,pants,hair,shoes,build} = avatar;
+    const {skin,shirt,pants,hair,shoes,build,fit} = avatar;
+    const pigments=new Map();
+    function pigment(color){
+      if(!pigments.has(color))pigments.set(color,[1,3,5].map(index=>parseInt(color.slice(index,index+2),16)));
+      return pigments.get(color);
+    }
     function surface(color,rings,sides=12) {
-      const rgb = [1,3,5].map(index => parseInt(color.slice(index,index+2),16));
       const points=rings.map(([y,rx,rz,x=0,z=0])=>Array.from({length:sides},(_,i)=>{
         const angle=i*2*Math.PI/sides;
         return [x+Math.sin(angle)*rx,y,z+Math.cos(angle)*rz];
@@ -34,7 +38,7 @@
           edge[0]*vertical[1]-edge[1]*vertical[0]
         ];
         const length=Math.hypot(...normal);
-        if(length>.0000001)mesh.push({vertices,normal:normal.map(value=>value/length),rgb});
+        if(length>.0000001)mesh.push({vertices,normal:normal.map(value=>value/length),rgb:pigment(typeof color==="function"?color(i,sides):color)});
       }
     }
     function oval(color,x,y,z,rx,ry,rz,sides=10){
@@ -42,21 +46,21 @@
       surface(color,angles.map(angle=>[y+Math.sin(angle)*ry,Math.max(.0003,Math.cos(angle)*rx),Math.max(.0003,Math.cos(angle)*rz),x,z]),sides);
     }
     function detail(color,vertices){
-      mesh.push({vertices,normal:[0,0,1],rgb:[1,3,5].map(index=>parseInt(color.slice(index,index+2),16))});
+      mesh.push({vertices,normal:[0,0,1],rgb:pigment(color)});
     }
     for(const side of [-1,1]){
-      const x=side*.104*build, step=side*.037;
+      const x=side*.109*build, step=side*.043;
       const sole=[[.017,.065,.116,x,.047+step],[.033,.071,.121,x,.049+step],[.049,.068,.118,x,.049+step]];
       surface("#e2dbcd",sole);
       surface(shoes, [sole[2],[.077,.067,.117,x,.049+step],[.111,.059,.095,x,.039+step],[.139,.051,.057,x,step],[.149,.001,.001,x,step]]);
-      surface(pants,[[.122,.057,.054,x,step],[.183,.067,.062,x,step],[.45,.075,.073,x,step*.72],[.542,.086,.08,x,step*.55],[.771,.100*build,.100,x,0],[.906,.095*build,.092,x*.86,0]],14);
+      surface(pants,[[.122,.057*fit,.054,x,step],[.183,.067*fit,.062,x,step],[.45,.075*fit,.073,x,step*.72],[.542,.086,.08,x,step*.55],[.771,.100*build,.100,x,0],[.906,.095*build,.092,x*.86,0]],14);
       for(const [y,z] of [[.108,.129],[.118,.114]]){
         detail("#f1eee6",[[x-.026,y,z+step],[x+.026,y+.001,z+step],[x+.024,y+.005,z+step],[x-.025,y+.004,z+step]]);
       }
-      const arm=side*.217*build;
+      const arm=side*.205*build;
       oval(skin,arm+side*.043,.855,.041,.034,.060,.026);
       oval(skin,arm+side*.018,.863,.064,.013,.027,.013);
-      surface(shirt,[[.918,.036,.041,arm+side*.043,.029],[.954,.043,.043,arm+side*.047,.015],[1.08,.048,.050,arm+side*.065,-.004],[1.23,.057,.060,arm+side*.046,-.005],[1.338,.067,.070,arm+side*.021,-.010],[1.424,.059,.061,arm-side*.008,-.008],[1.452,.018,.021,arm-side*.022,-.008]]);
+      surface(shirt,[[.918,.036,.041,arm+side*.043,.029],[.954,.043,.043,arm+side*.047,.015],[1.08,.048,.050,arm+side*.065,-.004],[1.23,.057,.060,arm+side*.046,-.005],[1.338,.066,.067,arm+side*.009,-.010],[1.410,.060,.062,arm-side*.013,-.008],[1.447,.021,.027,arm-side*.034,-.008]]);
       surface(avatar.top,[[.915,.035,.040,arm+side*.043,.029],[.929,.037,.041,arm+side*.044,.026]],10);
     }
     surface(pants,[[.785,.168*build,.096],[.869,.182*build,.109],[.96,.172*build,.101],[1,.151*build,.088]],16);
@@ -177,7 +181,12 @@
         draw();
         if(angle!==target)queue();
       }
-      const turn=amount=>{target+=amount;queue();};
+      const turn=amount=>{
+        target+=amount;
+        if(reduced.matches){angle=target;draw();return;}
+        if(pointer===null){angle+=(target-angle)*.32;draw();}
+        queue();
+      };
       for (const option of avatars) {
         const button = document.createElement("button");
         button.type="button";button.className="pick";button.dataset.avatar=option.id;
@@ -187,7 +196,7 @@
         button.addEventListener("click",()=>{
           avatar=option; field.value=option.id;
           for (const choice of choices.children) choice.setAttribute("aria-pressed",String(choice===button));
-          queue();
+          draw();
         });
         choices.append(button);
       }
