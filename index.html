@@ -2431,14 +2431,12 @@ function validDesign(value) {
 }
 
 function saveFinishes() {
-  if(!mayDesign)return;
   finishRevision++;
   recordDesignChange();
   renderPalettePanel();
   redraw();
 }
 function editDesign(applyEdit, area=paletteArea.value) {
-  if(!mayDesign)return;
   const inherited=designFor(area);
   const design={palette:inherited.palette,variants:Object.fromEntries(Object.entries(inherited.variants).map(([id,picks])=>[id,[...picks]]))};
   applyEdit(design);
@@ -2449,11 +2447,9 @@ function editDesign(applyEdit, area=paletteArea.value) {
 function renderPalettePanel() {
   const design = designFor(paletteArea.value);
   paletteChoice.value = design.palette;
-  paletteChoice.disabled = !mayDesign;
   const palette = coordinatedPalettes[design.palette];
   const picks = design.variants[design.palette] || [];
   const resolvedShades = shadesFor(design);
-  shufflePalette.hidden = resetPalette.hidden = !mayDesign;
   shufflePalette.disabled = !palette.shades.length;
   resetPalette.disabled = !roomDesigns.has(paletteArea.value);
   paletteSwatches.replaceChildren();
@@ -2470,7 +2466,6 @@ function renderPalettePanel() {
     sample.setAttribute("aria-hidden", "true");
     options.forEach(([name], index) => shade.add(new Option(name,index)));
     shade.value = picks[role] || 0;
-    shade.disabled = !mayDesign;
     sample.style.backgroundColor = resolvedShades[role][1];
     shade.addEventListener("change", () => {
       const value = Number(shade.value);
@@ -2496,7 +2491,6 @@ shufflePalette.addEventListener("click", () => editDesign(design => {
   });
 }));
 resetPalette.addEventListener("click", () => {
-  if(!mayDesign)return;
   roomDesigns.delete(paletteArea.value);
   saveFinishes();
   paletteChoice.focus();
@@ -3091,7 +3085,7 @@ function updateRoomLabels(right, up, verticalScale) {
 
 
 const coveProfile = JSON.parse(document.querySelector("#cove-session").textContent);
-const mayDesign = coveProfile?.role === "admin";
+const canPublishDesign = coveProfile?.role === "admin";
 let walkProfile = coveProfile ? {name:coveProfile.name,avatar:coveProfile.avatar} : null;
 let interactionPoints = [];
 let activeInteraction = null;
@@ -3301,7 +3295,11 @@ const walkSaveButton=document.querySelector("#walk-publish");
 const currentProfileLabel=document.querySelector("#scene-profile");
 const noDesignLabel=document.querySelector("#palette-access");
 function recordDesignChange(){
-  if(!mayDesign)return;
+  if(!canPublishDesign){
+    walkDesignStatus.hidden=false;
+    walkDesignStatus.textContent="Private preview";
+    return;
+  }
   designDirty=true;
   for(const button of [saveDesignButton,walkSaveButton])button.disabled=false;
   designStatus.textContent="Draft changes";
@@ -3318,7 +3316,7 @@ function loadSharedDesign(){
   for(const [key,pattern] of Object.entries(published.patterns||{}))wardrobeDesigns.set(key,pattern);
 }
 async function publishDesign(){
-  if(!mayDesign||!designDirty)return;
+  if(!canPublishDesign||!designDirty)return;
   for(const button of [saveDesignButton,walkSaveButton])button.disabled=true;
   designStatus.textContent=walkDesignStatus.textContent="Publishing…";
   try{
@@ -3408,15 +3406,14 @@ function visibleRoomInteractions(){
   const room=walk.active?walk.room?.id:focusedRoom?.id||joineryLightRooms[subject];
   if(!room)return [];
   const selected=walk.active?null:joinery.find(item=>item.id===subject);
-  return interactionPoints.filter(point=>point.room===room&&(!selected||(point.type==="door"&&point.key===selected.id)||(selected.id==="kids"&&point.type==="mirror"))&&
-    (mayDesign||point.type!=="furniture"));
+  return interactionPoints.filter(point=>point.room===room&&(!selected||(point.type==="door"&&point.key===selected.id)||(selected.id==="kids"&&point.type==="mirror")));
 }
 function openRoomActions(){
   activeInteraction={type:"room",label:walk.room?.name||focusedRoom?.name||"Room"};
   sceneTitle.textContent=activeInteraction.label;sheetBody.replaceChildren();sceneSheet.hidden=false;
   const items=visibleRoomInteractions();
   for(const item of items)action(item.label,()=>openInteraction(item));
-  if(mayDesign&&walk.room)action("Room finishes",()=>openInteraction({type:"finishes",label:"Room finishes",room:walk.room.id}));
+  if(walk.room)action("Room finishes",()=>openInteraction({type:"finishes",label:"Room finishes",room:walk.room.id}));
   if(!items.length)statusText("Use the room picker to visit another space.");
 }
 function openInteraction(point){
@@ -3432,12 +3429,10 @@ function openInteraction(point){
     chooseItem("Doors",options,sliding||current==="closed"?current:"open-left",value=>{
       doorOverrides.set(key,value);updateCollision();redraw();
     });
-    if(mayDesign){
-      const original=robotScene.boxes.find(box=>box.joinery===key&&box.doorPattern)?.doorPattern;
-      if(original)chooseItem("Door pattern",patternOptions,wardrobeDesigns.get(key)||original,value=>{
-        wardrobeDesigns.set(key,Number(value));recordDesignChange();rebuildDesign();
-      });
-    }
+    const original=robotScene.boxes.find(box=>box.joinery===key&&box.doorPattern)?.doorPattern;
+    if(original)chooseItem("Door pattern",patternOptions,wardrobeDesigns.get(key)||original,value=>{
+      wardrobeDesigns.set(key,Number(value));recordDesignChange();rebuildDesign();
+    });
   }else if(type==="mirror"){
     action(mirrorOpen?"Retract mirror":"Pull out mirror",()=>{mirrorButton.click();openInteraction(point);});
   }else if(type==="rack"){
@@ -3451,12 +3446,11 @@ function openInteraction(point){
   }else if(type==="light"||type==="lights"){
     for(const circuit of lightingCircuits.filter(circuit=>type==="light"?circuit.id===key:circuit.zone===key))circuitUI(circuit);
   }else if(type==="platform"){
-    if(!mayDesign){statusText(platformOptions[platformDesigns.get(key)]?.label||"Original platform finish");return;}
     chooseItem("Platform material",[["","Original"],...Object.entries(platformOptions).map(([id,style])=>[id,style.label])],platformDesigns.get(key)||"",value=>{
       if(value)platformDesigns.set(key,value);else platformDesigns.delete(key);
       finishRevision++;recordDesignChange();redraw();
     });
-  }else if(type==="furniture"&&mayDesign){
+  }else if(type==="furniture"){
     const layout=furnitureDesigns.get(key)||{x:0,z:0,shape:"original"};
     function update(delta){furnitureDesigns.set(key,{...layout,...delta});recordDesignChange();rebuildDesign();openInteraction(point);}
     if(shapeFurniture.has(key)){
@@ -3469,7 +3463,7 @@ function openInteraction(point){
       }
     }
     action("Reset to original",()=>{furnitureDesigns.delete(key);recordDesignChange();rebuildDesign();openInteraction(point);});
-  }else if(type==="finishes"&&mayDesign){
+  }else if(type==="finishes"){
     const room=point.room,current=designFor(room);
     chooseItem("Scheme",Object.entries(coordinatedPalettes).map(([id,value])=>[id,value.label]),current.palette,palette=>{
       editDesign(design=>{design.palette=palette;},room);
@@ -3511,11 +3505,11 @@ function updateHotspots(right,up,back,eye,scale,orthographic){
   }
 }
 function initSceneUI(){
-  currentProfileLabel.textContent=coveProfile ? coveProfile.name+" · "+(mayDesign?"Admin":"Visitor") : "Public preview · Visitor";
+  currentProfileLabel.textContent=coveProfile ? coveProfile.name+" · "+(canPublishDesign?"Admin":"Visitor") : "Public preview · Visitor";
   document.querySelector("#sign-out").hidden=!coveProfile;
-  adminTools.hidden=!mayDesign;walkSaveButton.hidden=!mayDesign;
+  adminTools.hidden=!canPublishDesign;walkSaveButton.hidden=!canPublishDesign;
   saveDesignButton.disabled=walkSaveButton.disabled=true;
-  noDesignLabel.textContent=mayDesign?"Floor tiles stay white.":"Published design · Floor tiles stay white.";
+  noDesignLabel.textContent=canPublishDesign?"Floor tiles stay white.":"Private preview · Your edits reset on reload. Floor tiles stay white.";
   for(const room of roomViews)walkRoom.add(new Option(room.name,room.id));
   for(const point of interactionPoints){
     const hotspot=document.createElement("button");hotspot.type="button";hotspot.className="scene-hotspot";

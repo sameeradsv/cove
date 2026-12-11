@@ -13,11 +13,11 @@ Cove is an interactive 3D home and interior design viewer for T11 2707.
 
 ## Authentication and shared design
 
-The public GitHub Pages preview has visitor access to the walkthrough and room interactions. GitHub Pages serves only static files.
+The public GitHub Pages preview has visitor access to the walkthrough, room interactions, and private design previews. GitHub Pages serves only static files.
 
-The separate Cove server offers two roles. Visitors enter a username and select an avatar. The admin signs in as **admin** with a configured password. Only an authenticated admin can change or publish design settings.
+The separate Cove server offers two roles. Visitors enter a username and select an avatar. The admin signs in as **admin** with a configured password. Only an authenticated admin can publish changes for everyone.
 
-The admin can draft room schemes and colors, switch wardrobe door patterns, compare granite and quartz platform finishes, choose visible cabinet edge shapes, and nudge selected furniture. **Publish design** saves the shared design on the Cove server, where visitors see it when they open or refresh the viewer. A stale draft must be reloaded before it can overwrite a newer publication.
+Visitors and admins can try room schemes and colors, wardrobe door patterns, granite and quartz platform finishes, cabinet edge shapes, and selected furniture positions. Visitor previews reset when the page reloads. **Publish design** saves the shared design on the Cove server, where visitors see it when they open or refresh the viewer. A stale draft must be reloaded before it can overwrite a newer publication.
 
 ## Run the authenticated edition
 
@@ -38,7 +38,6 @@ For family access over the internet, deploy this same server behind HTTPS with p
 2. Connect in-scene objects to wardrobe, bed, mirror, rack, and lighting controls.
 3. Keep backing configuration separate from temporary interactions. Require server-validated admin sessions and save shared design revisions.
 4. Extend the design editor as measured kitchen and utility layouts arrive. Add dimensional validation for more furniture placement and finish options before using model values for fabrication.
-
 5. Add visitor screenshot export with a companion configuration spec. Include the published revision, room, camera, temporary lighting and furniture states, and the selected finishes, materials, and patterns. Keep export separate from shared publication.
 
 Fixture positions, avatars, and dimensions are illustrative.
