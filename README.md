@@ -11,6 +11,7 @@ Cove is an interactive 3D home and interior design viewer. The current model, T1
 - Open **Lighting** to choose the time of day, or switch the fixed 3000 K warm and 5000 K cool circuits independently.
 - Open **Japandi palettes** to choose a scheme for the whole home or a room. Choose individual material shades, including wardrobe fronts, or use **Shuffle shades**. Room choices are saved in the browser. White floor tiles stay fixed across palettes.
 - Use **Save image** to download a PNG of the current model view.
+- On touchscreens, drag with one finger to orbit, drag with two fingers to pan, and pinch to zoom. On narrow screens, **View options** also holds auto-rotate, wireframe, and image export.
 
 ## Run locally
 

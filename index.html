@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>T11 2707</title>
 <style>
   :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #242b26; background: #f6f5f0; }
@@ -14,7 +14,13 @@
   :root[data-theme="dark"] .notice p { background: #29322e; }
   :root[data-theme="dark"] .room-label { background: #212b27ef; color: #f1f2eb; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; }
+  :root {
+    --left-inset: env(safe-area-inset-left, 0px);
+    --right-inset: env(safe-area-inset-right, 0px);
+    --top-inset: env(safe-area-inset-top, 0px);
+    --bottom-inset: env(safe-area-inset-bottom, 0px);
+  }
+  body { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); }
   header { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; }
   h1 { margin: 0; font-size: clamp(18px, 3vw, 24px); font-weight: 650; }
   nav { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -27,7 +33,7 @@
   button[aria-pressed="true"] { color: #fff; border-color: #244839; background: #244839; }
   button:hover:not([aria-pressed="true"]) { background: #edf1eb; }
   :focus-visible { outline: 3px solid #48785e; outline-offset: 2px; }
-  main { position: relative; min-height: 220px; overflow: hidden; background: #e9eee9; border-block: 1px solid #c7cdc2; }
+  main { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #e9eee9; border-block: 1px solid #c7cdc2; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   canvas[data-mode="pan"] { cursor: move; }
   canvas:active { cursor: grabbing; }
@@ -36,17 +42,22 @@
   .room-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .room-label { position: absolute; top: 0; left: 0; border-radius: 4px; padding: 2px 5px; background: #fffef5e8; color: #242b26; white-space: nowrap; font-size: clamp(8px, 1vw, 12px); font-weight: 650; }
   .notice p { padding: 12px 16px; border-radius: 8px; margin: 0; background: #fff; }
-  header { --control: 28px; position: relative; z-index: 2; padding: 2px 6px; gap: 3px 6px; font-size: 12px; }
+  header { --control: 28px; position: relative; z-index: 2; padding: calc(2px + var(--top-inset)) calc(6px + var(--right-inset)) 2px calc(6px + var(--left-inset)); gap: 3px 6px; font-size: 12px; }
   header h1 { font-size: 13px; }
   header button, header select, summary.icon { min-height: var(--control); min-width: var(--control); padding: 2px 6px; border-radius: 4px; }
   header select { min-width: 0; max-width: min(100%, 234px); }
-  .toolbar-actions { display: flex; align-items: center; gap: 3px; margin-left: auto; }
+  .toolbar-actions, .aux-tools { display: flex; align-items: center; gap: 3px; }
+  .toolbar-actions { margin-left: auto; }
+  .aux-label { display: none; }
+  #secondary-view-tools .aux-tools { flex-wrap: wrap; }
+  #secondary-view-tools .aux-label { display: inline; font-size: 12px; }
+  #secondary-view-tools .icon { width: auto; padding-inline: 7px; grid-auto-flow: column; gap: 5px; }
   .icon { display: inline-grid; place-items: center; width: var(--control); font-size: 15px; line-height: 1; }
   header .icon { padding: 0; }
   summary.icon { border: 1px solid #c7cdc2; background: #fff; cursor: pointer; list-style: none; }
   summary.icon::-webkit-details-marker { display: none; }
   details[open] > summary { background: #e4ebe4; }
-  .menu-panel, .info-panel { position: absolute; z-index: 2; top: 100%; right: 6px; width: min(330px, calc(100vw - 12px)); max-height: 75svh; overflow: auto; padding: 7px; display: grid; gap: 5px; background: #f6f5f0; border: 1px solid #c7cdc2; border-radius: 6px; box-shadow: 0 4px 18px #0003; }
+  .menu-panel, .info-panel { position: absolute; z-index: 2; top: 100%; right: calc(6px + var(--right-inset)); width: 330px; max-width: calc(100vw - 12px - var(--left-inset) - var(--right-inset)); max-height: 75vh; max-height: max(0px, calc(100dvh - var(--toolbar-height, 32px) - var(--bottom-inset) - 7px)); overflow: auto; overscroll-behavior: contain; padding: 7px; display: grid; gap: 5px; background: #f6f5f0; border: 1px solid #c7cdc2; border-radius: 6px; box-shadow: 0 4px 18px #0003; }
   .menu-panel nav, .menu-row { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; margin: 0; }
   .menu-row label { min-width: 32px; }
   .info-panel { width: min(290px, calc(100vw - 12px)); padding: 9px; }
@@ -72,14 +83,30 @@
   :root[data-theme="dark"] summary.icon, :root[data-theme="dark"] .menu-panel, :root[data-theme="dark"] .info-panel { background: #242d29; border-color: #506158; }
   body.toolbar-hidden header { height: 0; padding: 0; }
   body.toolbar-hidden .toolbar-content { display: none; }
-  body.toolbar-hidden #collapse-tools { position: absolute; right: 6px; top: 6px; }
+  body.toolbar-hidden #collapse-tools { position: absolute; right: calc(6px + var(--right-inset)); top: calc(6px + var(--top-inset)); }
+  .palette-selectors, .lighting-selectors {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1.26fr);
+    column-gap: 5px;
+  }
+  .palette-selectors select, .lighting-selectors select { width: 100%; max-width: 100%; }
   @media (pointer: coarse) {
     header { --control: 44px; }
+    header select { font-size: 16px; }
+    header .icon { font-size: 18px; }
   }
-  @media (max-width: 520px) {
+  @media (max-width: 740px), (max-height: 515px) {
     header h1 { display: none; }
-    header > select { flex: 1 1 auto; max-width: 100%; }
-    .toolbar-actions { margin-left: 0; }
+    header > select { flex: 1 1 140px; }
+  }
+  @media (max-width: 560px) {
+    header { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    header h1 { display: none; }
+    header > select { grid-column: 1; grid-row: 1; width: 100%; max-width: 100%; }
+    #collapse-tools { grid-column: 2; grid-row: 1; }
+    .toolbar-actions { grid-column: 1 / -1; grid-row: 2; margin-left: 0; justify-content: space-between; }
+    .palette-selectors, .lighting-selectors { grid-template-columns: auto minmax(0, 1fr); }
+    .palette-panel { padding-bottom: 9px; }
   }
 </style>
 </head>
@@ -89,12 +116,15 @@
   <select id="subject" class="toolbar-content" aria-label="Room or model area"><option value="">Whole home</option></select>
   <div class="toolbar-actions toolbar-content">
     <button class="icon" type="button" id="pan" aria-pressed="false" aria-label="Pan" title="Pan">✥</button>
-    <button class="icon" type="button" id="auto-rotate" aria-pressed="false" aria-label="Auto-rotate" title="Auto-rotate">↻</button>
-    <button class="icon" type="button" id="wireframe" aria-pressed="false" aria-label="Wireframe" title="Wireframe">◇</button>
-    <button class="icon" type="button" id="save-image" aria-label="Save image" title="Save image">↓</button>
+    <div class="aux-tools" id="aux-tools">
+      <button class="icon" type="button" id="auto-rotate" aria-pressed="false" aria-label="Auto-rotate" title="Auto-rotate"><span aria-hidden="true">↻</span><span class="aux-label">Auto-rotate</span></button>
+      <button class="icon" type="button" id="wireframe" aria-pressed="false" aria-label="Wireframe" title="Wireframe"><span aria-hidden="true">◇</span><span class="aux-label">Wireframe</span></button>
+      <button class="icon" type="button" id="save-image" aria-label="Save image" title="Save image"><span aria-hidden="true">↓</span><span class="aux-label">Save image</span></button>
+    </div>
     <details id="viewer-menu">
       <summary class="icon" aria-label="View options" title="View options">☰</summary>
       <div class="menu-panel">
+        <div id="secondary-view-tools" hidden></div>
         <nav aria-label="Camera views">
           <button type="button" data-view="orbit" aria-pressed="true">3D</button>
           <button type="button" data-view="front" aria-pressed="false">Front</button>
@@ -163,7 +193,7 @@
       <summary class="icon" aria-label="Viewer info" title="Viewer info">ⓘ</summary>
       <div class="info-panel">
         <strong id="model-label">T11 2707</strong>
-        <p id="controls">Pan + drag to move · Shift-drag also pans · Scroll or pinch to zoom</p>
+        <p id="controls">Drag to orbit. Use Pan + drag or two fingers to move. Pinch or scroll to zoom.</p>
         <p id="source-note">Lighting is illustrative. Wall heights and furniture depths are estimated.</p>
       </div>
     </details>
@@ -495,7 +525,7 @@
 {"center":[2.355,0.65,6.076],"size":[0.159,0.12,0.159],"color":[0.94,0.93,0.88],"group":"interior"},
 {"center":[1.397,0.205,4.697],"size":[0.476,0.35,1.928],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
 {"center":[1.397,0.42,4.697],"size":[0.451,0.08,1.903],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1]},
-{"center":[-2.019,1.35,-2.611],"size":[0.769,1.02,0.024],"color":[0.46,0.653,0.676],"group":"interior"},
+{"center":[-2.019,1.35,-2.635],"size":[0.769,1.02,0.012],"color":[0.68,0.75,0.76],"group":"interior","mountedRoom":"room-main-bedroom"},
 {"center":[-6.015,0.285,-4.843],"size":[0.378,0.47,0.378],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
 {"center":[-6.015,0.555,-4.843],"size":[0.146,0.07,0.146],"color":[0.34,0.382,0.37],"group":"interior"},
 {"center":[-6.015,0.65,-4.843],"size":[0.159,0.12,0.159],"color":[0.94,0.93,0.88],"group":"interior"},
@@ -3590,6 +3620,13 @@ const wireframeButton = document.querySelector("#wireframe");
 let autoRotate = false;
 let wireframe = false;
 let lastFrameTime = 0;
+let fittedAspect = 1;
+const touchScreen = matchMedia("(pointer: coarse)");
+const condensedTools = matchMedia("(max-width: 740px), (max-height: 515px)");
+const primaryTools = document.querySelector(".toolbar-actions");
+const secondaryTools = document.querySelector("#secondary-view-tools");
+const movableTools = document.querySelector("#aux-tools");
+const toolbar = document.querySelector("header");
 let doorState = "closed";
 let subject = "";
 const subjectSelect = document.querySelector("#subject");
@@ -4020,7 +4057,7 @@ function createRenderer(boxes) {
   const batches = new Map();
   const boundsBySubject = new Map();
   for (const box of boxes) {
-    const key = [box.group === "upper" || box.group === "ceiling" ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || ""].join("|");
+    const key = [box.group === "upper" || box.group === "ceiling" ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || ""].join("|");
     if (!batches.has(key)) batches.set(key, []);
     batches.get(key).push(box);
   }
@@ -4028,7 +4065,7 @@ function createRenderer(boxes) {
   const edgeRanges = [];
   const boxEdges = [0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
   for (const [key, parts] of batches) {
-    const [layer, item, state, bed, circuit] = key.split("|");
+    const [layer, item, state, bed, circuit, mountedRoom] = key.split("|");
     const start = positions.length / 3;
     const edges = [];
     for (const { center, size, color = [0.88, 0.84, 0.75], yaw = 0, tilt = 0, emissive = false, finish = [0,1] } of parts) {
@@ -4057,7 +4094,7 @@ function createRenderer(boxes) {
         }
       }
     }
-    drawRanges.push({ layer, item, state, bed, circuit, start, count: positions.length / 3 - start });
+    drawRanges.push({ layer, item, state, bed, circuit, mountedRoom, start, count: positions.length / 3 - start });
     const edgeStart = positions.length / 3;
     for (const point of edges) {
       positions.push(...point);
@@ -4065,7 +4102,7 @@ function createRenderer(boxes) {
       surfaces.push(0, 1, 0, 0);
       finishes.push(0, 1);
     }
-    edgeRanges.push({ layer, item, state, bed, start: edgeStart, count: edges.length });
+    edgeRanges.push({ layer, item, state, bed, mountedRoom, start: edgeStart, count: edges.length });
   }
 
   function extendBounds(key, vertex) {
@@ -4152,7 +4189,7 @@ function createRenderer(boxes) {
   return {
     boundsBySubject,
     draw() {
-      const pixelRatio = Math.min(devicePixelRatio, 2);
+      const pixelRatio = Math.min(devicePixelRatio, touchScreen.matches ? 1.6 : 2);
       const width = Math.max(1, Math.round(canvas.clientWidth * pixelRatio));
       const height = Math.max(1, Math.round(canvas.clientHeight * pixelRatio));
       if (canvas.width !== width) canvas.width = width;
@@ -4196,10 +4233,11 @@ function createRenderer(boxes) {
       gl.uniform3fv(uniforms.back, back);
       gl.uniform1i(uniforms.orthographic, orthographic);
       gl.uniform4f(uniforms.projection, verticalScale / aspect(), verticalScale, depthScale, depthOffset);
-      for (const { layer, item, state, bed, circuit, start, count } of wireframe ? edgeRanges : drawRanges) {
+      for (const { layer, item, state, bed, circuit, mountedRoom, start, count } of wireframe ? edgeRanges : drawRanges) {
         if ((layer === "upper" && !fullWalls) || (layer === "ceiling" && !ceilingShown)) continue;
         const visibleDoor = !state || state === doorState || (state === "open" && doorState !== "closed");
         if ((subject && !focusedRoom && subject !== item) || !visibleDoor || (bed && bed !== bedState)) continue;
+        if (focusedRoom && mountedRoom && focusedRoom.id !== mountedRoom) continue;
         if (!wireframe) {
           const settings = circuitSettings.get(circuit);
           gl.uniform1f(uniforms.emitterOn, settings?.on ? 1 : 0);
@@ -4249,25 +4287,30 @@ function redraw() {
   });
 }
 
-function fit() {
-  camera.target = [...centre];
+function fitDistance(viewAspect) {
   if (camera.view === "orbit" && focusedRoom) {
     const { right, up, back } = axes();
     const slope = Math.tan(halfFov) * .84;
     const depth = fullWalls ? halfSize : [halfSize[0], Math.min(halfSize[1], 1.36), halfSize[2]];
     const corners = [-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => [x * depth[0], y * depth[1], z * depth[2]])));
-    camera.distance = Math.max(...corners.map(point => dot(back, point) + Math.max(
-      Math.abs(dot(right, point)) / (slope * aspect()), Math.abs(dot(up, point)) / slope
+    return Math.max(...corners.map(point => dot(back, point) + Math.max(
+      Math.abs(dot(right, point)) / (slope * viewAspect), Math.abs(dot(up, point)) / slope
     )));
-  } else if (camera.view === "orbit") {
-    const limitingFov = Math.atan(Math.tan(halfFov) * Math.min(1, aspect()));
-    camera.distance = radius * 1.12 / Math.sin(limitingFov);
-  } else {
-    const { right, up } = axes();
-    const halfWidth = dot(right.map(Math.abs), halfSize);
-    const halfHeight = dot(up.map(Math.abs), halfSize);
-    camera.distance = 1.16 * Math.max(halfHeight, halfWidth / aspect()) / Math.tan(halfFov);
   }
+  if (camera.view === "orbit") {
+    const limitingFov = Math.atan(Math.tan(halfFov) * Math.min(1, viewAspect));
+    return radius * 1.12 / Math.sin(limitingFov);
+  }
+  const { right, up } = axes();
+  const halfWidth = dot(right.map(Math.abs), halfSize);
+  const halfHeight = dot(up.map(Math.abs), halfSize);
+  return 1.16 * Math.max(halfHeight, halfWidth / viewAspect) / Math.tan(halfFov);
+}
+
+function fit() {
+  camera.target = [...centre];
+  fittedAspect = aspect();
+  camera.distance = fitDistance(fittedAspect);
   redraw();
 }
 
@@ -4531,7 +4574,33 @@ canvas.addEventListener("keydown", event => {
   else return;
   event.preventDefault();
 });
-new ResizeObserver(redraw).observe(canvas);
+function updateToolbarLayout() {
+  const active = document.activeElement;
+  const focusInMovedTools = movableTools.contains(active);
+  if (condensedTools.matches) secondaryTools.append(movableTools);
+  else primaryTools.insertBefore(movableTools, optionsMenu);
+  secondaryTools.hidden = !condensedTools.matches;
+  if (focusInMovedTools) (condensedTools.matches && !optionsMenu.open ? optionsMenu.querySelector("summary") : active).focus();
+}
+condensedTools.addEventListener("change", updateToolbarLayout);
+touchScreen.addEventListener("change", redraw);
+updateToolbarLayout();
+
+const viewportObserver = new ResizeObserver(entries => {
+  if (entries.some(entry => entry.target === toolbar)) {
+    document.documentElement.style.setProperty("--toolbar-height", toolbar.offsetHeight + "px");
+  }
+  if (!renderer) return;
+  const nextAspect = aspect();
+  if (Math.abs(nextAspect - fittedAspect) > .0001) {
+    camera.distance = clamp(camera.distance * fitDistance(nextAspect) / fitDistance(fittedAspect),
+      radius * .18, radius * 200);
+    fittedAspect = nextAspect;
+  }
+  redraw();
+});
+viewportObserver.observe(toolbar);
+viewportObserver.observe(canvas);
 
 try {
   const model = JSON.parse(document.querySelector("#house-model").textContent);
