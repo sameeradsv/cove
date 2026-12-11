@@ -212,6 +212,59 @@
     .palette-selectors, .lighting-selectors { grid-template-columns: auto minmax(0, 1fr); }
     .palette-panel { padding-bottom: 9px; }
   }
+
+  [hidden] { display: none !important; }
+  .scene-action, .scene-dialog, .walk-hud, .scene-sheet { font: 13px/1.4 system-ui,sans-serif; }
+  .scene-action, .walk-hud button, .walk-hud select, .scene-sheet button, .scene-sheet select, .scene-dialog :is(button,input,select) {
+    min-height: 44px; border: 1px solid #36594a60; border-radius: 9px; color: #203a2e; background: #eef5ed; padding: 6px 10px;
+  }
+  .scene-action:focus-visible, .walk-hud button:focus-visible, .scene-sheet button:focus-visible { outline: 2px solid #2e6a52; outline-offset: 2px; }
+  .scene-action { position: absolute; z-index: 2; }
+  #walk-entry { right: calc(12px + var(--right-inset)); bottom: calc(12px + var(--bottom-inset)); background: #e9f2e6ef; font-weight: 700; }
+  body.walk-screen > header { height: 0; padding: 0; visibility: hidden; }
+  .walk-hud { position: absolute; inset: 0; pointer-events: none; z-index: 3; color: #21372c; }
+  .walk-top, .walk-pad, .walk-tip { position: absolute; }
+  .walk-top { top: calc(8px + var(--top-inset)); inset-inline: 9px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .walk-top > * { pointer-events: auto; }
+  .walk-location { border-radius: 9px; background: #edf5e9ef; padding: 6px 10px; font-weight: 650; }
+  .walk-tools { margin-inline-start: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+  .walk-tools select { max-width: min(160px,42vw); }
+  .walk-pad { left: calc(10px + var(--left-inset)); bottom: calc(10px + var(--bottom-inset)); display: grid; grid-template-columns: repeat(3,46px); gap: 2px; pointer-events: auto; }
+  .walk-pad button { min-width: 46px; touch-action: none; user-select: none; font-size: 19px; }
+  .walk-pad :first-child { grid-column: 2; }
+  .walk-pad :nth-child(2) { grid-row: 2; grid-column: 1; }
+  .walk-pad :nth-child(3) { grid-row: 2; grid-column: 2; }
+  .walk-pad :nth-child(4) { grid-row: 2; grid-column: 3; }
+  .walk-tip { bottom: calc(10px + var(--bottom-inset)); right: calc(10px + var(--right-inset)); padding: 6px 9px; border-radius: 7px; background: #edf5e9ef; }
+  .scene-hotspots { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .scene-hotspot { position: absolute; inset: 0 auto auto 0; display: flex; align-items: center; gap: 4px;
+    min-width: 42px; min-height: 44px; max-width: min(155px,43vw); padding: 4px 7px; pointer-events: auto;
+    border: 1px solid #40695070; border-radius: 10px; color: #1d3f31; background: #f5faeeed;
+    font: 650 12px/1.2 system-ui,sans-serif; text-align: start; }
+  .scene-hotspot::before { content: "·"; font-size: 20px; }
+  .scene-hotspot:hover { background: #dcebd8; }
+  .scene-sheet { position: absolute; z-index: 4; right: calc(10px + var(--right-inset)); bottom: calc(64px + var(--bottom-inset)); width: min(330px,calc(100% - 20px)); max-height: calc(100% - 90px); overflow: auto; overscroll-behavior: contain; padding: 9px; color: #1e362b; background: #f2f7edfa; border: 1px solid #42634e70; border-radius: 12px; box-shadow: 0 8px 30px #1d372740; }
+  .scene-sheet header { display:flex; height:auto; padding:0; visibility:visible; color:inherit; background:none; box-shadow:none; }
+  .scene-sheet header h2 { margin: 0; font-size: 14px; }
+  .scene-sheet header button { margin-left:auto; }
+  .scene-sheet-body { display: grid; gap: 6px; margin-top: 5px; }
+  .scene-sheet label { display:flex; align-items:center; gap:7px; min-height:36px; }
+  .scene-sheet .action-row { display:flex; flex-wrap:wrap; gap:4px; }
+  .scene-sheet p { margin: 0; }
+  .scene-dialog { width:min(420px,calc(100% - 24px)); padding:16px; border:1px solid #5f846a80; border-radius:14px; background:#f2f7ed; color:#213a2d; }
+  .scene-dialog::backdrop { background:#1a352a64; }
+  .scene-dialog h2 { margin:0 0 6px; }
+  .scene-dialog form, .scene-dialog label { display:grid; gap:6px; }
+  .scene-dialog input, .scene-dialog select { width:100%; font-size:16px; }
+  .admin-actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+  .scene-profile { margin:0; }
+  @media (pointer:coarse) { .walk-tip { display:none; } }
+  @media (pointer:fine) { .walk-pad { display:none; } }
+  @media (max-width:560px) {
+    .walk-top { inset-inline:5px; }
+    .walk-location { font-size:12px; }
+    .scene-sheet { bottom:calc(100px + var(--bottom-inset)); max-height:calc(100% - 150px); }
+  }
 </style>
 </head>
 <body>
@@ -294,7 +347,7 @@
             <select id="palette-pattern"></select>
           </div>
           <div id="palette-swatches" class="palette-swatches" aria-label="Material shades" role="group"></div>
-          <p class="palette-note">Floor tiles stay white.</p>
+          <p class="palette-note" id="palette-access">Floor tiles stay white.</p>
           <div class="menu-row">
             <button type="button" id="shuffle-palette">Shuffle shades</button>
             <button type="button" id="reset-palette">Reset area</button>
@@ -307,6 +360,9 @@
           <strong id="model-label">T11 2707</strong>
           <p id="controls">Drag to orbit. Use Pan + drag or two fingers to move. Pinch or scroll to zoom.</p>
           <p id="source-note">Lighting is illustrative. Wall heights and furniture depths are estimated.</p>
+          <p class="scene-profile" id="scene-profile"></p>
+          <form id="sign-out" action="/sign-out" method="post" hidden><button>Sign out</button></form>
+          <div class="admin-actions" id="admin-tools" hidden><button type="button" id="save-design">Publish design</button><span id="design-save-status" role="status"></span></div>
         </div>
       </details>
     </div>
@@ -317,11 +373,47 @@
   <canvas tabindex="0" aria-label="House model" aria-describedby="controls"></canvas>
   <div class="room-labels" id="room-labels" aria-hidden="true" hidden></div>
   <p class="robot-status" id="robot-status" role="status" hidden></p>
+  <div class="scene-hotspots" id="scene-hotspots"></div>
+  <button type="button" class="scene-action" id="walk-entry">Enter house →</button>
+  <div class="walk-hud" id="walk-hud" hidden>
+    <div class="walk-top">
+      <button type="button" id="walk-exit">← Overview</button>
+      <span class="walk-location" id="walk-location"></span>
+      <div class="walk-tools">
+        <select id="walk-room" aria-label="Go to room"></select>
+        <button type="button" id="walk-camera" aria-pressed="false">Eye view</button>
+        <button type="button" id="walk-actions">Nearby</button>
+        <button type="button" id="walk-publish" hidden>Publish design</button>
+        <span id="walk-save-status" class="walk-location" role="status" hidden></span>
+      </div>
+    </div>
+    <div class="walk-pad" aria-label="Walk controls">
+      <button type="button" data-walk-key="w" aria-label="Walk forward">↑</button>
+      <button type="button" data-walk-key="a" aria-label="Walk left">←</button>
+      <button type="button" data-walk-key="s" aria-label="Walk backward">↓</button>
+      <button type="button" data-walk-key="d" aria-label="Walk right">→</button>
+    </div>
+    <span class="walk-tip">WASD or arrows to walk · Drag to look</span>
+  </div>
+  <section class="scene-sheet" id="scene-sheet" aria-labelledby="scene-sheet-title" hidden>
+    <header><h2 id="scene-sheet-title"></h2><button type="button" id="close-scene-sheet" aria-label="Close interaction">×</button></header>
+    <div id="scene-sheet-body" class="scene-sheet-body"></div>
+  </section>
   <div class="notice" id="notice"><p id="status" role="status">Loading the house model…</p></div>
 </main>
+
+<dialog class="scene-dialog" id="walk-join">
+  <form id="walk-profile-form">
+    <h2>Enter T11 2707</h2>
+    <label>Username <input id="walk-name" maxlength="32" autocomplete="username" required></label>
+    <label>Avatar <select id="walk-avatar" aria-label="Avatar"><option value="woman">Woman · 1.65 m</option><option value="man">Man · 1.76 m</option></select></label>
+    <div class="action-row"><button type="submit">Enter house →</button><button type="button" id="cancel-walk-join">Cancel</button></div>
+  </form>
+</dialog>
 <!-- Model coordinates are in metres. Y points up and positive Z faces the front.
      Each box defines its centre, dimensions and optional RGB colour (0–1).
      Set yaw in radians for walls or furniture rotated around the vertical axis. -->
+<script id="cove-session" type="application/json">null</script>
 <script id="house-model" type="application/json">
 {"name":"T11 2707","boxes":[{"center":[-0.342,-0.118,0.049],"size":[12.298,0.204,12.883],"color":[0.82,0.785,0.714],"group":"fixed"},
 {"center":[-0.342,-0.008,0.049],"size":[12.102,0.016,12.688],"color":[0.966,0.966,0.957],"group":"fixed"},
@@ -683,28 +775,28 @@
 {"center":[3.172,0.3582,-2.355],"size":[2.269,0.4116,0.342],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"rounding":[0,0,0,0.167],"furniture":"living-arched-tv","roundingPlane":"xz","clearance":"cabinet-or-bed","designer":"living-tv"},
 {"center":[3.294,1.11,-2.403],"size":[0.976,0.74,0.049],"color":[0.262,0.209,0.167],"group":"interior"},
 {"center":[-1.543,0.6132,-2.306],"size":[1.769,0.9216,0.415],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"rounding":[0,0,0.198,0],"furniture":"arched-crockery","roundingPlane":"xz","clearance":"cabinet-or-bed","designer":"crockery"},
-{"center":[-0.787,0.725,-0.799],"size":[0.915,0.07,1.793],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[-0.39,0.355,-1.635],"size":[0.061,0.67,0.061],"color":[0.262,0.209,0.167],"group":"interior"},
-{"center":[-1.183,0.355,-1.635],"size":[0.061,0.67,0.061],"color":[0.262,0.209,0.167],"group":"interior"},
-{"center":[-0.39,0.355,0.037],"size":[0.061,0.67,0.061],"color":[0.262,0.209,0.167],"group":"interior"},
-{"center":[-1.183,0.355,0.037],"size":[0.061,0.67,0.061],"color":[0.262,0.209,0.167],"group":"interior"},
-{"center":[-0.146,0.253,-1.305],"size":[0.317,0.406,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[-0.146,0.483,-1.305],"size":[0.329,0.054,0.378],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1]},
+{"center":[-0.787,0.725,-0.799],"size":[0.915,0.07,1.793],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"designer":"dining-set"},
+{"center":[-0.39,0.355,-1.635],"size":[0.061,0.67,0.061],"color":[0.262,0.209,0.167],"group":"interior","designer":"dining-set"},
+{"center":[-1.183,0.355,-1.635],"size":[0.061,0.67,0.061],"color":[0.262,0.209,0.167],"group":"interior","designer":"dining-set"},
+{"center":[-0.39,0.355,0.037],"size":[0.061,0.67,0.061],"color":[0.262,0.209,0.167],"group":"interior","designer":"dining-set"},
+{"center":[-1.183,0.355,0.037],"size":[0.061,0.67,0.061],"color":[0.262,0.209,0.167],"group":"interior","designer":"dining-set"},
+{"center":[-0.146,0.253,-1.305],"size":[0.317,0.406,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"designer":"dining-set"},
+{"center":[-0.146,0.483,-1.305],"size":[0.329,0.054,0.378],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1],"designer":"dining-set"},
 {"center":[0,0.7,-1.305],"size":[0.049,0.38,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[-1.427,0.253,-1.305],"size":[0.317,0.406,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[-1.427,0.483,-1.305],"size":[0.329,0.054,0.378],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1]},
+{"center":[-1.427,0.253,-1.305],"size":[0.317,0.406,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"designer":"dining-set"},
+{"center":[-1.427,0.483,-1.305],"size":[0.329,0.054,0.378],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1],"designer":"dining-set"},
 {"center":[-1.574,0.7,-1.305],"size":[0.049,0.38,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[-0.146,0.253,-0.793],"size":[0.317,0.406,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[-0.146,0.483,-0.793],"size":[0.329,0.054,0.378],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1]},
+{"center":[-0.146,0.253,-0.793],"size":[0.317,0.406,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"designer":"dining-set"},
+{"center":[-0.146,0.483,-0.793],"size":[0.329,0.054,0.378],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1],"designer":"dining-set"},
 {"center":[0,0.7,-0.793],"size":[0.049,0.38,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[-1.427,0.253,-0.793],"size":[0.317,0.406,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[-1.427,0.483,-0.793],"size":[0.329,0.054,0.378],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1]},
+{"center":[-1.427,0.253,-0.793],"size":[0.317,0.406,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"designer":"dining-set"},
+{"center":[-1.427,0.483,-0.793],"size":[0.329,0.054,0.378],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1],"designer":"dining-set"},
 {"center":[-1.574,0.7,-0.793],"size":[0.049,0.38,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[-0.146,0.253,-0.281],"size":[0.317,0.406,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[-0.146,0.483,-0.281],"size":[0.329,0.054,0.378],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1]},
+{"center":[-0.146,0.253,-0.281],"size":[0.317,0.406,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"designer":"dining-set"},
+{"center":[-0.146,0.483,-0.281],"size":[0.329,0.054,0.378],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1],"designer":"dining-set"},
 {"center":[0,0.7,-0.281],"size":[0.049,0.38,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[-1.427,0.253,-0.281],"size":[0.317,0.406,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[-1.427,0.483,-0.281],"size":[0.329,0.054,0.378],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1]},
+{"center":[-1.427,0.253,-0.281],"size":[0.317,0.406,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"designer":"dining-set"},
+{"center":[-1.427,0.483,-0.281],"size":[0.329,0.054,0.378],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1],"designer":"dining-set"},
 {"center":[-1.574,0.7,-0.281],"size":[0.049,0.38,0.366],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
 {"center":[1.0492,0.455,-0.75],"size":[0.268,0.07,1.842],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"furniture":"beam-mounted-swing"},
 {"center":[1.0492,0.515,-0.75],"size":[0.22,0.05,1.769],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1],"furniture":"beam-mounted-swing"},
@@ -717,11 +809,11 @@
 {"center":[-5.106,1.1862,-0.494],"size":[1.476,2.0676,0.305],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"clearance":"cabinet-or-bed"},
 {"center":[-5.106,2.232,-0.494],"size":[1.476,0.024,0.305],"color":[0.262,0.209,0.167],"group":"interior"},
 {"center":[-6.13,0.5065,0.128],"size":[0.305,0.7081,1.598],"color":[0.48,0.545,0.443],"group":"interior","finish":[4,1],"clearance":"cabinet-or-bed"},
-{"center":[-6.13,0.89,0.128],"size":[0.305,0.06,1.598],"color":[0.797,0.791,0.734],"group":"interior","finish":[5,1]},
+{"center":[-6.13,0.89,0.128],"size":[0.305,0.06,1.598],"color":[0.797,0.791,0.734],"group":"interior","finish":[7,1],"furniture":"material-platform"},
 {"center":[-5.954,0.5065,2.739],"size":[0.683,0.7081,3.306],"color":[0.48,0.545,0.443],"group":"interior","finish":[4,1],"clearance":"cabinet-or-bed"},
-{"center":[-5.954,0.89,2.739],"size":[0.683,0.06,3.306],"color":[0.797,0.791,0.734],"group":"interior","finish":[5,1]},
+{"center":[-5.954,0.89,2.739],"size":[0.683,0.06,3.306],"color":[0.797,0.791,0.734],"group":"interior","finish":[7,1],"furniture":"material-platform"},
 {"center":[-4.697,0.5065,4.093],"size":[1.83,0.7081,0.598],"color":[0.48,0.545,0.443],"group":"interior","finish":[4,1],"clearance":"cabinet-or-bed"},
-{"center":[-4.697,0.89,4.093],"size":[1.83,0.06,0.598],"color":[0.797,0.791,0.734],"group":"interior","finish":[5,1]},
+{"center":[-4.697,0.89,4.093],"size":[1.83,0.06,0.598],"color":[0.797,0.791,0.734],"group":"interior","finish":[7,1],"furniture":"material-platform"},
 {"center":[-4.319,0.92,1.391],"size":[0.878,1.8,0.634],"color":[0.34,0.382,0.37],"group":"interior"},
 {"center":[-4.319,1.832,1.391],"size":[0.878,0.024,0.634],"color":[0.262,0.209,0.167],"group":"interior"},
 {"center":[-4.246,0.928,4.075],"size":[0.403,0.016,0.439],"color":[0.34,0.382,0.37],"group":"interior"},
@@ -733,21 +825,21 @@
 {"center":[-4.941,0.957,4.172],"size":[0.11,0.014,0.11],"color":[0.34,0.382,0.37],"group":"interior"},
 {"center":[-5.197,0.957,4.172],"size":[0.11,0.014,0.11],"color":[0.34,0.382,0.37],"group":"interior"},
 {"center":[-5.014,0.5065,4.813],"size":[2.391,0.7081,0.549],"color":[0.48,0.545,0.443],"group":"interior","finish":[4,1],"clearance":"cabinet-or-bed"},
-{"center":[-5.014,0.89,4.813],"size":[2.391,0.06,0.549],"color":[0.797,0.791,0.734],"group":"interior","finish":[5,1]},
+{"center":[-5.014,0.89,4.813],"size":[2.391,0.06,0.549],"color":[0.797,0.791,0.734],"group":"interior","finish":[7,1],"furniture":"material-platform"},
 {"center":[-4.239,0.45,4.831],"size":[0.573,0.86,0.512],"color":[0.94,0.93,0.88],"group":"interior"},
 {"center":[-4.239,0.892,4.831],"size":[0.573,0.024,0.512],"color":[0.262,0.209,0.167],"group":"interior"},
 {"center":[-4.246,0.885,4.831],"size":[0.317,0.011,0.317],"color":[0.262,0.209,0.167],"group":"interior"},
 {"center":[-5.832,0.93,4.831],"size":[0.403,0.02,0.39],"color":[0.34,0.382,0.37],"group":"interior"},
 {"center":[-5.832,0.944,4.831],"size":[0.281,0.008,0.281],"color":[0.46,0.653,0.676],"group":"interior"},
-{"center":[5.35,0.515,-0.805],"size":[0.695,0.07,0.708],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[5.636,0.25,-1.098],"size":[0.061,0.46,0.061],"color":[0.262,0.209,0.167],"group":"interior"},
-{"center":[5.063,0.25,-1.098],"size":[0.061,0.46,0.061],"color":[0.262,0.209,0.167],"group":"interior"},
-{"center":[5.636,0.25,-0.512],"size":[0.061,0.46,0.061],"color":[0.262,0.209,0.167],"group":"interior"},
-{"center":[5.063,0.25,-0.512],"size":[0.061,0.46,0.061],"color":[0.262,0.209,0.167],"group":"interior"},
-{"center":[5.362,0.205,-1.501],"size":[0.5,0.35,0.415],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[5.362,0.42,-1.501],"size":[0.476,0.08,0.39],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1]},
-{"center":[5.362,0.205,-0.122],"size":[0.5,0.35,0.415],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1]},
-{"center":[5.362,0.42,-0.122],"size":[0.476,0.08,0.39],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1]},
+{"center":[5.35,0.515,-0.805],"size":[0.695,0.07,0.708],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"designer":"balcony-set"},
+{"center":[5.636,0.25,-1.098],"size":[0.061,0.46,0.061],"color":[0.262,0.209,0.167],"group":"interior","designer":"balcony-set"},
+{"center":[5.063,0.25,-1.098],"size":[0.061,0.46,0.061],"color":[0.262,0.209,0.167],"group":"interior","designer":"balcony-set"},
+{"center":[5.636,0.25,-0.512],"size":[0.061,0.46,0.061],"color":[0.262,0.209,0.167],"group":"interior","designer":"balcony-set"},
+{"center":[5.063,0.25,-0.512],"size":[0.061,0.46,0.061],"color":[0.262,0.209,0.167],"group":"interior","designer":"balcony-set"},
+{"center":[5.362,0.205,-1.501],"size":[0.5,0.35,0.415],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"designer":"balcony-set"},
+{"center":[5.362,0.42,-1.501],"size":[0.476,0.08,0.39],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1],"designer":"balcony-set"},
+{"center":[5.362,0.205,-0.122],"size":[0.5,0.35,0.415],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"designer":"balcony-set"},
+{"center":[5.362,0.42,-0.122],"size":[0.476,0.08,0.39],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1],"designer":"balcony-set"},
 {"center":[6.271,0.345,1.513],"size":[0.256,0.51,0.695],"color":[0.94,0.93,0.88],"group":"interior"},
 {"center":[6.271,0.61,1.513],"size":[0.177,0.02,0.473],"color":[0.34,0.382,0.37],"group":"interior"},
 {"center":[5.429,0.345,-2.477],"size":[0.72,0.51,0.281],"color":[0.94,0.93,0.88],"group":"interior"},
@@ -1507,37 +1599,37 @@
 {"center":[3.66,0.6362,-6.0654],"size":[2.27,0.9676,0.062],"color":[0.751,0.688,0.548],"group":"interior","finish":[2,1.1],"rounding":[0,0,0.26,0.26],"furniture":"kids-arched-headboard","clearance":"cabinet-or-bed"},
 {"center":[3.66,0.1674,-5.1644],"size":[1.384,0.03,1.58],"color":[0.751,0.688,0.548],"group":"interior","finish":[2,1.1],"clearance":"cabinet-or-bed"},
 {"center":[3.66,0.2214,-5.2204],"size":[1.378,0.1381,0.028],"color":[0.751,0.688,0.548],"group":"interior","finish":[2,1.1],"clearance":"cabinet-or-bed"},
-{"center":[3.66,0.366,-5.1204],"size":[1.474,0.058,1.87],"color":[0.43,0.287,0.176],"group":"interior","bedState":"normal","finish":[2,0.82],"rounding":[0,0,0.109,0.109],"roundingPlane":"xz"},
-{"center":[3.66,0.472,-5.1169],"size":[1.43,0.17,1.845],"color":[0.952,0.939,0.888],"group":"interior","bedState":"normal","finish":[3,1.1],"rounding":[0,0,0.109,0.109],"roundingPlane":"xz"},
-{"center":[3.66,0.568,-4.8771],"size":[1.405,0.026,1.2177],"color":[0.498,0.573,0.451],"group":"interior","bedState":"normal","finish":[4,1],"rounding":[0,0,0.109,0.109],"roundingPlane":"xz"},
-{"center":[3.3197,0.585,-5.8154],"size":[0.5792,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","bedState":"normal","finish":[3,1.1]},
-{"center":[4.0003,0.585,-5.8154],"size":[0.5792,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","bedState":"normal","finish":[3,1.1]},
-{"center":[3.66,0.8099,-5.2528],"size":[1.474,0.058,1.87],"color":[0.43,0.287,0.176],"group":"interior","tilt":0.53,"bedState":"alternate","finish":[2,0.82],"rounding":[0,0,0.109,0.109],"roundingPlane":"xz"},
-{"center":[3.66,0.9031,-5.3034],"size":[1.43,0.17,1.845],"color":[0.952,0.939,0.888],"group":"interior","tilt":0.53,"bedState":"alternate","finish":[3,1.1],"rounding":[0,0,0.109,0.109],"roundingPlane":"xz"},
-{"center":[3.66,1.1072,-5.145],"size":[1.405,0.026,1.2177],"color":[0.498,0.573,0.451],"group":"interior","tilt":0.53,"bedState":"alternate","finish":[4,1],"rounding":[0,0,0.109,0.109],"roundingPlane":"xz"},
-{"center":[3.3197,0.6475,-5.9632],"size":[0.5792,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","tilt":0.53,"bedState":"alternate","finish":[3,1.1]},
-{"center":[4.0003,0.6475,-5.9632],"size":[0.5792,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","tilt":0.53,"bedState":"alternate","finish":[3,1.1]},
-{"center":[2.995,0.4342,-5.6597],"size":[0.028,0.032,0.53],"color":[0.31,0.332,0.318],"group":"interior","tilt":0.7,"bedState":"alternate"},
-{"center":[2.995,0.177,-5.6694],"size":[0.045,0.061,0.095],"color":[0.31,0.332,0.318],"group":"interior","bedState":"alternate"},
-{"center":[4.325,0.4342,-5.6597],"size":[0.028,0.032,0.53],"color":[0.31,0.332,0.318],"group":"interior","tilt":0.7,"bedState":"alternate"},
-{"center":[4.325,0.177,-5.6694],"size":[0.045,0.061,0.095],"color":[0.31,0.332,0.318],"group":"interior","bedState":"alternate"},
+{"center":[3.66,0.366,-5.1204],"size":[1.474,0.058,1.87],"color":[0.43,0.287,0.176],"group":"interior","bedState":"normal","finish":[2,0.82],"rounding":[0,0,0.109,0.109],"roundingPlane":"xz","interactiveBed":"kids"},
+{"center":[3.66,0.472,-5.1169],"size":[1.43,0.17,1.845],"color":[0.952,0.939,0.888],"group":"interior","bedState":"normal","finish":[3,1.1],"rounding":[0,0,0.109,0.109],"roundingPlane":"xz","interactiveBed":"kids"},
+{"center":[3.66,0.568,-4.8771],"size":[1.405,0.026,1.2177],"color":[0.498,0.573,0.451],"group":"interior","bedState":"normal","finish":[4,1],"rounding":[0,0,0.109,0.109],"roundingPlane":"xz","interactiveBed":"kids"},
+{"center":[3.3197,0.585,-5.8154],"size":[0.5792,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","bedState":"normal","finish":[3,1.1],"interactiveBed":"kids"},
+{"center":[4.0003,0.585,-5.8154],"size":[0.5792,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","bedState":"normal","finish":[3,1.1],"interactiveBed":"kids"},
+{"center":[3.66,0.8099,-5.2528],"size":[1.474,0.058,1.87],"color":[0.43,0.287,0.176],"group":"interior","tilt":0.53,"bedState":"alternate","finish":[2,0.82],"rounding":[0,0,0.109,0.109],"roundingPlane":"xz","interactiveBed":"kids"},
+{"center":[3.66,0.9031,-5.3034],"size":[1.43,0.17,1.845],"color":[0.952,0.939,0.888],"group":"interior","tilt":0.53,"bedState":"alternate","finish":[3,1.1],"rounding":[0,0,0.109,0.109],"roundingPlane":"xz","interactiveBed":"kids"},
+{"center":[3.66,1.1072,-5.145],"size":[1.405,0.026,1.2177],"color":[0.498,0.573,0.451],"group":"interior","tilt":0.53,"bedState":"alternate","finish":[4,1],"rounding":[0,0,0.109,0.109],"roundingPlane":"xz","interactiveBed":"kids"},
+{"center":[3.3197,0.6475,-5.9632],"size":[0.5792,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","tilt":0.53,"bedState":"alternate","finish":[3,1.1],"interactiveBed":"kids"},
+{"center":[4.0003,0.6475,-5.9632],"size":[0.5792,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","tilt":0.53,"bedState":"alternate","finish":[3,1.1],"interactiveBed":"kids"},
+{"center":[2.995,0.4342,-5.6597],"size":[0.028,0.032,0.53],"color":[0.31,0.332,0.318],"group":"interior","tilt":0.7,"bedState":"alternate","interactiveBed":"kids"},
+{"center":[2.995,0.177,-5.6694],"size":[0.045,0.061,0.095],"color":[0.31,0.332,0.318],"group":"interior","bedState":"alternate","interactiveBed":"kids"},
+{"center":[4.325,0.4342,-5.6597],"size":[0.028,0.032,0.53],"color":[0.31,0.332,0.318],"group":"interior","tilt":0.7,"bedState":"alternate","interactiveBed":"kids"},
+{"center":[4.325,0.177,-5.6694],"size":[0.045,0.061,0.095],"color":[0.31,0.332,0.318],"group":"interior","bedState":"alternate","interactiveBed":"kids"},
 {"center":[3.294,1.1862,6.1736],"size":[1.63,2.0676,0.089],"color":[0.751,0.688,0.548],"group":"interior","yaw":3.141592653589793,"finish":[2,1.1],"clearance":"cabinet-or-bed"},
 {"center":[3.294,2.22,6.0486],"size":[1.63,0.069,0.37],"color":[0.608,0.434,0.274],"group":"interior","yaw":3.141592653589793,"finish":[2,1]},
 {"center":[4.084,1.1787,6.0446],"size":[0.054,2.0526,0.38],"color":[0.608,0.434,0.274],"group":"interior","yaw":3.141592653589793,"finish":[2,1],"clearance":"cabinet-or-bed"},
 {"center":[2.504,1.1787,6.0446],"size":[0.054,2.0526,0.38],"color":[0.608,0.434,0.274],"group":"interior","yaw":3.141592653589793,"finish":[2,1],"clearance":"cabinet-or-bed"},
-{"center":[3.294,0.302,5.1186],"size":[1.49,0.096,1.84],"color":[0.608,0.434,0.274],"group":"interior","yaw":3.141592653589793,"bedState":"normal","finish":[2,1]},
-{"center":[3.294,0.437,5.1076],"size":[1.433,0.17,1.79],"color":[0.952,0.939,0.888],"group":"interior","yaw":3.141592653589793,"bedState":"normal","finish":[3,1.1]},
-{"center":[3.294,0.533,4.8749],"size":[1.408,0.026,1.1814],"color":[0.54,0.583,0.512],"group":"interior","yaw":3.141592653589793,"bedState":"normal","finish":[4,1]},
-{"center":[3.6351,0.55,5.7786],"size":[0.5804,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","yaw":3.141592653589793,"bedState":"normal","finish":[3,1.1]},
-{"center":[2.9529,0.55,5.7786],"size":[0.5804,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","yaw":3.141592653589793,"bedState":"normal","finish":[3,1.1]},
-{"center":[3.884,0.133,4.3086],"size":[0.048,0.243,0.056],"color":[0.31,0.332,0.318],"group":"interior","yaw":3.141592653589793,"bedState":"normal"},
-{"center":[2.704,0.133,4.3086],"size":[0.048,0.243,0.056],"color":[0.31,0.332,0.318],"group":"interior","yaw":3.141592653589793,"bedState":"normal"},
-{"center":[3.294,1.21,6.0306],"size":[1.49,0.096,1.84],"color":[0.608,0.434,0.274],"group":"interior","yaw":3.141592653589793,"tilt":1.5707963267948966,"bedState":"alternate","finish":[2,1]},
-{"center":[3.294,1.221,6.1656],"size":[1.433,0.17,1.79],"color":[0.952,0.939,0.888],"group":"interior","yaw":3.141592653589793,"tilt":1.5707963267948966,"bedState":"alternate","finish":[3,1.1]},
-{"center":[3.294,1.4537,6.2616],"size":[1.408,0.026,1.1814],"color":[0.54,0.583,0.512],"group":"interior","yaw":3.141592653589793,"tilt":1.5707963267948966,"bedState":"alternate","finish":[4,1]},
-{"center":[3.6351,0.55,6.2786],"size":[0.5804,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","yaw":3.141592653589793,"tilt":1.5707963267948966,"bedState":"alternate","finish":[3,1.1]},
-{"center":[2.9529,0.55,6.2786],"size":[0.5804,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","yaw":3.141592653589793,"tilt":1.5707963267948966,"bedState":"alternate","finish":[3,1.1]},
-{"center":[3.294,1.96,5.9736],"size":[0.25,0.038,0.034],"color":[0.31,0.332,0.318],"group":"interior","yaw":3.141592653589793,"tilt":1.5707963267948966,"bedState":"alternate"},
+{"center":[3.294,0.302,5.1186],"size":[1.49,0.096,1.84],"color":[0.608,0.434,0.274],"group":"interior","yaw":3.141592653589793,"bedState":"normal","finish":[2,1],"interactiveBed":"guest"},
+{"center":[3.294,0.437,5.1076],"size":[1.433,0.17,1.79],"color":[0.952,0.939,0.888],"group":"interior","yaw":3.141592653589793,"bedState":"normal","finish":[3,1.1],"interactiveBed":"guest"},
+{"center":[3.294,0.533,4.8749],"size":[1.408,0.026,1.1814],"color":[0.54,0.583,0.512],"group":"interior","yaw":3.141592653589793,"bedState":"normal","finish":[4,1],"interactiveBed":"guest"},
+{"center":[3.6351,0.55,5.7786],"size":[0.5804,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","yaw":3.141592653589793,"bedState":"normal","finish":[3,1.1],"interactiveBed":"guest"},
+{"center":[2.9529,0.55,5.7786],"size":[0.5804,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","yaw":3.141592653589793,"bedState":"normal","finish":[3,1.1],"interactiveBed":"guest"},
+{"center":[3.884,0.133,4.3086],"size":[0.048,0.243,0.056],"color":[0.31,0.332,0.318],"group":"interior","yaw":3.141592653589793,"bedState":"normal","interactiveBed":"guest"},
+{"center":[2.704,0.133,4.3086],"size":[0.048,0.243,0.056],"color":[0.31,0.332,0.318],"group":"interior","yaw":3.141592653589793,"bedState":"normal","interactiveBed":"guest"},
+{"center":[3.294,1.21,6.0306],"size":[1.49,0.096,1.84],"color":[0.608,0.434,0.274],"group":"interior","yaw":3.141592653589793,"tilt":1.5707963267948966,"bedState":"alternate","finish":[2,1],"interactiveBed":"guest"},
+{"center":[3.294,1.221,6.1656],"size":[1.433,0.17,1.79],"color":[0.952,0.939,0.888],"group":"interior","yaw":3.141592653589793,"tilt":1.5707963267948966,"bedState":"alternate","finish":[3,1.1],"interactiveBed":"guest"},
+{"center":[3.294,1.4537,6.2616],"size":[1.408,0.026,1.1814],"color":[0.54,0.583,0.512],"group":"interior","yaw":3.141592653589793,"tilt":1.5707963267948966,"bedState":"alternate","finish":[4,1],"interactiveBed":"guest"},
+{"center":[3.6351,0.55,6.2786],"size":[0.5804,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","yaw":3.141592653589793,"tilt":1.5707963267948966,"bedState":"alternate","finish":[3,1.1],"interactiveBed":"guest"},
+{"center":[2.9529,0.55,6.2786],"size":[0.5804,0.058,0.3],"color":[0.952,0.939,0.888],"group":"interior","yaw":3.141592653589793,"tilt":1.5707963267948966,"bedState":"alternate","finish":[3,1.1],"interactiveBed":"guest"},
+{"center":[3.294,1.96,5.9736],"size":[0.25,0.038,0.034],"color":[0.31,0.332,0.318],"group":"interior","yaw":3.141592653589793,"tilt":1.5707963267948966,"bedState":"alternate","interactiveBed":"guest"},
 {"center":[-1.037,2.57,4.0382],"size":[0.15,0.18,0.15],"color":[0.344,0.336,0.292],"group":"ceiling"},
 {"center":[-1.037,2.51,4.3382],"size":[0.145,0.035,0.57],"color":[0.344,0.336,0.292],"group":"ceiling"},
 {"center":[-0.7772,2.51,3.8882],"size":[0.145,0.035,0.57],"color":[0.344,0.336,0.292],"group":"ceiling","yaw":2.0943951023931953},
@@ -1907,7 +1999,32 @@
 {"center":[-3.9284,2.291,5.978],"size":[0.009,0.697,0.009],"color":[0.53,0.56,0.55],"group":"interior","furniture":"utility-drying-hanger","rackState":"lowered"},
 {"center":[-5.4168,2.291,5.978],"size":[0.009,0.697,0.009],"color":[0.53,0.56,0.55],"group":"interior","furniture":"utility-drying-hanger","rackState":"lowered"},
 {"center":[3.6234,0.685,-2.828],"size":[1.2192,0.1016,0.2032],"color":[0.59,0.409,0.256],"group":"interior","furniture":"kids-bedroom-tv-provision-ledge","finish":[2,1]},
-{"center":[3.294,0.685,3.0012],"size":[1.2192,0.1016,0.2032],"color":[0.59,0.409,0.256],"group":"interior","furniture":"guest-bedroom-tv-provision-ledge","finish":[2,1]}],"rooms":[{"name":"Balcony","position":[6.137,0.04,-0.842]},
+{"center":[3.294,0.685,3.0012],"size":[1.2192,0.1016,0.2032],"color":[0.59,0.409,0.256],"group":"interior","furniture":"guest-bedroom-tv-provision-ledge","finish":[2,1]},
+{"center":[-0.342,2.782,0.049],"size":[12.102,0.065,12.688],"color":[0.94,0.924,0.871],"group":"walk-ceiling","furniture":"walk-ceiling"},
+{"center":[0,1.63504,0],"size":[0.196,0.24991999999999998,0.177],"color":[0.69,0.49,0.368],"group":"avatar-man","furniture":"avatar-head","rounding":[0.064,0.064,0.067,0.067]},
+{"center":[0,1.4784,0],"size":[0.086,0.08448,0.086],"color":[0.69,0.49,0.368],"group":"avatar-man","furniture":"avatar-neck","circular":true},
+{"center":[0,1.27952,0],"size":[0.346,0.4224,0.176],"color":[0.32,0.45,0.49],"group":"avatar-man","furniture":"avatar-torso","rounding":[0.046,0.046,0.064,0.064]},
+{"center":[0,0.9433600000000001,0],"size":[0.289,0.25167999999999996,0.151],"color":[0.27,0.32,0.36],"group":"avatar-man","furniture":"avatar-hips","rounding":[0.035,0.035,0.036,0.036]},
+{"center":[-0.208,1.2144,0],"size":[0.087,0.42063999999999996,0.094],"color":[0.32,0.45,0.49],"group":"avatar-man","furniture":"avatar-arm","rounding":[0.035,0.035,0.038,0.038]},
+{"center":[-0.213,0.9644800000000001,0],"size":[0.068,0.10736,0.067],"color":[0.69,0.49,0.368],"group":"avatar-man","furniture":"avatar-hand","rounding":[0.022,0.022,0.023,0.023]},
+{"center":[-0.083,0.48224000000000006,0],"size":[0.124,0.7832,0.137],"color":[0.27,0.32,0.36],"group":"avatar-man","furniture":"avatar-leg","rounding":[0.043,0.043,0.045,0.045]},
+{"center":[-0.083,0.08272,-0.029],"size":[0.134,0.11264,0.226],"color":[0.18,0.22,0.22],"group":"avatar-man","furniture":"avatar-shoe","roundingPlane":"xz","rounding":[0.036,0.036,0.036,0.036]},
+{"center":[0.208,1.2144,0],"size":[0.087,0.42063999999999996,0.094],"color":[0.32,0.45,0.49],"group":"avatar-man","furniture":"avatar-arm","rounding":[0.035,0.035,0.038,0.038]},
+{"center":[0.213,0.9644800000000001,0],"size":[0.068,0.10736,0.067],"color":[0.69,0.49,0.368],"group":"avatar-man","furniture":"avatar-hand","rounding":[0.022,0.022,0.023,0.023]},
+{"center":[0.083,0.48224000000000006,0],"size":[0.124,0.7832,0.137],"color":[0.27,0.32,0.36],"group":"avatar-man","furniture":"avatar-leg","rounding":[0.043,0.043,0.045,0.045]},
+{"center":[0.083,0.08272,-0.029],"size":[0.134,0.11264,0.226],"color":[0.18,0.22,0.22],"group":"avatar-man","furniture":"avatar-shoe","roundingPlane":"xz","rounding":[0.036,0.036,0.036,0.036]},
+{"center":[0,1.53285,0],"size":[0.18032,0.23429999999999995,0.16283999999999998],"color":[0.69,0.49,0.368],"group":"avatar-woman","furniture":"avatar-head","rounding":[0.064,0.064,0.067,0.067]},
+{"center":[0,1.386,0],"size":[0.07912,0.07919999999999999,0.07912],"color":[0.69,0.49,0.368],"group":"avatar-woman","furniture":"avatar-neck","circular":true},
+{"center":[0,1.19955,0],"size":[0.31832,0.39599999999999996,0.16192],"color":[0.44,0.52,0.4],"group":"avatar-woman","furniture":"avatar-torso","rounding":[0.046,0.046,0.064,0.064]},
+{"center":[0,0.8844,0],"size":[0.26588,0.23594999999999997,0.13892],"color":[0.27,0.32,0.36],"group":"avatar-woman","furniture":"avatar-hips","rounding":[0.035,0.035,0.036,0.036]},
+{"center":[-0.19136,1.1384999999999998,0],"size":[0.08004,0.39435,0.08648],"color":[0.44,0.52,0.4],"group":"avatar-woman","furniture":"avatar-arm","rounding":[0.035,0.035,0.038,0.038]},
+{"center":[-0.19596,0.9042,0],"size":[0.06256,0.10064999999999999,0.06164000000000001],"color":[0.69,0.49,0.368],"group":"avatar-woman","furniture":"avatar-hand","rounding":[0.022,0.022,0.023,0.023]},
+{"center":[-0.07636000000000001,0.4521,0],"size":[0.11408,0.73425,0.12604],"color":[0.27,0.32,0.36],"group":"avatar-woman","furniture":"avatar-leg","rounding":[0.043,0.043,0.045,0.045]},
+{"center":[-0.07636000000000001,0.07755,-0.026680000000000002],"size":[0.12328000000000001,0.1056,0.20792000000000002],"color":[0.18,0.22,0.22],"group":"avatar-woman","furniture":"avatar-shoe","roundingPlane":"xz","rounding":[0.036,0.036,0.036,0.036]},
+{"center":[0.19136,1.1384999999999998,0],"size":[0.08004,0.39435,0.08648],"color":[0.44,0.52,0.4],"group":"avatar-woman","furniture":"avatar-arm","rounding":[0.035,0.035,0.038,0.038]},
+{"center":[0.19596,0.9042,0],"size":[0.06256,0.10064999999999999,0.06164000000000001],"color":[0.69,0.49,0.368],"group":"avatar-woman","furniture":"avatar-hand","rounding":[0.022,0.022,0.023,0.023]},
+{"center":[0.07636000000000001,0.4521,0],"size":[0.11408,0.73425,0.12604],"color":[0.27,0.32,0.36],"group":"avatar-woman","furniture":"avatar-leg","rounding":[0.043,0.043,0.045,0.045]},
+{"center":[0.07636000000000001,0.07755,-0.026680000000000002],"size":[0.12328000000000001,0.1056,0.20792000000000002],"color":[0.18,0.22,0.22],"group":"avatar-woman","furniture":"avatar-shoe","roundingPlane":"xz","rounding":[0.036,0.036,0.036,0.036]}],"rooms":[{"name":"Balcony","position":[6.137,0.04,-0.842]},
 {"name":"Bedroom 3","position":[2.428,0.04,-4.465]},
 {"name":"Toilet 3","position":[0.561,0.04,-5.283]},
 {"name":"Toilet 1","position":[-1.818,0.04,-5.283]},
@@ -2020,7 +2137,31 @@
 {"id":"guest-spots-b","zone":"Guest bedroom","name":"Downlights B","kelvin":5000},
 {"id":"guest-entry","zone":"Guest bedroom","name":"Entry downlight","kelvin":5000},
 {"id":"guest-profile","zone":"Guest bedroom","name":"Wardrobe profile","kelvin":5000},
-{"id":"puja-frame","zone":"Puja room","name":"Frame backlight","kelvin":5000}]}
+{"id":"puja-frame","zone":"Puja room","name":"Frame backlight","kelvin":5000}],"interactions":[{"id":"wardrobe-master","label":"Main wardrobe","room":"room-main-bedroom","position":[-5.246,1.4,-5.8804],"type":"door","key":"master"},
+{"id":"wardrobe-wash","label":"Washroom cabinet","room":"room-main-bedroom","position":[-1.281,1.48,-3.172],"type":"door","key":"master-shelves"},
+{"id":"bed-glow","label":"Bed profile light","room":"room-main-bedroom","position":[-4.941,0.58,-3.538],"type":"light","key":"master-bed"},
+{"id":"master-lights","label":"Bedroom lights","room":"room-main-bedroom","position":[-3.6966,1.78,-3.5136],"type":"lights","key":"Main bedroom"},
+{"id":"wardrobe-kids","label":"Kids’ wardrobe","room":"room-kids-bedroom","position":[4.9654,1.4,-5.1972],"type":"door","key":"kids"},
+{"id":"mirror-kids","label":"Sit-out mirror","room":"room-kids-bedroom","position":[4.7824,1.22,-2.9524],"type":"mirror","key":""},
+{"id":"bed-kids","label":"Storage bed","room":"room-kids-bedroom","position":[3.66,0.68,-4.9898],"type":"bed","key":"kids"},
+{"id":"kids-lights","label":"Bedroom lights","room":"room-kids-bedroom","position":[2.5254,1.72,-4.0992],"type":"lights","key":"Kids’ bedroom"},
+{"id":"wardrobe-guest","label":"Guest wardrobe","room":"room-guest-bedroom","position":[4.9166,1.44,3.8796],"type":"door","key":"guest-main"},
+{"id":"dress-guest","label":"Dressing wardrobe","room":"room-guest-bedroom","position":[2.5498,1.44,1.9642],"type":"door","key":"guest"},
+{"id":"bed-guest","label":"Murphy bed","room":"room-guest-bedroom","position":[3.3062,0.69,5.3924],"type":"bed","key":"guest"},
+{"id":"guest-lights","label":"Bedroom lights","room":"room-guest-bedroom","position":[2.7938,1.75,3.8064],"type":"lights","key":"Guest bedroom"},
+{"id":"tv-glow","label":"Media backlight","room":"room-drawing","position":[0.7442,0.74,4.148],"type":"light","key":"draw-tv-panel"},
+{"id":"draw-lights","label":"Drawing-room lights","room":"room-drawing","position":[-0.9272,1.65,4.5628],"type":"lights","key":"Drawing room"},
+{"id":"living-lights","label":"Living-room lights","room":"room-living-dining","position":[3.2452,1.6,-0.793],"type":"lights","key":"Living room"},
+{"id":"dining-lights","label":"Dining lights","room":"room-living-dining","position":[-0.8784,1.55,-0.7564],"type":"lights","key":"Dining"},
+{"id":"kitchen-platform","label":"Kitchen platform","room":"room-kitchen","position":[-4.819,0.99,3.965],"type":"platform","key":"room-kitchen"},
+{"id":"pantry-platform","label":"Pantry platform","room":"room-pantry","position":[-5.8926,0.97,0.2562],"type":"platform","key":"room-pantry"},
+{"id":"utility-platform","label":"Utility platform","room":"room-utility","position":[-5.2094,0.98,4.941],"type":"platform","key":"room-utility"},
+{"id":"utility-rack","label":"Drying rack","room":"room-utility","position":[-4.6726,1.68,5.8072],"type":"rack","key":""},
+{"id":"puja-light","label":"Frame light","room":"room-puja-room","position":[-3.294,1.36,0.6466],"type":"light","key":"puja-frame"},
+{"id":"move-dining","label":"Dining furniture","room":"room-living-dining","position":[-0.793,0.91,-0.793],"type":"furniture","key":"dining-set"},
+{"id":"move-balcony","label":"Balcony furniture","room":"room-balcony","position":[5.3802,0.7,-0.8052],"type":"furniture","key":"balcony-set"},
+{"id":"shape-tv","label":"TV cabinet shape","room":"room-living-dining","position":[3.1598,0.77,-2.3424],"type":"furniture","key":"living-tv"},
+{"id":"shape-crockery","label":"Crockery unit shape","room":"room-living-dining","position":[-1.4884,1.11,-2.2814],"type":"furniture","key":"crockery"}]}
 </script>
 <script>
 "use strict";
@@ -2262,8 +2403,6 @@ const coordinatedPalettes = {
   ] },
   original: { label: "Original", shades: [] }
 };
-const previousFinishStorageKey = "cove-t11-2707-palettes";
-const finishStorageKey = "cove-t11-2707-palettes-v2";
 const roomDesigns = new Map();
 let finishRevision = 0;
 
@@ -2291,50 +2430,30 @@ function validDesign(value) {
       Number.isInteger(pick) && coordinatedPalettes[id].shades[index]?.[pick]));
 }
 
-function readFinishes() {
-  try {
-    const current = localStorage.getItem(finishStorageKey);
-    const saved = JSON.parse(current ?? localStorage.getItem(previousFinishStorageKey) ?? "{}");
-    const areas = ["", ...roomViews.map(room => room.id)];
-    for (const area of areas) {
-      const savedDesign = saved?.[area];
-      if (!savedDesign?.variants || typeof savedDesign.variants !== "object") continue;
-      const variants = Object.fromEntries(Object.entries(savedDesign.variants).map(([id,picks]) => {
-        if (current !== null || !Array.isArray(picks)) return [id,picks];
-        const withoutFloor = picks.length === 6 ? picks.filter((_,index) => index !== 1) : picks;
-        return [id, withoutFloor.length === 5 ? [...withoutFloor,0] : withoutFloor];
-      }));
-      const design = { palette: savedDesign.palette, variants };
-      if (validDesign(design)) roomDesigns.set(area, design);
-    }
-  } catch {}
-}
-
 function saveFinishes() {
-  try { localStorage.setItem(finishStorageKey, JSON.stringify(Object.fromEntries(roomDesigns))); } catch {}
+  if(!mayDesign)return;
   finishRevision++;
+  recordDesignChange();
   renderPalettePanel();
   redraw();
 }
-
-function editDesign(applyEdit) {
-  const area = paletteArea.value;
-  const inherited = designFor(area);
-  const design = {
-    palette: inherited.palette,
-    variants: Object.fromEntries(Object.entries(inherited.variants).map(([id, picks]) => [id, [...picks]]))
-  };
+function editDesign(applyEdit, area=paletteArea.value) {
+  if(!mayDesign)return;
+  const inherited=designFor(area);
+  const design={palette:inherited.palette,variants:Object.fromEntries(Object.entries(inherited.variants).map(([id,picks])=>[id,[...picks]]))};
   applyEdit(design);
-  roomDesigns.set(area, design);
+  roomDesigns.set(area,design);
   saveFinishes();
 }
 
 function renderPalettePanel() {
   const design = designFor(paletteArea.value);
   paletteChoice.value = design.palette;
+  paletteChoice.disabled = !mayDesign;
   const palette = coordinatedPalettes[design.palette];
   const picks = design.variants[design.palette] || [];
   const resolvedShades = shadesFor(design);
+  shufflePalette.hidden = resetPalette.hidden = !mayDesign;
   shufflePalette.disabled = !palette.shades.length;
   resetPalette.disabled = !roomDesigns.has(paletteArea.value);
   paletteSwatches.replaceChildren();
@@ -2351,6 +2470,7 @@ function renderPalettePanel() {
     sample.setAttribute("aria-hidden", "true");
     options.forEach(([name], index) => shade.add(new Option(name,index)));
     shade.value = picks[role] || 0;
+    shade.disabled = !mayDesign;
     sample.style.backgroundColor = resolvedShades[role][1];
     shade.addEventListener("change", () => {
       const value = Number(shade.value);
@@ -2376,6 +2496,7 @@ shufflePalette.addEventListener("click", () => editDesign(design => {
   });
 }));
 resetPalette.addEventListener("click", () => {
+  if(!mayDesign)return;
   roomDesigns.delete(paletteArea.value);
   saveFinishes();
   paletteChoice.focus();
@@ -2478,10 +2599,12 @@ function axes() {
 
 function createRenderer(boxes) {
   const gl = canvas.getContext("webgl", { alpha: true, powerPreference: "low-power" });
+  const buffers=[],textures=[],shaders=[];
   if (!gl) throw new Error("This browser needs WebGL to display the house.");
 
   function shader(type, source) {
     const shader = gl.createShader(type);
+    shaders.push(shader);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
@@ -2592,6 +2715,13 @@ function createRenderer(boxes) {
           float acrossGrain = abs(normal.x) > .65 ? worldPosition.z : worldPosition.x;
           textureShade += .016 * sin(acrossGrain * 104.0 + 1.2 * sin(worldPosition.y * 9.0));
         }
+        if(abs(surfaceFinish.x-7.0)<.1&&swatch.a>.05){
+          vec2 stoneUV=worldPosition.xz*139.0;
+          float seed=fract(sin(dot(floor(stoneUV),vec2(12.989,78.233)))*4375.17);
+          float granite=swatch.a<.5?.13:.047;
+          textureShade=1.0+(seed-.55)*granite;
+          swatch.a=1.0;
+        }
         material = mix(material, swatch.rgb * surfaceFinish.y * textureShade, roomFacing ? swatch.a : 0.0);
       }
       if (panelPattern.z > .5) {
@@ -2619,6 +2749,7 @@ function createRenderer(boxes) {
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
+  for(const shader of shaders)gl.deleteShader(shader);
 
   const positions = [];
   const colours = [];
@@ -2688,7 +2819,7 @@ function createRenderer(boxes) {
   const batches = new Map();
   const boundsBySubject = new Map();
   for (const box of boxes) {
-    const key = [["upper","ceiling","robot"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || ""].join("|");
+    const key = [["upper","ceiling","robot","walk-ceiling","avatar-man","avatar-woman"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || "", box.interactiveBed || ""].join("|");
     if (!batches.has(key)) batches.set(key, []);
     batches.get(key).push(box);
   }
@@ -2696,7 +2827,7 @@ function createRenderer(boxes) {
   const edgeRanges = [];
   const sortedBatches = [...batches].sort((a,b) => (b[1][0].opacity ?? 1) - (a[1][0].opacity ?? 1));
   for (const [key, parts] of sortedBatches) {
-    const [layer, item, state, bed, circuit, mountedRoom, mirror, alpha, rack] = key.split("|");
+    const [layer, item, state, bed, circuit, mountedRoom, mirror, alpha, rack, movableBed] = key.split("|");
     const opacity = Number(alpha);
     const start = positions.length / 3;
     const edges = [];
@@ -2712,7 +2843,7 @@ function createRenderer(boxes) {
       });
       if (Math.min(...size) >= .007) for (const index of mesh.edges) edges.push(vertices[index]);
       for (const vertex of vertices) {
-        if (layer !== "robot") extendBounds("", vertex);
+        if (!["robot","avatar-man","avatar-woman","walk-ceiling"].includes(layer)) extendBounds("", vertex);
         if (item) extendBounds(item, vertex);
       }
       for (const [points, shade, [nx, ny, nz]] of mesh.faces) {
@@ -2731,7 +2862,7 @@ function createRenderer(boxes) {
         }
       }
     }
-    drawRanges.push({ layer, item, state, bed, circuit, mountedRoom, mirror, rack, opacity, start, count: positions.length / 3 - start });
+    drawRanges.push({ layer, item, state, bed, circuit, mountedRoom, mirror, rack, opacity, movableBed, start, count: positions.length / 3 - start });
     const edgeStart = positions.length / 3;
     for (const point of edges) {
       positions.push(...point);
@@ -2740,7 +2871,7 @@ function createRenderer(boxes) {
       finishes.push(0, 1);
       doorTextures.push(0, 0, 0);
     }
-    edgeRanges.push({ layer, item, state, bed, mountedRoom, mirror, rack, opacity, start: edgeStart, count: edges.length });
+    edgeRanges.push({ layer, item, state, bed, mountedRoom, mirror, rack, opacity, movableBed, start: edgeStart, count: edges.length });
   }
 
   function extendBounds(key, vertex) {
@@ -2756,6 +2887,7 @@ function createRenderer(boxes) {
 
   function bindAttribute(name, values, components = 3) {
     const buffer = gl.createBuffer();
+    buffers.push(buffer);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(values), gl.STATIC_DRAW);
     const location = gl.getAttribLocation(program, name);
@@ -2792,6 +2924,7 @@ function createRenderer(boxes) {
   }
   function createLookup(unit, uniform) {
     const texture = gl.createTexture();
+    textures.push(texture);
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
@@ -2807,19 +2940,25 @@ function createRenderer(boxes) {
   const sceneAreas = ["", ...roomViews.map(room => room.id)];
   gl.uniform4f(uniforms.finishMapBounds, minX, minZ, mapWidth, mapDepth);
   gl.uniform1f(uniforms.paletteRows, sceneAreas.length);
-  gl.uniform1f(uniforms.paletteColumns, finishRoles.length);
+  const finishColumns=finishRoles.length+1;
+  gl.uniform1f(uniforms.paletteColumns, finishColumns);
   let appliedFinishRevision = -1;
 
   function updateFinishes() {
     if (appliedFinishRevision !== finishRevision) {
-      const colors = new Uint8Array(finishRoles.length * sceneAreas.length * 4);
-      sceneAreas.forEach((area,row) => shadesFor(designFor(area)).forEach(([,hex],role) => {
-        const value = Number.parseInt(hex.slice(1),16);
-        colors.set([value >> 16,(value >> 8) & 255,value & 255,255], (row * finishRoles.length + role) * 4);
-      }));
+      const colors = new Uint8Array(finishColumns * sceneAreas.length * 4);
+      function setColor(row,role,hex,alpha){
+        const value=Number.parseInt(hex.slice(1),16);
+        colors.set([value>>16,(value>>8)&255,value&255,alpha],(row*finishColumns+role)*4);
+      }
+      sceneAreas.forEach((area,row)=>{
+        shadesFor(designFor(area)).forEach(([,hex],role)=>setColor(row,role,hex,255));
+        const stone=platformOptions[platformDesigns.get(area)];
+        if(stone)setColor(row,finishRoles.length,stone.hex,Math.round(stone.kind*255));
+      });
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, finishRoles.length, sceneAreas.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, colors);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, finishColumns, sceneAreas.length, 0, gl.RGBA, gl.UNSIGNED_BYTE, colors);
       appliedFinishRevision = finishRevision;
     }
     const area = focusedRoom?.id || joineryLightRooms[subject];
@@ -2828,6 +2967,11 @@ function createRenderer(boxes) {
 
   return {
     boundsBySubject,
+    dispose(){
+      buffers.forEach(buffer=>gl.deleteBuffer(buffer));
+      textures.forEach(texture=>gl.deleteTexture(texture));
+      gl.deleteProgram(program);
+    },
     draw() {
       const pixelBudget = touchScreen.matches ? 1800000 : 3600000;
       const canvasArea = Math.max(1, canvas.clientWidth * canvas.clientHeight);
@@ -2858,12 +3002,12 @@ function createRenderer(boxes) {
       gl.uniform4fv(uniforms["roomRegions[0]"], regionBounds);
 
       const { right, up, back } = axes();
-      const orthographic = camera.view !== "orbit";
+      const orthographic = camera.view !== "orbit" && !walk.active;
       const eyeDistance = orthographic ? Math.max(camera.distance, radius * 4) : camera.distance;
-      const eye = add(camera.target, scale(back, eyeDistance));
+      const eye = walk.active ? walkEye(back) : add(camera.target, scale(back, eyeDistance));
       const depth = radius + Math.abs(dot(back, subtract(camera.target, centre)));
-      const near = Math.max(radius / 1000, eyeDistance - depth * 1.2);
-      const far = Math.max(near + radius, eyeDistance + depth * 1.2);
+      const near = walk.active ? .045 : Math.max(radius / 1000, eyeDistance - depth * 1.2);
+      const far = walk.active ? 35 : Math.max(near + radius, eyeDistance + depth * 1.2);
       const verticalScale = 1 / (Math.tan(halfFov) * (orthographic ? camera.distance : 1));
       const depthScale = orthographic ? 2 / (far - near) : (far + near) / (far - near);
       const depthOffset = orthographic ? -(far + near) / (far - near) : -2 * far * near / (far - near);
@@ -2875,21 +3019,29 @@ function createRenderer(boxes) {
       gl.uniform1i(uniforms.orthographic, orthographic);
       gl.uniform4f(uniforms.projection, verticalScale / aspect(), verticalScale, depthScale, depthOffset);
       let transparent = false;
-      let robotPose = false;
+      let previousActor = "";
       gl.uniform2f(uniforms.poseOffset,0,0);
       gl.uniform2f(uniforms.poseRotation,1,0);
       gl.uniform1f(uniforms.materialOpacity,1);
-      for (const { layer, item, state, bed, circuit, mountedRoom, mirror, rack, opacity, start, count } of wireframe ? edgeRanges : drawRanges) {
-        if ((layer === "upper" && !fullWalls) || (layer === "ceiling" && !ceilingShown) || (layer === "robot" && !robotRunning)) continue;
-        const visibleDoor = !state || state === doorState || (state === "open" && doorState !== "closed");
-        if ((subject && !focusedRoom && subject !== item) || !visibleDoor || (bed && bed !== bedState)) continue;
-        if (focusedRoom && mountedRoom && focusedRoom.id !== mountedRoom) continue;
-        if (mirror && mirror !== (mirrorOpen ? "open" : "closed")) continue;
-        if (rack && !rackLowered) continue;
-        if ((layer === "robot") !== robotPose) {
-          robotPose = layer === "robot";
-          gl.uniform2f(uniforms.poseOffset,robotPose ? robot.x : 0,robotPose ? robot.z : 0);
-          gl.uniform2f(uniforms.poseRotation,robotPose ? Math.cos(robot.yaw) : 1,robotPose ? Math.sin(robot.yaw) : 0);
+      for (const { layer, item, state, bed, circuit, mountedRoom, mirror, rack, opacity, movableBed, start, count } of wireframe ? edgeRanges : drawRanges) {
+        const avatar=layer.startsWith("avatar-");
+        if ((layer==="upper"&&!fullWalls&&!walk.active)||(layer==="ceiling"&&!ceilingShown&&!walk.active)||
+            (layer==="walk-ceiling"&&!walk.active)||(layer==="robot"&&!robotRunning)||
+            (avatar&&(!walk.active||!walk.visibleAvatar||layer!==currentAvatar()))) continue;
+        const doors=doorsFor(item);
+        const visibleDoor = !state || state===doors || (state==="open"&&doors!=="closed");
+        if ((subject&&!focusedRoom&&subject!==item)||!visibleDoor||(bed&&bed!==bedFor(movableBed))) continue;
+        if (focusedRoom&&mountedRoom&&focusedRoom.id!==mountedRoom) continue;
+        if (mirror&&mirror!==(mirrorOpen?"open":"closed")) continue;
+        if (rack&&!rackLowered) continue;
+        const actor=avatar?"avatar":layer==="robot"?"robot":"";
+        if(actor!==previousActor){
+          const x=actor==="avatar"?walk.x:actor==="robot"?robot.x:0;
+          const z=actor==="avatar"?walk.z:actor==="robot"?robot.z:0;
+          const angle=actor==="avatar"?camera.yaw:actor==="robot"?robot.yaw:0;
+          gl.uniform2f(uniforms.poseOffset,x,z);
+          gl.uniform2f(uniforms.poseRotation,Math.cos(angle),Math.sin(angle));
+          previousActor=actor;
         }
         if (!wireframe) {
           if (opacity < 1 && !transparent) {
@@ -2909,6 +3061,7 @@ function createRenderer(boxes) {
         gl.depthMask(true);
       }
       updateRoomLabels(right, up, verticalScale);
+      updateHotspots(right,up,back,eye,verticalScale,orthographic);
     }
   };
 }
@@ -2936,13 +3089,456 @@ function updateRoomLabels(right, up, verticalScale) {
   }
 }
 
+
+const coveProfile = JSON.parse(document.querySelector("#cove-session").textContent);
+const mayDesign = coveProfile?.role === "admin";
+let walkProfile = coveProfile ? {name:coveProfile.name,avatar:coveProfile.avatar} : null;
+let interactionPoints = [];
+let activeInteraction = null;
+const doorOverrides = new Map();
+const bedOverrides = new Map();
+const platformDesigns = new Map();
+const furnitureDesigns = new Map();
+const wardrobeDesigns = new Map();
+let designRevision = 0;
+let designDirty = false;
+const walk = {active:false, eyes:false, x:0, z:0, lastTime:0, room:null, grid:null, saved:null, keys:new Set(), visibleAvatar:false};
+const walkHud = document.querySelector("#walk-hud");
+const walkEntrance = document.querySelector("#walk-entry");
+const walkLocation = document.querySelector("#walk-location");
+const walkRoom = document.querySelector("#walk-room");
+const walkCamera = document.querySelector("#walk-camera");
+const walkDialog = document.querySelector("#walk-join");
+const hotspotLayer = document.querySelector("#scene-hotspots");
+const sceneSheet = document.querySelector("#scene-sheet");
+const sheetBody = document.querySelector("#scene-sheet-body");
+const movementKeys = {w:"w",a:"a",s:"s",d:"d",ArrowUp:"w",ArrowLeft:"a",ArrowDown:"s",ArrowRight:"d"};
+const avatarHeight = () => walkProfile?.avatar==="man" ? 1.76 : 1.65;
+const currentAvatar = () => "avatar-"+(walkProfile?.avatar==="man" ? "man" : "woman");
+
+function doorsFor(id) { return doorOverrides.get(id) || doorState; }
+function bedFor(id) { return bedOverrides.get(id) || bedState; }
+
+function buildWalkGrid() {
+  walk.grid = makeRobotGrid(activeSceneBoxes,{height:avatarHeight()-.06,radius:.18,pathStep:.073,maxStep:.077});
+}
+function pointIsFree(x,z){
+  const index=walk.grid.indexAt(x,z);
+  return index>=0&&walk.grid.blocked[index]===0;
+}
+function roomForPosition(){
+  return roomViews.find(room=>room.regions.some(([x1,z1,x2,z2])=>walk.x>x1+.055&&walk.x<x2-.055&&walk.z>z1+.055&&walk.z<z2-.055)) || walk.room;
+}
+function updateWalkLocation(room){
+  if(!room)return;
+  walk.room=room;
+  walkRoom.value=room.id;
+  const label=room.name+" · "+avatarHeight().toFixed(2)+" m avatar";
+  if(walkLocation.textContent!==label)walkLocation.textContent=label;
+}
+function placeWalker(roomId){
+  const room=roomViews.find(candidate=>candidate.id===roomId);
+  const anchor=roomOrder.find(([id])=>id===roomId);
+  const label=anchor&&robotScene.rooms[anchor[1]];
+  if(!room||!label)return;
+  buildWalkGrid();
+  const [x,,z]=label.position;
+  const spot=walk.grid.nearest([x,z],room.regions);
+  if(spot<0){
+    walkLocation.textContent="No clear standing area in "+room.name;
+    return;
+  }
+  [walk.x,walk.z]=walk.grid.position(spot);
+  camera.target=[walk.x,avatarHeight()-.10,walk.z];
+  const preferred=room.yaw||0;
+  let best=-Infinity;
+  for(let i=0;i<12;i++){
+    const yaw=preferred+i*Math.PI/6;
+    let ahead=0,behind=0;
+    for(let distance=.12;distance<=1.70;distance+=.12){
+      if(!pointIsFree(walk.x-Math.sin(yaw)*distance,walk.z-Math.cos(yaw)*distance))break;
+      ahead=distance;
+    }
+    for(let distance=.12;distance<=1.70;distance+=.12){
+      if(!pointIsFree(walk.x+Math.sin(yaw)*distance,walk.z+Math.cos(yaw)*distance))break;
+      behind=distance;
+    }
+    const score=ahead*1.55+behind*(walk.eyes ? .10 : .55);
+    if(score>best){best=score;camera.yaw=yaw;}
+  }
+  camera.pitch=walk.eyes ? .05 : .48;
+  updateWalkLocation(room);
+  closeInteraction();
+  redraw();
+}
+function walkEye(back){
+  const eyeHeight=avatarHeight()-.10;
+  if(walk.eyes){
+    walk.visibleAvatar=false;
+    return [walk.x,eyeHeight,walk.z];
+  }
+  const length=Math.hypot(back[0],back[2])||1;
+  const dx=back[0]/length,dz=back[2]/length;
+  let boom=0;
+  for(let t=.12;t<=1.67;t+=.11){
+    if(!pointIsFree(walk.x+dx*t,walk.z+dz*t))break;
+    boom=t;
+  }
+  walk.visibleAvatar=boom>.48;
+  return [walk.x+dx*boom,eyeHeight+(walk.visibleAvatar ? .20 : 0),walk.z+dz*boom];
+}
+function enterWalk(){
+  if(!renderer||walk.active)return;
+  if(!walkProfile){walkDialog.showModal();return;}
+  walk.saved={camera:{...camera,target:[...camera.target]},subject,fullWalls,ceilingShown,wireframe};
+  const roomId=focusedRoom?.id || joineryLightRooms[subject] || "room-living-dining";
+  setAutoRotate(false);
+  closeInteraction();
+  setSubject("");
+  subjectSelect.value="";
+  walk.active=true;
+  wireframe=false;
+  walk.eyes=false;
+  walk.lastTime=0;
+  camera.view="walk";
+  document.body.classList.add("walk-screen");
+  walkHud.hidden=false;walkEntrance.hidden=true;
+  walkCamera.textContent="Eye view";
+  walkCamera.setAttribute("aria-pressed","false");
+  placeWalker(roomId);
+  canvas.focus({preventScroll:true});
+}
+function exitWalk(){
+  if(!walk.active)return;
+  const saved=walk.saved;
+  walk.active=false;
+  walk.keys.clear();walk.lastTime=0;
+  walk.grid=null;walk.room=null;
+  walkHud.hidden=true;walkEntrance.hidden=false;
+  document.body.classList.remove("walk-screen");
+  subjectSelect.value=saved.subject;
+  setSubject(saved.subject);
+  fullWalls=saved.fullWalls;ceilingShown=saved.ceilingShown;wireframe=saved.wireframe;
+  wallsButton.setAttribute("aria-pressed",String(fullWalls));
+  ceilingButton.setAttribute("aria-pressed",String(ceilingShown));
+  wireframeButton.setAttribute("aria-pressed",String(wireframe));
+  Object.assign(camera,saved.camera);
+  fittedAspect=aspect();
+  for(const button of viewButtons)button.setAttribute("aria-pressed",String(button.dataset.view===camera.view));
+  closeInteraction();
+  walkEntrance.focus({preventScroll:true});
+  redraw();
+}
+function walkStep(time){
+  if(!walk.active||!walk.keys.size){walk.lastTime=0;return;}
+  const dt=walk.lastTime?Math.min(.05,(time-walk.lastTime)/1000):.016;
+  walk.lastTime=time;
+  const forward=Number(walk.keys.has("w"))-Number(walk.keys.has("s"));
+  const side=Number(walk.keys.has("d"))-Number(walk.keys.has("a"));
+  const amount=1.48*dt/Math.max(1,Math.hypot(forward,side));
+  const yaw=camera.yaw;
+  const dx=(Math.cos(yaw)*side-Math.sin(yaw)*forward)*amount;
+  const dz=(-Math.sin(yaw)*side-Math.cos(yaw)*forward)*amount;
+  if(pointIsFree(walk.x+dx,walk.z))walk.x+=dx;
+  if(pointIsFree(walk.x,walk.z+dz))walk.z+=dz;
+  camera.target=[walk.x,avatarHeight()-.10,walk.z];
+  updateWalkLocation(roomForPosition());
+}
+function walkKey(name,active){
+  if(!walk.active||!name)return;
+  if(active)walk.keys.add(name);else walk.keys.delete(name);
+  redraw();
+}
+for(const button of document.querySelectorAll("[data-walk-key]")){
+  const key=button.dataset.walkKey;
+  button.addEventListener("pointerdown",event=>{button.setPointerCapture(event.pointerId);walkKey(key,true);});
+  for(const event of ["pointerup","pointercancel","lostpointercapture"])button.addEventListener(event,()=>walkKey(key,false));
+}
+document.addEventListener("keydown",event=>{
+  if(!walk.active||event.target.closest("input,select,textarea,button"))return;
+  const key=movementKeys[event.key]||movementKeys[event.key.toLowerCase()];
+  if(key){event.preventDefault();walkKey(key,true);}
+});
+document.addEventListener("keyup",event=>walkKey(movementKeys[event.key]||movementKeys[event.key.toLowerCase()],false));
+window.addEventListener("blur",()=>walk.keys.clear());
+walkEntrance.addEventListener("click",enterWalk);
+document.querySelector("#walk-exit").addEventListener("click",exitWalk);
+walkRoom.addEventListener("change",()=>{placeWalker(walkRoom.value);canvas.focus({preventScroll:true});});
+walkCamera.addEventListener("click",()=>{
+  walk.eyes=!walk.eyes;
+  camera.pitch=walk.eyes ? .05 : .48;
+  walkCamera.setAttribute("aria-pressed",String(walk.eyes));
+  walkCamera.textContent=walk.eyes?"Follow avatar":"Eye view";
+  canvas.focus({preventScroll:true});
+  redraw();
+});
+document.querySelector("#walk-profile-form").addEventListener("submit",event=>{
+  event.preventDefault();
+  const name=document.querySelector("#walk-name").value.trim();
+  if(!name)return;
+  walkProfile={name,avatar:document.querySelector("#walk-avatar").value};
+  walkDialog.close();enterWalk();
+});
+document.querySelector("#cancel-walk-join").addEventListener("click",()=>walkDialog.close());
+
+
+const sceneTitle=document.querySelector("#scene-sheet-title");
+const platformOptions={
+  "granite-light":{label:"Sand granite",hex:"#C9BBA5",kind:.28},
+  "granite-dark":{label:"Graphite granite",hex:"#626962",kind:.28},
+  "quartz-ivory":{label:"Ivory quartz",hex:"#E6DFCD",kind:.65},
+  "quartz-sage":{label:"Sage quartz",hex:"#BEC8BA",kind:.65}
+};
+const shapeFurniture=new Set(["living-tv","crockery"]);
+const patternOptions=[[1,"Fine weave"],[2,"Vertical reeding"],[3,"Basketweave"]];
+let activeSceneBoxes=[];
+const hotspots=new Map();
+const adminTools=document.querySelector("#admin-tools");
+const designStatus=document.querySelector("#design-save-status");
+const walkDesignStatus=document.querySelector("#walk-save-status");
+const saveDesignButton=document.querySelector("#save-design");
+const walkSaveButton=document.querySelector("#walk-publish");
+const currentProfileLabel=document.querySelector("#scene-profile");
+const noDesignLabel=document.querySelector("#palette-access");
+function recordDesignChange(){
+  if(!mayDesign)return;
+  designDirty=true;
+  for(const button of [saveDesignButton,walkSaveButton])button.disabled=false;
+  designStatus.textContent="Draft changes";
+  walkDesignStatus.hidden=false;
+  walkDesignStatus.textContent="Draft changes";
+}
+function loadSharedDesign(){
+  const published=coveProfile?.design;
+  if(!published)return;
+  designRevision=published.revision||0;
+  for(const [area,design] of Object.entries(published.palettes||{}))if(validDesign(design))roomDesigns.set(area,design);
+  for(const [area,stone] of Object.entries(published.platforms||{}))if(platformOptions[stone])platformDesigns.set(area,stone);
+  for(const [key,setting] of Object.entries(published.furniture||{}))furnitureDesigns.set(key,setting);
+  for(const [key,pattern] of Object.entries(published.patterns||{}))wardrobeDesigns.set(key,pattern);
+}
+async function publishDesign(){
+  if(!mayDesign||!designDirty)return;
+  for(const button of [saveDesignButton,walkSaveButton])button.disabled=true;
+  designStatus.textContent=walkDesignStatus.textContent="Publishing…";
+  try{
+    const response=await fetch("/api/design",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      baseRevision:designRevision,
+      design:{palettes:Object.fromEntries(roomDesigns),platforms:Object.fromEntries(platformDesigns),
+        furniture:Object.fromEntries(furnitureDesigns),patterns:Object.fromEntries(wardrobeDesigns)}
+    })});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Could not publish.");
+    designRevision=result.design.revision;
+    designDirty=false;
+    designStatus.textContent=walkDesignStatus.textContent="Published for all visitors";
+  }catch(error){
+    designStatus.textContent=walkDesignStatus.textContent=error.message;
+    for(const button of [saveDesignButton,walkSaveButton])button.disabled=false;
+  }
+}
+function sceneBoxes(boxes){
+  return boxes.map(box=>{
+    const placement=furnitureDesigns.get(box.designer);
+    const pattern=box.doorPattern&&wardrobeDesigns.get(box.joinery);
+    if(!placement&&!pattern)return box;
+    const result={...box};
+    if(pattern)result.doorPattern=pattern;
+    if(placement){
+      result.center=[box.center[0]+placement.x,box.center[1],box.center[2]+placement.z];
+      if(placement.shape==="square")delete result.rounding;
+      if(placement.shape==="rounded"&&shapeFurniture.has(box.designer)){
+        result.rounding=box.designer==="living-tv"?[0,0,0,.20]:[0,0,.21,0];
+        result.roundingPlane="xz";
+      }
+    }
+    return result;
+  });
+}
+function updateCollision(){
+  if(walk.active){
+    buildWalkGrid();
+    if(!pointIsFree(walk.x,walk.z)){
+      const safe=walk.grid.nearest([walk.x,walk.z],walk.room?.regions);
+      if(safe>=0)[walk.x,walk.z]=walk.grid.position(safe);
+    }
+  }
+  if(robotRunning)restartRobot();
+}
+function rebuildDesign(){
+  activeSceneBoxes=sceneBoxes(robotScene.boxes);
+  renderer.dispose();
+  renderer=createRenderer(activeSceneBoxes);
+  updateCollision();
+  redraw();
+}
+function listRow(label,children,parent=sheetBody){
+  const name=document.createElement("span");
+  name.textContent=label;
+  const row=document.createElement("label");
+  row.append(name,...children);
+  parent.append(row);
+}
+function action(label,run,container=sheetBody){
+  const button=document.createElement("button");button.type="button";button.textContent=label;
+  button.addEventListener("click",run);container.append(button);return button;
+}
+function chooseItem(label,options,value,onChange){
+  const select=document.createElement("select");
+  select.setAttribute("aria-label",label);
+  for(const [key,name] of options)select.add(new Option(name,key));
+  select.value=value;
+  select.addEventListener("change",()=>onChange(select.value));
+  listRow(label,[select]);return select;
+}
+function statusText(text){
+  const line=document.createElement("p");line.textContent=text;sheetBody.append(line);
+}
+function circuitUI(circuit){
+  const current=circuitSettings.get(circuit.id);
+  const check=document.createElement("input");check.type="checkbox";check.checked=current.on;
+  check.addEventListener("change",()=>{current.on=check.checked;refreshLighting();});
+  listRow(circuit.name,[check]);
+}
+function closeInteraction(){
+  activeInteraction=null;
+  sceneSheet.hidden=true;
+}
+function visibleRoomInteractions(){
+  const room=walk.active?walk.room?.id:focusedRoom?.id||joineryLightRooms[subject];
+  if(!room)return [];
+  const selected=walk.active?null:joinery.find(item=>item.id===subject);
+  return interactionPoints.filter(point=>point.room===room&&(!selected||(point.type==="door"&&point.key===selected.id)||(selected.id==="kids"&&point.type==="mirror"))&&
+    (mayDesign||point.type!=="furniture"));
+}
+function openRoomActions(){
+  activeInteraction={type:"room",label:walk.room?.name||focusedRoom?.name||"Room"};
+  sceneTitle.textContent=activeInteraction.label;sheetBody.replaceChildren();sceneSheet.hidden=false;
+  const items=visibleRoomInteractions();
+  for(const item of items)action(item.label,()=>openInteraction(item));
+  if(mayDesign&&walk.room)action("Room finishes",()=>openInteraction({type:"finishes",label:"Room finishes",room:walk.room.id}));
+  if(!items.length)statusText("Use the room picker to visit another space.");
+}
+function openInteraction(point){
+  activeInteraction=point;
+  sceneTitle.textContent=point.label;
+  sheetBody.replaceChildren();
+  sceneSheet.hidden=false;
+  const {type,key}=point;
+  if(type==="door"){
+    const sliding=key==="kids"||key==="guest-main";
+    const options=sliding?[["closed","Closed"],["open-left","Open left bay"],["open-right","Open right bay"]]:[["closed","Closed"],["open-left","Open"]];
+    const current=doorsFor(key);
+    chooseItem("Doors",options,sliding||current==="closed"?current:"open-left",value=>{
+      doorOverrides.set(key,value);updateCollision();redraw();
+    });
+    if(mayDesign){
+      const original=robotScene.boxes.find(box=>box.joinery===key&&box.doorPattern)?.doorPattern;
+      if(original)chooseItem("Door pattern",patternOptions,wardrobeDesigns.get(key)||original,value=>{
+        wardrobeDesigns.set(key,Number(value));recordDesignChange();rebuildDesign();
+      });
+    }
+  }else if(type==="mirror"){
+    action(mirrorOpen?"Retract mirror":"Pull out mirror",()=>{mirrorButton.click();openInteraction(point);});
+  }else if(type==="rack"){
+    action(rackLowered?"Raise drying rack":"Lower drying rack",()=>{rackButton.click();openInteraction(point);});
+  }else if(type==="bed"){
+    const alternate=bedFor(key)==="alternate";
+    const label=key==="kids"?(alternate?"Lower mattress platform":"Lift mattress platform"):(alternate?"Deploy Murphy bed":"Stow Murphy bed");
+    action(label,()=>{
+      bedOverrides.set(key,alternate?"normal":"alternate");updateCollision();redraw();openInteraction(point);
+    });
+  }else if(type==="light"||type==="lights"){
+    for(const circuit of lightingCircuits.filter(circuit=>type==="light"?circuit.id===key:circuit.zone===key))circuitUI(circuit);
+  }else if(type==="platform"){
+    if(!mayDesign){statusText(platformOptions[platformDesigns.get(key)]?.label||"Original platform finish");return;}
+    chooseItem("Platform material",[["","Original"],...Object.entries(platformOptions).map(([id,style])=>[id,style.label])],platformDesigns.get(key)||"",value=>{
+      if(value)platformDesigns.set(key,value);else platformDesigns.delete(key);
+      finishRevision++;recordDesignChange();redraw();
+    });
+  }else if(type==="furniture"&&mayDesign){
+    const layout=furnitureDesigns.get(key)||{x:0,z:0,shape:"original"};
+    function update(delta){furnitureDesigns.set(key,{...layout,...delta});recordDesignChange();rebuildDesign();openInteraction(point);}
+    if(shapeFurniture.has(key)){
+      chooseItem("Visible cabinet edge",[["original","Original"],["square","Square"],["rounded","Rounded"]],layout.shape,shape=>update({shape}));
+    }else{
+      const row=document.createElement("div");row.className="action-row";sheetBody.append(row);
+      statusText("Move furniture in 10 cm steps.");
+      for (const [label,x,z] of [["← Left",0,-.10],["→ Right",0,.10],["↑ Forward",.10,0],["↓ Back",-.10,0]]){
+        action(label,()=>update({x:Math.round(clamp(layout.x+x,-.5,.5)*100)/100,z:Math.round(clamp(layout.z+z,-.5,.5)*100)/100}),row);
+      }
+    }
+    action("Reset to original",()=>{furnitureDesigns.delete(key);recordDesignChange();rebuildDesign();openInteraction(point);});
+  }else if(type==="finishes"&&mayDesign){
+    const room=point.room,current=designFor(room);
+    chooseItem("Scheme",Object.entries(coordinatedPalettes).map(([id,value])=>[id,value.label]),current.palette,palette=>{
+      editDesign(design=>{design.palette=palette;},room);
+      openInteraction(point);
+    });
+    for(const [role,choices] of coordinatedPalettes[current.palette].shades.entries()){
+      const picks=current.variants[current.palette]||[];
+      chooseItem(finishRoles[role],choices.map(([label],i)=>[i,label]),picks[role]||0,value=>{
+        editDesign(design=>{
+          const indices=design.variants[design.palette]||Array(finishRoles.length).fill(0);
+          indices[role]=Number(value);design.variants[design.palette]=indices;
+        },room);
+      });
+    }
+  }
+}
+function updateHotspots(right,up,back,eye,scale,orthographic){
+  for(const button of hotspots.values())button.hidden=true;
+  if(camera.view==="top"||(!walk.active&&!subject))return;
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  const placed=[];
+  for(const point of visibleRoomInteractions()){
+    const button=hotspots.get(point.id);
+    if(!button)continue;
+    const placement=furnitureDesigns.get(point.key);
+    const world=placement?add(point.position,[placement.x,0,placement.z]):point.position;
+    const relative=subtract(world,eye);
+    const depth=-dot(back,relative);
+    if(depth<.28||(walk.active&&Math.hypot(...relative)>4.8))continue;
+    const factor=scale/(orthographic?1:depth);
+    const x=(1+dot(right,relative)*factor/aspect())*w/2;
+    const y=(1-dot(up,relative)*factor)*h/2;
+    if(x<14||x>w-14||y<52||y>h-96)continue;
+    button.hidden=false;
+    const bw=button.offsetWidth,bh=button.offsetHeight;
+    const l=clamp(x-bw/2,4,w-bw-4), t=clamp(y-bh/2,4,h-bh-4);
+    if(placed.some(([px,py,pw,ph])=>l<px+pw+4&&l+bw+4>px&&t<py+ph+4&&t+bh+4>py)||placed.length>=5){button.hidden=true;continue;}
+    placed.push([l,t,bw,bh]);button.style.transform="translate("+l+"px,"+t+"px)";
+  }
+}
+function initSceneUI(){
+  currentProfileLabel.textContent=coveProfile ? coveProfile.name+" · "+(mayDesign?"Admin":"Visitor") : "Public preview · Visitor";
+  document.querySelector("#sign-out").hidden=!coveProfile;
+  adminTools.hidden=!mayDesign;walkSaveButton.hidden=!mayDesign;
+  saveDesignButton.disabled=walkSaveButton.disabled=true;
+  noDesignLabel.textContent=mayDesign?"Floor tiles stay white.":"Published design · Floor tiles stay white.";
+  for(const room of roomViews)walkRoom.add(new Option(room.name,room.id));
+  for(const point of interactionPoints){
+    const hotspot=document.createElement("button");hotspot.type="button";hotspot.className="scene-hotspot";
+    hotspot.textContent=point.label;hotspot.hidden=true;
+    hotspot.addEventListener("click",()=>openInteraction(point));
+    hotspotLayer.append(hotspot);hotspots.set(point.id,hotspot);
+  }
+}
+saveDesignButton.addEventListener("click",publishDesign);
+walkSaveButton.addEventListener("click",publishDesign);
+document.querySelector("#walk-actions").addEventListener("click",openRoomActions);
+document.querySelector("#close-scene-sheet").addEventListener("click",closeInteraction);
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&!sceneSheet.hidden){closeInteraction();event.preventDefault();}
+});
+
 function redraw() {
   if (!renderer || pending || document.hidden) return;
   pending = true;
   requestAnimationFrame(time => {
     pending = false;
     if (document.hidden) return;
-    const animated = autoRotate || robotRunning;
+    const animated = autoRotate || robotRunning || (walk.active && walk.keys.size>0);
     if (animated && !pointers.size && lastFrameTime && time-lastFrameTime<1000/30) {
       redraw();
       return;
@@ -2952,6 +3548,7 @@ function redraw() {
     }
     if(animated)lastFrameTime=time;
     if(robotRunning)advanceRobot(time);
+    walkStep(time);
     renderer.draw();
     if(animated)redraw();
   });
@@ -2978,6 +3575,7 @@ function fitDistance(viewAspect) {
 }
 
 function fit() {
+  if(walk.active)return;
   camera.target = [...centre];
   fittedAspect = aspect();
   camera.distance = fitDistance(fittedAspect);
@@ -3015,6 +3613,12 @@ function pan(dx, dy) {
 }
 
 function drag(dx, dy, panOnly) {
+  if(walk.active){
+    camera.yaw-=dx*.007;
+    camera.pitch=clamp(camera.pitch-dy*.006,-1.3,1.3);
+    redraw();
+    return;
+  }
   if (panMode || panOnly || camera.view !== "orbit") {
     pan(dx, dy);
     return;
@@ -3027,7 +3631,6 @@ function drag(dx, dy, panOnly) {
 
 const robotHeight = .115;
 const robotRadius = .174;
-const pathStep = .095;
 const robotSpeed = .88;
 const robot = { x:0, z:0, yaw:0, route:[], index:0, hold:0, lastTime:0, rooms:[] };
 let robotScene;
@@ -3056,7 +3659,7 @@ const clearanceStops = {
 function robotFloor(box) {
   return box.group==="fixed" && box.size[1] <= .026 && box.center[1] <= .012 && box.color.join("/") === "0.966/0.966/0.957";
 }
-function makeRobotGrid(boxes) {
+function makeRobotGrid(boxes,{height=robotHeight,radius=robotRadius,pathStep=.095,maxStep=.027}={}) {
   const floors = boxes.filter(robotFloor);
   const minX = Math.min(...floors.map(box=>box.center[0]-box.size[0]/2));
   const minZ = Math.min(...floors.map(box=>box.center[2]-box.size[2]/2));
@@ -3079,17 +3682,18 @@ function makeRobotGrid(boxes) {
   }
   for (const box of boxes) {
     const layer = box.group;
-    if (layer==="upper" || layer==="ceiling" || layer==="robot" || robotFloor(box)) continue;
-    if (box.doorState && box.doorState!==doorState && !(box.doorState==="open" && doorState!=="closed")) continue;
-    if (box.bedState && box.bedState!==bedState) continue;
+    if (["upper","ceiling","walk-ceiling","robot","avatar-man","avatar-woman"].includes(layer) || robotFloor(box)) continue;
+    const doors=doorsFor(box.joinery);
+    if (box.doorState && box.doorState!==doors && !(box.doorState==="open" && doors!=="closed")) continue;
+    if (box.bedState && box.bedState!==bedFor(box.interactiveBed)) continue;
     const [x,y,z]=box.center;
     const [w,h,d]=box.size;
     const t=box.tilt||0,yaw=box.yaw||0;
     const dy=(Math.abs(Math.cos(t))*h+Math.abs(Math.sin(t))*d)/2;
-    if (y-dy >= robotHeight+.005 || y+dy <= .027) continue;
+    if (y-dy >= height+.005 || y+dy <= maxStep) continue;
     const localX=w/2, localZ=(Math.abs(Math.cos(t))*d+Math.abs(Math.sin(t))*h)/2;
     const c=Math.cos(yaw),s=Math.sin(yaw);
-    const buffer=robotRadius+.018;
+    const buffer=radius+.018;
     const extentX=Math.abs(c)*localX+Math.abs(s)*localZ+buffer;
     const extentZ=Math.abs(s)*localX+Math.abs(c)*localZ+buffer;
     raster(x-extentX,x+extentX,z-extentZ,z+extentZ,(index,gx,gz)=>{
@@ -3162,7 +3766,7 @@ function makeRobotGrid(boxes) {
   return {blocked,indexAt,linked,nearest,path,position};
 }
 function planRobotTour(model,startRoom) {
-  const grid=makeRobotGrid(model.boxes);
+  const grid=makeRobotGrid(activeSceneBoxes);
   const rooms=new Map(model.roomViews.map(room=>[room.id,room]));
   const order=roomOrder.map(([id,index])=>({room:rooms.get(id),point:[model.rooms[index].position[0],model.rooms[index].position[2]]}));
   const startOrder=Math.max(0,order.findIndex(entry=>entry.room.id===startRoom));
@@ -3253,6 +3857,7 @@ robotToggle.addEventListener("click",()=>{
 });
 
 function setSubject(id) {
+  closeInteraction();
   subject = id;
   focusedRoom = roomViews.find(room => room.id === id) || null;
   const selected = joinery.find(item => item.id === id);
@@ -3341,12 +3946,14 @@ ceilingButton.addEventListener("click", () => {
 bedsButton.addEventListener("click", () => {
   bedState = bedState === "normal" ? "alternate" : "normal";
   bedsButton.setAttribute("aria-pressed", String(bedState === "alternate"));
-  if (robotRunning) restartRobot();
+  bedOverrides.clear();
+  updateCollision();
   redraw();
 });
 doorSelect.addEventListener("change", () => {
   doorState = doorSelect.value;
-  if (robotRunning) restartRobot();
+  doorOverrides.clear();
+  updateCollision();
   redraw();
 });
 mirrorButton.addEventListener("click", () => {
@@ -3478,12 +4085,13 @@ for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
 }
 canvas.addEventListener("contextmenu", event => event.preventDefault());
 canvas.addEventListener("wheel", event => {
-  if (!renderer) return;
+  if (!renderer || walk.active) return;
   event.preventDefault();
   const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
   zoom(Math.exp(clamp(event.deltaY * units * 0.0015, -0.35, 0.35)));
 }, { passive: false });
 canvas.addEventListener("keydown", event => {
+  if(walk.active)return;
   const directions = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, -30], ArrowDown: [0, 30] };
   if (directions[event.key]) drag(...directions[event.key], event.shiftKey);
   else if (event.key === "+" || event.key === "=") zoom(0.82);
@@ -3505,6 +4113,7 @@ touchScreen.addEventListener("change", redraw);
 document.addEventListener("visibilitychange", () => {
   lastFrameTime = 0;
   robot.lastTime = 0;
+  walk.keys.clear();walk.lastTime=0;
   redraw();
 });
 updateToolbarLayout();
@@ -3515,7 +4124,7 @@ const viewportObserver = new ResizeObserver(entries => {
   }
   if (!renderer) return;
   const nextAspect = aspect();
-  if (Math.abs(nextAspect - fittedAspect) > .0001) {
+  if (!walk.active && Math.abs(nextAspect - fittedAspect) > .0001) {
     camera.distance = clamp(camera.distance * fitDistance(nextAspect) / fitDistance(fittedAspect),
       radius * .18, radius * 200);
     fittedAspect = nextAspect;
@@ -3529,8 +4138,9 @@ try {
   const model = JSON.parse(document.querySelector("#house-model").textContent);
   if (model?.boxes?.length) {
     roomViews = model.roomViews || [];
-    readFinishes();
-    renderer = createRenderer(model.boxes);
+    loadSharedDesign();
+    activeSceneBoxes=sceneBoxes(model.boxes);
+    renderer = createRenderer(activeSceneBoxes);
     roomLabels = (model.rooms || []).map(({ name, position }) => {
       const element = document.createElement("span");
       element.className = "room-label";
@@ -3542,6 +4152,7 @@ try {
     for (const room of roomViews) paletteArea.add(new Option(room.name, room.id));
     for (const [id,palette] of Object.entries(coordinatedPalettes)) paletteChoice.add(new Option(palette.label,id));
     ceilingFixtures = model.fixtures || [];
+    interactionPoints = model.interactions || [];
     robotScene = model;
     lightingCircuits = model.circuits || [];
     for (const circuit of lightingCircuits) circuitSettings.set(circuit.id, { on: true, kelvin: circuit.kelvin });
@@ -3554,6 +4165,7 @@ try {
       for (const item of items) group.append(new Option(item.name, item.id));
       subjectSelect.append(group);
     }
+    initSceneUI();
     notice.hidden = true;
     setSubject("");
   }

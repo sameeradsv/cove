@@ -1,23 +1,44 @@
 # Cove
 
-Cove is an interactive 3D home and interior design viewer. The current model, T11 2707, includes room layouts, furniture, joinery, ceiling fixtures, and adjustable lighting.
+Cove is an interactive 3D home and interior design viewer for T11 2707.
 
-[Open T11 2707](https://sameeradsv.github.io/cove/)
+[Open the public preview](https://sameeradsv.github.io/cove/)
 
-## Controls
+## Overview and walkthrough
 
-- Choose a room or joinery detail from the area dropdown. Drag to orbit, use **Pan** to move the view, scroll to zoom, or use **Fit** to recenter.
-- Use **View options** for camera angles, wardrobe door positions, bed mechanisms, and ceiling plans.
-- Use **View options** to pull out the mirror in the kids bedroom, lower the utility drying rack, or run the robot cleaner preview. The preview uses a 348 mm wide, 115 mm high robot and pauses at modeled obstructions.
-- Open **Lighting** to choose the time of day, or switch the fixed 3000 K warm and 5000 K cool circuits independently. The toolbar and backdrop follow the selected lighting, with transitions disabled when reduced motion is enabled.
-- Open **Japandi palettes** to choose a scheme for the whole home or a room. Choose individual material shades, including wardrobe fronts, or use **Shuffle shades**. Room choices are saved in the browser. Wall paint applies to the face within the room. White floor tiles stay fixed across palettes.
-- Use **Save image** to download a PNG of the current model view with its lighting backdrop.
-- On touchscreens, drag with one finger to orbit, drag with two fingers to pan, and pinch to zoom. On narrow screens, **View options** also holds auto-rotate, wireframe, and image export.
+- The overview keeps the room picker, orbit, pan, zoom, and **Fit** controls. **View options** holds alternate cameras, the ceiling plan, the robot preview, and narrow-screen tools.
+- Use **Enter house** for the separate walkthrough. Choose a man or woman avatar at entry. In the walkthrough, use WASD or arrows and drag to look. Touchscreens have directional controls. Switch between following the avatar and looking from eye level, or use the room picker to go directly to a room.
+- Select an in-room marker or open **Nearby** to use a wardrobe, bed, mirror, drying rack, or light switch. These interactions affect only the current session.
+- **Save image** exports the current overview and backdrop. White floor tiles stay fixed, and room paint applies to the inward-facing wall surfaces.
 
-## Run locally
+## Authentication and shared design
 
-Open [index.html](index.html) in a WebGL-capable browser. The model, styles, and scripts are embedded in the HTML.
+The public GitHub Pages preview has visitor access to the walkthrough and room interactions. GitHub Pages serves only static files.
 
-## Deployment
+The separate Cove server offers two roles. Visitors enter a username and select an avatar. The admin signs in as **admin** with a configured password. Only an authenticated admin can change or publish design settings.
 
-GitHub Pages serves the root of the main branch. Fixture positions and dimensions in the model are approximate.
+The admin can draft room schemes and colors, switch wardrobe door patterns, compare granite and quartz platform finishes, choose visible cabinet edge shapes, and nudge selected furniture. **Publish design** saves the shared design on the Cove server, where visitors see it when they open or refresh the viewer. A stale draft must be reloaded before it can overwrite a newer publication.
+
+## Run the authenticated edition
+
+From the repository directory in PowerShell 7:
+
+```powershell
+$env:COVE_ADMIN_PASSWORD = Read-Host 'Enter an admin password of at least 12 characters' -MaskInput
+node server.mjs
+```
+
+Open [Cove on localhost](http://localhost:4180/). Node.js 20 or newer is required. The local server listens on loopback by default. Shared design data lives in your user profile under .cove unless COVE_DATA_DIR is set. COVE_PORT changes the listening port.
+
+For family access over the internet, deploy this same server behind HTTPS with persistent storage. Set COVE_ORIGIN to the public HTTPS origin, COVE_BIND to the host's listening interface, and COVE_ADMIN_PASSWORD in the host's secret settings. Visitors should use that server's address to see the admin's published design.
+
+## Implementation plan
+
+1. Keep the existing overview and add a separate walk camera, scaled avatars, floor collision checks, and touch controls.
+2. Connect in-scene objects to wardrobe, bed, mirror, rack, and lighting controls.
+3. Keep backing configuration separate from temporary interactions. Require server-validated admin sessions and save shared design revisions.
+4. Extend the design editor as measured kitchen and utility layouts arrive. Add dimensional validation for more furniture placement and finish options before using model values for fabrication.
+
+5. Add visitor screenshot export with a companion configuration spec. Include the published revision, room, camera, temporary lighting and furniture states, and the selected finishes, materials, and patterns. Keep export separate from shared publication.
+
+Fixture positions, avatars, and dimensions are illustrative.
