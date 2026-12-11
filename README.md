@@ -7,8 +7,9 @@ Cove is an interactive 3D home and interior design viewer for T11 2707.
 ## Overview and walkthrough
 
 - The overview keeps the room picker, orbit, pan, zoom, and **Fit** controls. **View options** holds alternate cameras, the ceiling plan, the robot preview, and narrow-screen tools.
-- Use **Enter house** for the separate walkthrough. Choose a man or woman avatar at entry. In the walkthrough, use WASD or arrows and drag to look. Touchscreens have directional controls. Switch between following the avatar and looking from eye level, or use the room picker to go directly to a room.
-- Select an in-room marker or open **Nearby** to use a wardrobe, bed, mirror, drying rack, or light switch. These interactions affect only the current session.
+- Use **Enter house** and choose one of six avatars. Drag the preview or use its rotation buttons to inspect the avatar. Start near the main entrance, walk with WASD or arrows, and drag to look or enable **Mouse look**. On touchscreens, use the joystick and swipe the scene. **Rooms** jumps directly to a room. **Hide body** hides the first-person hands and legs.
+- Look at an object within reach and use **E** or tap its prompt. **Interact** lists room controls. **Design** opens visual finish, material, and layout choices. Visitor edits stay in the current session.
+- Start **Robot cleaner** from **View options**. The robot sweeps reachable floor in parallel passes, fills missed edges, excludes bathrooms, and returns to its starting point. The miniature map shows traced cleaning passes, bathroom boundaries, progress, pause, and restart. The preview uses the model’s furniture clearances.
 - **Save image** exports the current overview and backdrop. White floor tiles stay fixed, and room paint applies to the inward-facing wall surfaces.
 
 ## Authentication and shared design

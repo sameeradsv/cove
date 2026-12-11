@@ -21,6 +21,8 @@ const salt = randomBytes(32);
 const passwordHash = scryptSync(password,salt,64);
 delete process.env.COVE_ADMIN_PASSWORD;
 const viewer = await readFile(new URL("./index.html",import.meta.url),"utf8");
+const avatarScript = await readFile(new URL("./avatars.js",import.meta.url),"utf8");
+const avatarIds = new Set(["woman","man","nina","dev","leela","sam"]);
 const file = join(dataDir,"design.json");
 const sessions = new Map();
 const attempts = new Map();
@@ -104,18 +106,18 @@ async function body(request) {
 }
 function loginPage(message=""){
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cove · Enter T11 2707</title><style>
+<title>Cove · Enter T11 2707</title><script defer src="./avatars.js"></script><style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;font:16px/1.45 system-ui,sans-serif;color:#243932;background:radial-gradient(at 68% 25%,#f4f0e4,#c5d6cd 75%)}
 main{width:min(100%,420px);padding:22px 24px;border:1px solid #59766540;border-radius:16px;background:#f9fbf4e6;box-shadow:0 12px 40px #31534920}h1{font-size:26px;margin:0 0 16px}h2{font-size:16px;margin:0}form{display:grid;gap:8px;margin:12px 0 18px}label,input,select,button{font:inherit}input,select,button{min-height:44px;width:100%;padding:6px 12px;border:1px solid #68867877;border-radius:8px;color:inherit;background:#fff}button{background:#305846;color:#fff;border:0;cursor:pointer}summary{padding:8px 0;cursor:pointer}.error{color:#8f3028}p{margin:6px 0}
 </style><main><h1>T11 2707</h1>${message?`<p class="error" role="alert">${htmlSafe(message)}</p>`:""}
 <h2>Enter as a visitor</h2><form method="post" action="/sign-in"><input name="role" type="hidden" value="visitor">
 <label for="visitor">Username</label><input id="visitor" name="name" maxlength="32" autocomplete="username" required>
-<label for="visitor-avatar">Avatar</label><select name="avatar" id="visitor-avatar"><option value="woman">Woman · 1.65 m</option><option value="man">Man · 1.76 m</option></select>
+<cove-avatar-picker><input type="hidden" name="avatar" value="woman"></cove-avatar-picker>
 <button>Open Cove</button></form>
 <details${message?" open":""}><summary>Admin sign-in</summary><form method="post" action="/sign-in">
 <input name="role" type="hidden" value="admin"><label for="admin">Username</label><input id="admin" name="name" value="admin" autocomplete="username" required>
 <label for="password">Password</label><input id="password" type="password" name="password" maxlength="256" autocomplete="current-password" required>
-<label for="admin-avatar">Avatar</label><select name="avatar" id="admin-avatar"><option value="woman">Woman · 1.65 m</option><option value="man">Man · 1.76 m</option></select><button>Sign in as admin</button>
+<cove-avatar-picker><input type="hidden" name="avatar" value="woman"></cove-avatar-picker><button>Sign in as admin</button>
 </form></details></main></html>`;
 }
 
@@ -126,6 +128,9 @@ const application = createServer(async (request,response)=>{
     const {pathname}=new URL(request.url,origin);
     const method=request.method;
     const current=session(request);
+    if(method==="GET" && pathname==="/avatars.js"){
+      send(response,200,"text/javascript; charset=utf-8",avatarScript);return;
+    }
     if(method==="GET" && (pathname==="/"||pathname==="/index.html")){
       if(!current){send(response,200,"text/html; charset=utf-8",loginPage());return;}
       const profile={name:current.name,avatar:current.avatar,role:current.role,design};
@@ -144,7 +149,8 @@ const application = createServer(async (request,response)=>{
       const parameters=new URLSearchParams(await body(request));
       const name=parameters.get("name")?.trim()||"";
       const role=parameters.get("role")==="admin"?"admin":"visitor";
-      const avatar=parameters.get("avatar")==="man"?"man":"woman";
+      const requestedAvatar=parameters.get("avatar");
+      const avatar=avatarIds.has(requestedAvatar)?requestedAvatar:"woman";
       if(name.length<1 || name.length>32 || /[\u0000-\u001f\u007f]/.test(name)){
         send(response,400,"text/html; charset=utf-8",loginPage("Use a username from 1 to 32 characters."));return;
       }
