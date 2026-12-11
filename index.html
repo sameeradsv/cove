@@ -7,10 +7,6 @@
 <style>
   :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #242b26; background: #f6f5f0; }
   :root[data-theme="dark"] { color-scheme: dark; color: #e6eae5; background: #181d1b; }
-  :root[data-theme="dark"] button, :root[data-theme="dark"] select { background: #29322e; border-color: #506158; }
-  :root[data-theme="dark"] button[aria-pressed="true"] { background: #396554; border-color: #6b9b88; }
-  :root[data-theme="dark"] button:hover:not([aria-pressed="true"]) { background: #35443d; }
-  :root[data-theme="dark"] main { background: #232d29; border-color: #506158; }
   :root[data-theme="dark"] .notice p { background: #29322e; }
   :root[data-theme="dark"] .room-label { background: #212b27ef; color: #f1f2eb; }
   * { box-sizing: border-box; }
@@ -31,7 +27,7 @@
   button[aria-pressed="true"] { color: #fff; border-color: #244839; background: #244839; }
   button:hover:not([aria-pressed="true"]) { background: #edf1eb; }
   :focus-visible { outline: 3px solid #48785e; outline-offset: 2px; }
-  main { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #e9eee9; border-block: 1px solid #c7cdc2; }
+  main { position: relative; z-index: 1; min-width: 0; min-height: 0; overflow: hidden; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   canvas[data-mode="pan"] { cursor: move; }
   canvas:active { cursor: grabbing; }
@@ -42,59 +38,89 @@
   .notice p { padding: 12px 16px; border-radius: 8px; margin: 0; background: #fff; }
   header { --control: 28px; position: relative; z-index: 2; padding: calc(2px + var(--top-inset)) calc(6px + var(--right-inset)) 2px calc(6px + var(--left-inset)); gap: 3px 6px; font-size: 12px; }
   header {
-    --tool-surface: #f8faf7;
-    --tool-border: #d6ded6;
-    --tool-hover: #eaf0e9;
-    --tool-accent: #2f5948;
-    background: var(--tool-surface);
-    box-shadow: inset 0 -1px 0 var(--tool-border);
+    --studio-ink: #233731;
+    --studio-accent: #274d40;
+    --studio-wash: #f6fbf44f;
+    --studio-chip: #f8fbf65c;
+    --studio-edge: #46635631;
+    --studio-hover: #f4faf3af;
+    --studio-active: #c1d8c9;
+    --studio-panel: #f6faf3;
+    --studio-panel-edge: #e6eee5;
+    --studio-shadow: #17312b26;
+    color: var(--studio-ink);
+    background-color: var(--studio-wash);
+    box-shadow: inset 0 -1px var(--studio-edge);
+    transition: background-color 200ms ease, color 180ms ease;
   }
-  :root[data-theme="dark"] header {
-    --tool-surface: #202923;
-    --tool-border: #42544a;
-    --tool-hover: #34443a;
-    --tool-accent: #a9d4be;
-  }
-  header h1 { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  header h1 { display: flex; align-items: center; gap: 6px; padding-inline: 4px; font-size: 13px; }
   header h1::before {
     content: "";
     width: 13px;
     height: 13px;
-    border: 2px solid var(--tool-accent);
+    border: 2px solid var(--studio-accent);
     border-radius: 8px 8px 3px 3px;
     border-bottom-color: transparent;
   }
-  #subject { background: var(--tool-surface); border-color: var(--tool-border); font-weight: 600; }
-  #subject:hover { background: var(--tool-hover); }
+  #subject { background-color: var(--studio-chip); border-color: var(--studio-edge); border-radius: 9px; font-weight: 600; }
+  #subject:hover { background-color: var(--studio-hover); }
   .studio-backdrop, .studio-plane { position: absolute; inset: 0; pointer-events: none; }
-  .studio-backdrop { background: #d5ded6; }
-  header button, header select, summary.icon { min-height: var(--control); min-width: var(--control); padding: 2px 6px; border-radius: 4px; }
+  .studio-backdrop { position: fixed; z-index: 0; background: #d5ded6; }
+  header button, header select, summary.icon {
+    min-height: var(--control);
+    min-width: var(--control);
+    padding: 2px 6px;
+    border: 1px solid var(--studio-edge);
+    border-radius: 8px;
+    background-color: var(--studio-chip);
+    color: var(--studio-ink);
+    transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 140ms cubic-bezier(.2,.7,.2,1);
+  }
+  header button:hover:not(:disabled), header select:hover:not(:disabled), header summary:hover { background-color: var(--studio-hover); }
+  header button:active:not(:disabled), header summary:active { transform: translateY(1px) scale(.96); }
+  header button[aria-pressed="true"], header details[open] > summary {
+    color: var(--studio-accent);
+    background-color: var(--studio-active);
+    border-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--studio-edge);
+  }
+  header :focus-visible { outline: 2px solid var(--studio-accent); outline-offset: -2px; }
   header select { min-width: 0; max-width: min(100%, 234px); }
   .toolbar-actions, .tool-group, .aux-tools { display: flex; align-items: center; gap: 3px; }
   .toolbar-actions { margin-left: auto; gap: 6px; }
-  .appearance-tools { padding-inline-start: 6px; border-inline-start: 1px solid var(--tool-border); }
-  .quick-label { display: none; }
-  .tool-group .icon { border-color: transparent; background: transparent; }
-  .tool-group button.icon:hover:not([aria-pressed="true"]), .tool-group summary.icon:hover { background: var(--tool-hover); }
-  .tool-group button.icon[aria-pressed="true"], .tool-group details[open] > summary.icon {
-    color: var(--tool-accent);
-    background: var(--tool-hover);
-    border-color: var(--tool-border);
+  .tool-group {
+    border-radius: 10px;
+    background-color: var(--studio-chip);
+    box-shadow: inset 0 0 0 1px var(--studio-edge);
+    transition: background-color 180ms ease, box-shadow 180ms ease;
   }
-  .tool-group #secondary-view-tools button.icon, #collapse-tools { border-color: var(--tool-border); background: var(--tool-surface); }
-  .tool-group #secondary-view-tools button.icon[aria-pressed="true"] { background: var(--tool-hover); }
+  .tool-group > .icon, .tool-group > details > .icon, .camera-tools > .aux-tools > .icon {
+    border-color: transparent;
+    background-color: transparent;
+  }
+  .tool-group > .icon:hover, .tool-group > details > .icon:hover, .camera-tools > .aux-tools > .icon:hover { background-color: var(--studio-hover); }
+  .tool-group button.icon[aria-pressed="true"], .tool-group details[open] > summary.icon { background-color: var(--studio-active); }
+  #collapse-tools { background-color: var(--studio-chip); }
+  .quick-label { display: none; }
   .aux-label { display: none; }
   #secondary-view-tools .aux-tools { flex-wrap: wrap; }
   #secondary-view-tools .aux-label { display: inline; font-size: 12px; }
   #secondary-view-tools .icon { width: auto; padding-inline: 7px; grid-auto-flow: column; gap: 5px; }
   .icon { display: inline-grid; place-items: center; width: var(--control); font-size: 15px; line-height: 1; }
   header .icon { padding: 0; }
-  summary.icon { border: 1px solid #c7cdc2; background: #fff; cursor: pointer; list-style: none; }
+  summary.icon { cursor: pointer; list-style: none; }
   summary.icon::-webkit-details-marker { display: none; }
-  details[open] > summary { background: #e4ebe4; }
-  .menu-panel, .info-panel { position: absolute; z-index: 2; top: 100%; right: calc(6px + var(--right-inset)); width: 330px; max-width: calc(100vw - 12px - var(--left-inset) - var(--right-inset)); max-height: 75vh; max-height: max(0px, calc(100dvh - var(--toolbar-height, 32px) - var(--bottom-inset) - 7px)); overflow: auto; overscroll-behavior: contain; padding: 7px; display: grid; gap: 5px; background: #f6f5f0; border: 1px solid #c7cdc2; border-radius: 6px; box-shadow: 0 4px 18px #0003; }
+  .menu-panel, .info-panel { position: absolute; z-index: 2; top: 100%; right: calc(6px + var(--right-inset)); width: 330px; max-width: calc(100vw - 12px - var(--left-inset) - var(--right-inset)); max-height: 75vh; max-height: max(0px, calc(100dvh - var(--toolbar-height, 32px) - var(--bottom-inset) - 7px)); overflow: auto; overscroll-behavior: contain; padding: 7px; display: grid; gap: 5px; background: linear-gradient(155deg,var(--studio-panel),var(--studio-panel-edge)); border: 1px solid var(--studio-edge); border-radius: 12px; box-shadow: 0 7px 22px var(--studio-shadow); }
   .menu-panel nav, .menu-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 0; }
-  .menu-panel, .info-panel { border-color: var(--tool-border); background: var(--tool-surface); border-radius: 9px; box-shadow: 0 5px 18px #162a2020; }
+  details[open] > :is(.menu-panel,.info-panel) { animation: studio-panel-enter 160ms cubic-bezier(.22,.75,.26,1) both; }
+  @keyframes studio-panel-enter {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    header, header button, header select, header summary.icon, .tool-group, details[open] > :is(.menu-panel,.info-panel) { transition: none; animation: none; }
+    header button:active:not(:disabled), header summary:active { transform: none; }
+  }
   .menu-panel nav button { flex: 1 0 auto; }
   .menu-row label { min-width: 32px; }
   .info-panel { width: min(290px, calc(100vw - 12px)); padding: 9px; }
@@ -114,11 +140,10 @@
   .lighting-switches { display: grid; gap: 2px; }
   .lighting-circuit { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) auto; gap: 5px; }
   .lighting-circuit label { display: flex; align-items: center; gap: 6px; min-height: var(--control); cursor: pointer; }
-  .lighting-circuit input { accent-color: #396554; margin: 0 3px; width: 14px; height: 14px; }
+  .lighting-circuit input { accent-color: var(--studio-accent); margin: 0 3px; width: 14px; height: 14px; }
   .lighting-circuit small { padding-inline: 3px; }
   .lighting-bulk { flex-wrap: wrap; }
-  :root[data-theme="dark"] summary.icon, :root[data-theme="dark"] .menu-panel, :root[data-theme="dark"] .info-panel { background: #242d29; border-color: #506158; }
-  body.toolbar-hidden header { height: 0; padding: 0; box-shadow: none; }
+  body.toolbar-hidden header { height: 0; padding: 0; background: transparent; box-shadow: none; }
   body.toolbar-hidden .toolbar-content { display: none; }
   body.toolbar-hidden #collapse-tools { position: absolute; right: calc(6px + var(--right-inset)); top: calc(6px + var(--top-inset)); }
   .palette-selectors, .lighting-selectors {
@@ -156,6 +181,7 @@
 </style>
 </head>
 <body>
+<div class="studio-backdrop" aria-hidden="true"><div class="studio-plane"></div><div class="studio-plane"></div></div>
 <header aria-label="Viewer toolbar">
   <h1 class="toolbar-content">T11 2707</h1>
   <select id="subject" class="toolbar-content" aria-label="Room or model area"><option value="">Whole home</option></select>
@@ -250,7 +276,6 @@
   <button class="icon" type="button" id="collapse-tools" aria-label="Hide toolbar" aria-pressed="false" title="Hide toolbar">▴</button>
 </header>
 <main>
-  <div class="studio-backdrop" aria-hidden="true"><div class="studio-plane"></div><div class="studio-plane"></div></div>
   <canvas tabindex="0" aria-label="House model" aria-describedby="controls"></canvas>
   <div class="room-labels" id="room-labels" aria-hidden="true" hidden></div>
   <div class="notice" id="notice"><p id="status" role="status">Loading the house model…</p></div>
@@ -2046,6 +2071,21 @@ const backdropPalettes = {
     dark: ["#111b25", [[66,28,.86,"#243a4e"],[14,70,.74,"#203142"],[90,94,.72,"#16292e"]]]
   }
 };
+const studioChrome = {
+  day: {
+    light: ["#233731","#274d40","#dfeade26","#f7fbf675","#3d5f4e37","#f9fdf6ba","#c7dccb","#f7faf3","#e9f0e7","#19372c2c"],
+    dark: ["#e1ede6","#b6e1c8","#14252638","#14282580","#b7d5c23b","#496358b5","#345a4c","#253b34","#1b2f2a","#081a1575"]
+  },
+  sunset: {
+    light: ["#4a352d","#683f34","#ead1c335","#fff1e08a","#6545363b","#fff1dbca","#f1d0b9","#f7e6db","#ecd3c1","#633e3b32"],
+    dark: ["#f3e5da","#ffcab0","#2c222b35","#31272f81","#ecc5ac3d","#785b5ab6","#634951","#4a363b","#372933","#1d131979"]
+  },
+  night: {
+    light: ["#e0ebf3","#c1e7ef","#12202f45","#1a2c3b83","#9abcd844","#466073b6","#36546a","#2b4255","#223747","#0b14267a"],
+    dark: ["#deebf6","#aeddff","#0c19243b","#13253486","#afcede3a","#334c63ba","#294861","#213549","#172b3c","#02061288"]
+  }
+};
+const chromeProperties = ["ink","accent","wash","chip","edge","hover","active","panel","panel-edge","shadow"];
 let stageLook;
 let stageFade;
 
@@ -2056,8 +2096,11 @@ function backdropStyle([base,lights]) {
 }
 
 function updateBackdrop() {
-  const next = backdropPalettes[lighting][darkTheme ? "dark" : "light"];
+  const tone = darkTheme ? "dark" : "light";
+  const next = backdropPalettes[lighting][tone];
   if (next === stageLook) return;
+  studioChrome[lighting][tone].forEach((value,index) => toolbar.style.setProperty("--studio-" + chromeProperties[index],value));
+  toolbar.style.colorScheme = darkTheme || lighting === "night" ? "dark" : "light";
   const [oldPlane, incomingPlane] = stagePlanes;
   stageFade?.cancel();
   incomingPlane.style.opacity = "0";
@@ -2080,17 +2123,23 @@ function updateBackdrop() {
 
 function paintBackdrop(context,width,height) {
   const [base,lights] = stageLook;
+  const frame = stagePlanes[0].getBoundingClientRect();
+  const crop = canvas.getBoundingClientRect();
+  context.save();
+  context.scale(width / crop.width,height / crop.height);
   context.fillStyle = base;
-  context.fillRect(0,0,width,height);
+  context.fillRect(0,0,crop.width,crop.height);
   for (const [xPercent,yPercent,spread,color] of [...lights].reverse()) {
-    const x = xPercent * width / 100, y = yPercent * height / 100;
-    const radius = Math.hypot(Math.max(x,width-x),Math.max(y,height-y)) * spread;
-    const glow = context.createRadialGradient(x,y,0,x,y,Math.max(1,radius));
+    const x = xPercent * frame.width / 100, y = yPercent * frame.height / 100;
+    const radius = Math.hypot(Math.max(x,frame.width-x),Math.max(y,frame.height-y)) * spread;
+    const cx = x + frame.left - crop.left, cy = y + frame.top - crop.top;
+    const glow = context.createRadialGradient(cx,cy,0,cx,cy,Math.max(1,radius));
     glow.addColorStop(0,color);
     glow.addColorStop(1,color + "00");
     context.fillStyle = glow;
-    context.fillRect(0,0,width,height);
+    context.fillRect(0,0,crop.width,crop.height);
   }
+  context.restore();
 }
 
 updateBackdrop();
