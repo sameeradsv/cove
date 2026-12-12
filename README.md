@@ -58,3 +58,5 @@ The W‑07 builder plan governs the shell, named room sizes, and scheduled openi
 The loft bottom meets the W‑2 window heads at 2,100 mm. The 609.6 mm lofts finish at the false ceiling at 2,709.6 mm. A 101.6 mm ceiling drop gives a derived slab underside of 2,811.2 mm. Cove uses plain hinged loft doors, with no top gap. The guest window wardrobe uses the kids’ layout without the pull-out mirror.
 
 The dimensioned shell and furniture sizes are reviewed separately from items without a written dimension. Current offsets for site joinery, sink positions, and the unconfirmed profile-light lines still need setting-out dimensions before they can be treated as exact.
+
+The 101.6 mm false ceiling covers the interior, including dressing areas, washrooms, kitchen, store, utility and Puja. Service grid lines sit on the common ceiling plane. The ceiling-plan view hides the solid mesh so fixtures remain visible. The bedroom joinery has continuous cabinet-to-loft closures over the closed storage bays while keeping the separate window recesses.
