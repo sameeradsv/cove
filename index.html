@@ -219,9 +219,6 @@
   }
   .scene-action:focus-visible, .walk-hud button:focus-visible, .scene-sheet button:focus-visible { outline: 2px solid #2e6a52; outline-offset: 2px; }
   .scene-action { position: absolute; z-index: 2; }
-  .automation-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(116px,1fr)); gap:7px; margin:4px 0 10px; }
-  .automation-controls button { min-height:44px; border-radius:11px; border:1px solid #63847572; text-align:left; padding:7px 10px; }
-  .automation-controls button[aria-pressed="true"] { background:#dcefe2; color:#224439; border-color:#6b9c85; }
 
   #walk-entry { right: calc(12px + var(--right-inset)); bottom: calc(12px + var(--bottom-inset)); background: #e9f2e6ef; font-weight: 700; }
   body.walk-screen > header { height: 0; padding: 0; visibility: hidden; }
@@ -2584,16 +2581,28 @@ function createRenderer(boxes) {
   ];
   const cubeEdges = [0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
 
-  function surfaceMesh(size, radii, plane, circular) {
+  function surfaceMesh(size, radii, plane, circular, archCorner) {
     const planProfile = plane === "xz" || circular;
     const [width,height,depth] = planProfile ? [size[0],size[2],size[1]] : size;
-    if (!radii && !circular) return {
+    if (!radii && !circular && !archCorner) return {
       points: cubeCorners.map(corner => corner.map((sign,axis) => sign * size[axis]/2)),
       faces: cubeFaces, edges: cubeEdges
     };
     const outline = [];
     const transitions = [];
-    if (circular) {
+    if(archCorner){
+      const corner=[[-width/2,height/2]];
+      for(let step=0;step<12;step++){
+        const angle=Math.PI-step*Math.PI/24;
+        corner.push([width/2+Math.cos(angle)*width,-height/2+Math.sin(angle)*height]);
+      }
+      corner.push([width/2,height/2]);
+      if(archCorner==="end"){
+        const mirrored=corner.map(([x,y])=>[-x,y]);
+        outline.push(mirrored[0],...mirrored.slice(1).reverse());
+      }else outline.push(...corner);
+      transitions.push(0,1,outline.length-1);
+    }else if (circular) {
       for (let step=0; step<24; step++) {
         const angle = step*Math.PI/12;
         outline.push([Math.cos(angle)*width/2,Math.sin(angle)*height/2]);
@@ -2648,11 +2657,11 @@ function createRenderer(boxes) {
     const opacity = Number(alpha);
     const start = positions.length / 3;
     const edges = [];
-    for (const { center, size, color = [0.88, 0.84, 0.75], yaw = 0, tilt = 0, emissive = false, finish = [0,1], rounding, roundingPlane, circular, glassFace, doorPattern = 0, mirrorNormal } of parts) {
+    for (const { center, size, color = [0.88, 0.84, 0.75], yaw = 0, tilt = 0, emissive = false, finish = [0,1], rounding, roundingPlane, circular, glassFace, doorPattern = 0, mirrorNormal, archCorner } of parts) {
       const cosine = Math.cos(yaw);
       const sine = Math.sin(yaw);
       const tiltCos = Math.cos(tilt), tiltSin = Math.sin(tilt);
-      const mesh = surfaceMesh(size, rounding, roundingPlane, circular);
+      const mesh = surfaceMesh(size, rounding, roundingPlane, circular, archCorner);
       const vertices = mesh.points.map(([x,y,z]) => {
         const depth = z * tiltCos - y * tiltSin;
         const height = y * tiltCos + z * tiltSin;
@@ -3328,9 +3337,10 @@ function sceneBoxes(boxes){
     const result={...box};
     if(placement){
       result.center=[box.center[0]+placement.x,box.center[1],box.center[2]+placement.z];
-      if(placement.shape==="square")delete result.rounding;
-      if(placement.shape==="rounded"&&shapeFurniture.has(box.designer)){
-        result.rounding=box.designer==="living-tv"?[0,0,0,.20]:[0,0,.21,0];
+      const editableEdge=box.furniture==="arched-crockery"||box.furniture==="living-arched-tv";
+      if(placement.shape==="square"&&editableEdge)delete result.rounding;
+      if(placement.shape==="rounded"&&editableEdge){
+        result.rounding=box.designer==="living-tv"?[0,0,0,.20]:[0,.1875,.1875,0];
         result.roundingPlane="xz";
       }
     }
@@ -3730,10 +3740,110 @@ function addIndoorAcUnits(){
   }
   return units;
 }
+
+function addCrockery(model){
+  const index=model.boxes.findIndex(box=>box.furniture==="arched-crockery");
+  const original=model.boxes[index];
+  const [x]=original.center,[width]=original.size;
+  const wall=-2.5095,depth=.375,floorClearance=.15,cabinetTop=.75;
+  const trim=[.63,.47,.30],facade=[.88,.846,.778];
+  function part(name,center,size,style={}){
+    model.boxes.push({furniture:name,designer:"crockery",group:"interior",center,size,color:facade,finish:[2,1],...style});
+  }
+  model.boxes.splice(index,1);
+  for(let row=0;row<3;row++){
+    const height=(cabinetTop-floorClearance)/3;
+    const low=floorClearance+row*height,high=row===2?cabinetTop-.018:low+height-.003;
+    part("arched-crockery",[x,(low+high)/2,wall+depth/2],[width,high-low,depth],{
+      roundingPlane:"xz",rounding:[0,depth/2,depth/2,0]
+    });
+    // Two shallow seams stop before the curved right end.
+    for(const offset of [-.515,.327])part("crockery-front-seam",[x+offset,(low+high)/2,wall+depth+.0008],
+      [.003,high-low-.002,.0015],{color:trim,finish:[0,1]});
+  }
+  part("arched-crockery",[x,cabinetTop-.009,wall+depth/2],[width,.018,depth],{
+    roundingPlane:"xz",rounding:[0,depth/2,depth/2,0]
+  });
+
+  // The drawing specifies the display's width and projection; its height and gap are fitted to the wall.
+  const displayX=x-width/2+.15,displayWidth=.30,displayDepth=.30,bottom=.91,top=2.30;
+  const backColor=[.72,.58,.40],rail=.017,frontZ=wall+displayDepth;
+  part("crockery-display-back",[displayX,(bottom+top)/2,wall+.009],[displayWidth,top-bottom,.018],{
+    color:backColor,rounding:[.15,.15,.015,.015],roundingPlane:"xy"
+  });
+  for(const side of [-1,1])part("crockery-display-jamb",[displayX+side*(.15-rail/2),(bottom+.15+top)/2,wall+displayDepth/2],
+    [rail,top-bottom-.15,displayDepth],{color:trim});
+  part("crockery-display-cap",[displayX,top-rail/2,wall+displayDepth/2],[displayWidth,rail,displayDepth],{color:trim});
+  for(const y of [1.15,1.43,1.72,2.00])part("crockery-display-shelf",[displayX,y,wall+displayDepth/2],
+    [displayWidth-2*rail,.014,displayDepth-.036],{color:backColor});
+  for(let segment=0;segment<16;segment++){
+    const angle=Math.PI+(segment+.5)*Math.PI/16;
+    const radius=.142;
+    part("crockery-display-rounded-sill",[displayX+Math.cos(angle)*radius,bottom+.15+Math.sin(angle)*radius,wall+displayDepth/2],
+      [.033,.035,displayDepth],{color:trim,rounding:[.012,.012,.012,.012]});
+  }
+  part("crockery-display-glass",[displayX,(bottom+top)/2,frontZ-.006],[displayWidth-.028,top-bottom-.025,.010],{
+    color:[.79,.88,.84],finish:[0,1],opacity:.22,rounding:[.135,.135,.006,.006],roundingPlane:"xy"
+  });
+}
+
+
+function addRoundedEntrances(model){
+  const wallTop=model.confirmedDimensions.derivedSlabUnderside/1000;
+  const width=.90,height=2.4,radius=.15;
+  const entrances=[
+    {name:"Kitchen",line:-2.6755,from:1.0905,to:2.247100915,depth:.20,yaw:Math.PI/2},
+    {name:"Puja",line:-2.6755,from:-.771094205,to:.25239473,depth:.20,yaw:Math.PI/2},
+    {name:"Hand wash",line:-2.55924584,from:-.093014465,to:.9245,depth:.10,yaw:0}
+  ];
+  for(const {name,line,from,to,depth,yaw} of entrances){
+    const center=(from+to)/2;
+    const portalMin=center-width/2,portalMax=center+width/2;
+    const wall=(min,max,bottom,top,group,archCorner)=>{
+      const across=(min+max)/2;
+      model.boxes.push({center:yaw?[line,(bottom+top)/2,across]:[across,(bottom+top)/2,line],size:[max-min,top-bottom,depth],
+        yaw,group,color:[.91,.879,.802],finish:[1,1],entrance:name,...(archCorner?{archCorner}:{})});
+    };
+    for(const [min,max] of [[from,portalMin],[portalMax,to]]){
+      wall(min,max,0,.92,"fixed");
+      wall(min,max,.92,wallTop,"upper");
+    }
+    wall(portalMin,portalMax,height,wallTop,"upper");
+    wall(portalMin,portalMin+radius,height-radius,height,"upper",yaw?"end":"start");
+    wall(portalMax-radius,portalMax,height-radius,height,"upper",yaw?"start":"end");
+  }
+}
+
+
+function detailKitchenFridge(model){
+  const body=model.boxes.find(box=>box.size[0]===.878&&box.size[1]===1.8&&box.center[0]<-4.3&&box.center[2]>1.4);
+  if(!body)return;
+  const [x,y,z]=body.center,[width,height,depth]=body.size;
+  const front=z+depth/2;
+  const bottom=y-height/2;
+  const split=bottom+height*.71;
+  const top=bottom+height;
+  const doorDepth=.055;
+  body.center[2]=z-doorDepth/2;
+  body.size[2]=depth-doorDepth;
+  body.furniture="kitchen-fridge-case";
+  body.color=[.30,.33,.33];
+  function part(name,center,size,color,rounding){
+    model.boxes.push({center,size,color,rounding,group:"interior",furniture:name});
+  }
+  for(const [name,low,high,handleY] of [
+    ["fridge",bottom+.014,split-.006,split-.088],
+    ["freezer",split+.006,top-.008,split+.091]
+  ]){
+    const doorName="kitchen-fridge-"+name;
+    part(doorName,[x,(low+high)/2,front-doorDepth/2],[width-.025,high-low,doorDepth],[.64,.68,.68],[.017,.017,.017,.017]);
+    part(doorName+"-handle",[x+.278,handleY,front+.008],[.032,.124,.020],[.25,.29,.28],[.007,.007,.007,.007]);
+  }
+}
+
 function addSofas(model){
-  const drawing={x:-1.99,z:4.24,yaw:Math.PI/2,id:"drawing-recliner",color:[.70,.60,.48]};
-  const living={x:3.09,z:.375,yaw:Math.PI,id:"living-sectional",color:[.72,.70,.61]};
-  const recliner="drawing-recliner-footrests";
+  const recliner={x:3.09,z:.375,yaw:Math.PI,id:"living-recliner",color:[.70,.60,.48]};
+  const sectional={x:-1.99,z:4.36,yaw:Math.PI/2,id:"drawing-sectional",color:[.72,.70,.61]};
   const round=[.035,.035,.035,.035];
   function sofaPart(sofa,x,y,z,w,h,d,part={}){
     const sin=Math.sin(sofa.yaw),cos=Math.cos(sofa.yaw);
@@ -3748,29 +3858,31 @@ function addSofas(model){
       sofaPart(sofa,x,.465,.019,.154,.30,.85);
     }
   }
-  base(drawing,2.25);
-  for(const x of [-.647,0,.647]){
-    sofaPart(drawing,x,.398,.097,.618,.144,.668);
-    const movable=x!==0;
-    const closed=movable?{cabinetDoor:recliner,cabinetPose:"closed"}:{};
-    sofaPart(drawing,x,.708,-.33,.617,.553,.234,{tilt:-.09,...closed});
-    if(movable){
-      sofaPart(drawing,x,.733,-.344,.617,.553,.234,{tilt:-.28,cabinetDoor:recliner,cabinetPose:"open"});
-      sofaPart(drawing,x,.321,.604,.569,.118,.37,{cabinetDoor:recliner,cabinetPose:"open"});
-    }
+  base(recliner,2.25);
+  for(const offset of [-.647,0,.647]){
+    sofaPart(recliner,offset,.398,.097,.618,.144,.668);
+    const side=offset<0?"right":"left";
+    const key="living-recliner-"+side;
+    const closed=offset?{cabinetDoor:key,cabinetPose:"closed"}:{};
+    sofaPart(recliner,offset,.708,-.33,.617,.553,.234,{tilt:-.09,...closed});
+    if(!offset)continue;
+    sofaPart(recliner,offset,.733,-.344,.617,.553,.234,{tilt:-.28,cabinetDoor:key,cabinetPose:"open"});
+    sofaPart(recliner,offset,.321,.604,.569,.118,.37,{cabinetDoor:key,cabinetPose:"open"});
+    const position=[recliner.x-offset,.49,recliner.z-.438];
+    worldInteractions.push({id:key,room:"room-living-dining",label:side+" recliner",type:"recliner",key,position,
+      closed:{center:position},open:{center:[position[0],.44,recliner.z-.737]},
+      hit:[.58,.48,.18],normal:[0,0,-1]});
   }
-  base(living,2.35);
-  for(const x of [-.705,0,.705]){
-    sofaPart(living,x,.392,.031,.677,.137,.761);
-    sofaPart(living,x,.654,-.341,.686,.488,.198,{tilt:-.075});
+  base(sectional,2.35);
+  for(const offset of [-.705,0,.705]){
+    sofaPart(sectional,offset,.392,.031,.677,.137,.761);
+    sofaPart(sectional,offset,.654,-.341,.686,.488,.198,{tilt:-.075});
   }
-  // Dining-side chaise extension leaves the balcony end of the sectional clear.
-  sofaPart(living,.705,.252,.697,.733,.199,.494);
-  sofaPart(living,.705,.392,.678,.711,.139,.540);
-  sofaPart(living,.94,.082,.884,.09,.164,.09,{finish:[0,1],color:[.43,.33,.25]});
-  sofaPart(living,.47,.082,.884,.09,.164,.09,{finish:[0,1],color:[.43,.33,.25]});
-  worldInteractions.push({id:recliner,room:"room-drawing",label:"Three-seat recliner",type:"recliner",key:recliner,
-    position:[drawing.x+.43,.59,drawing.z],hit:[.22,.45,2.25],normal:[1,0,0]});
+  // The chaise sits at the interior end, leaving the entrance side free.
+  sofaPart(sectional,.705,.252,.697,.733,.199,.494);
+  sofaPart(sectional,.705,.392,.678,.711,.139,.540);
+  sofaPart(sectional,.94,.082,.884,.09,.164,.09,{finish:[0,1],color:[.43,.33,.25]});
+  sofaPart(sectional,.47,.082,.884,.09,.164,.09,{finish:[0,1],color:[.43,.33,.25]});
 }
 
 
@@ -3955,6 +4067,26 @@ function renderServiceJoinery(model){
   windowWall.part(inch(121),counter+.14,.29,.19,.28,.18,{color:[.57,.61,.56],furniture:"kitchen-mixer",finish:[0,1]});
 }
 
+
+const panelSymbols={
+  light:["..###..",".#...#.","#.....#","#.....#",".#...#.","..###..","...#...","..###.."],
+  strip:[".......","..#.#..",".......","#######","#######",".......","..#.#..","......."],
+  fan:["...##..","...##..","...#...","..###..",".##.##.","##...##",".#...#.","......."],
+  cooling:[".......","#######","#.....#","#.....#","#######",".......",".#.#.#.",".#.#.#."],
+  allLights:["#..#..#",".#...#.","..###..","#######","..###..",".#...#.","#..#..#","......."],
+  off:["...#...","...#...",".#.#.#.","#..#..#","#.....#","#.....#",".#...#.","..###.."]
+};
+function addPanelGlyph(kind,atPoint,size,across,up){
+  const step=.0026;
+  panelSymbols[kind].forEach((row,y)=>{
+    for(const run of row.matchAll(/#+/g)){
+      const width=run[0].length;
+      automationParts.push({center:atPoint(across+(run.index+width/2-row.length/2)*step,up+(3.5-y)*step,.021),
+        size:size(width*step+.0002,step+.0002,.0014),color:[.86,.94,.87],group:"switchboard"});
+    }
+  });
+}
+
 function setupAutomation(model){
   const ceiling=model.confirmedDimensions.finishedCeiling/1000;
   addServiceLighting(model,ceiling);
@@ -3989,21 +4121,33 @@ function setupAutomation(model){
     const {at,normal:[nx,nz]}=mount;
     const label=zone+" · "+(id.includes("bedside")?"Bedside automation":id.includes("secondary")||id.includes("counter")?"Secondary automation":"Automation panel");
     electricalPoint("Switchboards",label,at);
-    const wide=.19,tall=.17;
+
+    const circuitIds=circuits.map(circuit=>circuit.id);
+    const controls=[...circuits,{id:"panel-lights",name:"All lights on"},{id:"panel-off",name:"All off"}];
+    const columns=4,rows=Math.ceil(controls.length/columns);
+    const pitchX=.038,pitchY=.043;
+    const wide=.19,tall=Math.max(.12,rows*pitchY+.03);
     const size=(width,height,depth)=>nx?[depth,height,width]:[width,height,depth];
     const atPoint=(across,up,depth)=>[at[0]+nz*across+nx*depth,at[1]+up,at[2]-nx*across+nz*depth];
     automationParts.push(
       {center:at,size:size(wide,tall,.021),color:[.16,.20,.19],group:"switchboard"},
-      {center:atPoint(0,.013,.012),size:size(.162,.109,.005),color:[.20,.30,.29],group:"switchboard"},
-      {center:atPoint(-.055,-.058,.013),size:size(.021,.005,.005),color:[.54,.77,.59],group:"switchboard"});
-    circuits.slice(0,8).forEach(({id},index)=>{
-      const column=index%4,row=Math.floor(index/4);
-      const center=atPoint((column-1.5)*.036,.036-row*.047,.017);
-      for(const powered of [false,true]){
-        automationParts.push({center,size:size(.028,.032,.005),color:powered?[.35,.72,.55]:[.29,.38,.35],group:"switchboard",control:id,powered});
+      {center:atPoint(0,0,.012),size:size(wide-.018,tall-.017,.005),color:[.20,.30,.29],group:"switchboard"});
+    controls.forEach(({id:key,name},index)=>{
+      const across=(index%columns-1.5)*pitchX,up=((rows-1)/2-Math.floor(index/columns))*pitchY;
+      const allOff=key==="panel-off",allLights=key==="panel-lights";
+      const symbol=allOff?"off":allLights?"allLights":fanPivots.has(key)||exhaustControls.has(key)?"fan":climateControls.has(key)?"cooling":
+        /profile|backlight|underglow/i.test(name)?"strip":"light";
+      const center=atPoint(across,up,.0175);
+      const tile={center,size:size(.032,.035,.006),group:"switchboard"};
+      if(allOff||allLights){
+        automationParts.push({...tile,color:allOff?[.35,.27,.24]:[.25,.42,.32]});
+      }else for(const powered of [false,true]){
+        automationParts.push({...tile,color:powered?[.20,.48,.34]:[.243,.31,.28],control:key,powered});
       }
+      addPanelGlyph(symbol,atPoint,size,across,up);
+      worldInteractions.push({id:"panel-"+id+"-"+key,room,label:name,type:allOff||allLights?key:"switch",key,
+        ...(allOff?{circuitIds}:allLights?{circuitIds:circuits.filter(circuit=>circuit.kelvin).map(circuit=>circuit.id)}:{}),position:atPoint(across,up,.024),hit:size(.036,.041,.017),normal:[nx,0,nz]});
     });
-    worldInteractions.push({id:"panel-"+id,room,label,type:"automation",circuits,position:atPoint(0,0,.024),hit:size(wide,tall,.026),normal:[nx,0,nz]});
   }
   const fixtureNames=new Map(model.circuits.map(circuit=>[circuit.id,circuit]));
   for(const fixture of model.fixtures){
@@ -4057,8 +4201,9 @@ function updateAutomation(){
 function activateWorld(point){
   if(!point)return;
   const {type,key}=point;
-  if(type==="automation"){
-    openInteraction(point);
+  if(type==="panel-off"||type==="panel-lights"){
+    for(const id of point.circuitIds)updateDevice(id,type==="panel-lights");
+    updateAutomation();
   }else if(type==="switch"||type==="light"){
     updateDevice(key,!switchIsOn(key));
     updateAutomation();
@@ -4083,7 +4228,7 @@ function activateWorld(point){
   }
 }
 function worldPosition(point){
-  if(point.type==="cabinet")return point[cabinetPose(point.id)].center;
+  if(point.type==="cabinet"||point.type==="recliner"&&point.open)return point[cabinetPose(point.id)].center;
   if(point.type==="swing"){
     const [shift,rise]=swingBackrestOffset();
     return [point.position[0]+shift,point.position[1]+rise,point.position[2]];
@@ -4124,8 +4269,10 @@ function pickWorld(eye,ray,reach=2.8){
   return picked;
 }
 function useLabel(point){
-  if(point.type==="automation")return "Open "+point.label.split(" · ").at(-1).toLowerCase();
-  if(point.type==="recliner")return cabinetPose(point.key)==="open"?"Return recliner upright":"Recline outer seats";
+if(point.type==="panel-off")return "Turn this panel’s devices off";
+  if(point.type==="panel-lights")return "Turn this panel’s lights on";
+  if(point.type==="switch")return (switchIsOn(point.key)?"Turn off · ":"Turn on · ")+point.label;
+  if(point.type==="recliner")return (cabinetPose(point.key)==="open"?"Retract · ":"Extend · ")+point.label;
   if(point.type==="door")return doorsFor(point.key)==="closed"?point.label+(point.side?" · "+point.side+" side":""):"Adjust "+point.label;
   if(point.type==="swing")return "Flip swing backrest";
   if(point.type==="cabinet")return (cabinetPose(point.id)==="closed"?"Open · ":"Close · ")+point.label;
@@ -4177,38 +4324,7 @@ function openInteraction(point){
   sceneSheet.hidden=false;
   if(walk.active&&wasClosed)document.querySelector("#close-scene-sheet").focus({preventScroll:true});
   const {type,key}=point;
-  if(type==="automation"){
-    const controls=document.createElement("div");
-    controls.className="automation-controls";
-    const devices=point.circuits;
-    for(const {id,name} of devices){
-      const on=switchIsOn(id);
-      const button=action(name+" · "+(on?"On":"Off"),()=>{
-        updateDevice(id,!on);
-        updateAutomation();
-        openInteraction(point);
-        sheetBody.querySelector("[data-device='"+id+"']")?.focus({preventScroll:true});
-      },controls);
-      button.dataset.device=id;
-      button.setAttribute("aria-pressed",String(on));
-    }
-    if(devices.length){
-      sheetBody.append(controls);
-      const scenes=document.createElement("div");
-      scenes.className="action-row";
-      sheetBody.append(scenes);
-      action("Lights on",()=>{
-        for(const {id} of devices)if(circuitSettings.has(id))updateDevice(id,true);
-        updateAutomation();openInteraction(point);
-      },scenes);
-      action("All off",()=>{
-        for(const {id} of devices)updateDevice(id,false);
-        updateAutomation();openInteraction(point);
-      },scenes);
-    }else{
-      statusText("Builder lighting point shown in the electrical plan.");
-    }
-  }else if(type==="door"){
+  if(type==="door"){
     const sliding=key==="kids"||key==="guest-main";
     const options=sliding?[["closed","Closed"],["open-left","Open left bay"],["open-right","Open right bay"]]:[["closed","Closed"],["open-left","Open"]];
     const current=doorsFor(key);
@@ -5117,7 +5233,10 @@ try {
     loadSharedDesign();
     setupAutomation(model);
     addSofas(model);
+    addCrockery(model);
+    addRoundedEntrances(model);
     renderServiceJoinery(model);
+    detailKitchenFridge(model);
     activeSceneBoxes=sceneBoxes(model.boxes);
     renderer = createRenderer(activeSceneBoxes);
     roomLabels = (model.rooms || []).map(({ name, position }) => {

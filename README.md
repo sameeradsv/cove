@@ -63,9 +63,9 @@ The 100 mm false ceiling covers the interior, including dressing areas, washroom
 
 ## Home automation and seating
 
-In the walkthrough, click a wall automation panel or aim at it and press E. Panel tiles control lighting, ceiling and exhaust fans, and modeled split ACs. Secondary panels for the same zone share states. The master and guest controls remain independent. The AC state is visual and does not simulate cooling. The Electrical view distinguishes the W-07 reference marks from panels moved to retained walls beside an opening. Service-area ceiling lights are study locations while their final setting-out remains to be confirmed. The drawing-room central AC provision is mapped, pending coordination with the fan point.
+In the walkthrough, tap a symbol directly on the wall panel, or aim at it and press E. The panel controls lighting, ceiling and exhaust fans, and modeled split ACs. Secondary panels for the same zone share states. The master and guest controls remain independent. The AC state is visual and does not simulate cooling. The Electrical view distinguishes the W-07 reference marks from panels moved to retained walls beside an opening. Service-area ceiling lights are study locations while their final setting-out remains to be confirmed. The drawing-room central AC provision is mapped, pending coordination with the fan point.
 
-Click the drawing-room three-seater in the walkthrough to extend or retract the two outside footrests. The living sectional is a 2.35 m fit study with a dining-end chaise.
+The balcony-side living area has the three-seater. Tap each outside seat to extend or retract its footrest independently. The entrance-side drawing room has a 2.35 m sectional fit study with the chaise at the interior end.
 
 ## Kitchen, store and guest bench elevations
 
@@ -76,3 +76,7 @@ The kitchen retains the W-07 horizontal setting-out for the 1,200 × 900 mm wind
 ## Design stats
 
 The translucent Design stats panel shows the preliminary whole-house ratings discussed for T11 2707. It sits below the top controls in both the overview and walkthrough. On smaller screens it starts collapsed; select Design stats to toggle it. The overall value is the unweighted average of the nine ratings.
+
+The crockery wall has a detached 300 × 300 mm rounded-bottom glass display on the left and a right-rounded cabinet below. The cabinet finishes at 750 mm above the floor and has a 375 mm projection and 150 mm underclearance. Display height and offset are model fit dimensions. Kitchen, Puja and dining hand-wash entrances use a 900 mm clear width, 2,400 mm clear height and rounded upper corners with solid wall above.
+
+The kitchen fridge is shown with separate upper freezer and lower fridge fronts in the existing appliance position.
