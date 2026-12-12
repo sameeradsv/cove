@@ -119,7 +119,6 @@ main{width:min(100%,420px);padding:22px 24px;border:1px solid #59766540;border-r
   .eye-height small {font-size:11px;}
 </style><main><h1>T11 2707</h1>${message?`<p class="error" role="alert">${htmlSafe(message)}</p>`:""}
 <h2>Enter as a visitor</h2><form method="post" action="/sign-in"><input name="role" type="hidden" value="visitor">
-<label for="visitor">Username</label><input id="visitor" name="name" maxlength="32" autocomplete="username" required>
 <fieldset class="eye-height"><legend>Eye height</legend>
       <label><input type="radio" name="avatar" value="woman" checked>Woman<small>1.55 m</small></label>
       <label><input type="radio" name="avatar" value="man">Man<small>1.66 m</small></label>
@@ -147,7 +146,7 @@ const application = createServer(async (request,response)=>{
     }
     if(method==="GET" && (pathname==="/"||pathname==="/index.html")){
       if(!current){send(response,200,"text/html; charset=utf-8",loginPage());return;}
-      const profile={name:current.name,avatar:current.avatar,role:current.role,design};
+      const profile={avatar:current.avatar,role:current.role,design};
       send(response,200,"text/html; charset=utf-8",viewer.replace('<script id="cove-session" type="application/json">null</script>',
         ()=>'<script id="cove-session" type="application/json">'+safeJson(profile)+'</script>'));
       return;
@@ -161,14 +160,14 @@ const application = createServer(async (request,response)=>{
     }
     if(method==="POST" && pathname==="/sign-in"){
       const parameters=new URLSearchParams(await body(request));
-      const name=parameters.get("name")?.trim()||"";
       const role=parameters.get("role")==="admin"?"admin":"visitor";
       const requestedAvatar=parameters.get("avatar");
       const avatar=avatarIds.has(requestedAvatar)?requestedAvatar:"woman";
-      if(name.length<1 || name.length>32 || /[\u0000-\u001f\u007f]/.test(name)){
-        send(response,400,"text/html; charset=utf-8",loginPage("Use a username from 1 to 32 characters."));return;
-      }
       if(role==="admin"){
+        const name=parameters.get("name")?.trim()||"";
+        if(name.length<1 || name.length>32 || /[\u0000-\u001f\u007f]/.test(name)){
+          send(response,400,"text/html; charset=utf-8",loginPage("Use a username from 1 to 32 characters."));return;
+        }
         const candidate=parameters.get("password")||"";
         const address=request.socket.remoteAddress||"local";
         const now=Date.now();
@@ -187,7 +186,7 @@ const application = createServer(async (request,response)=>{
       if(sessions.size>=2000){send(response,503,"text/plain","Too many active sessions.");return;}
       if(current)sessions.delete(current.token);
       const token=randomBytes(32).toString("hex");
-      sessions.set(token,{name,avatar,role,expires:Date.now()+maxAge*1000});
+      sessions.set(token,{avatar,role,expires:Date.now()+maxAge*1000});
       redirect(response,cookie(token,maxAge));return;
     }
     if(method==="POST" && pathname==="/sign-out"){

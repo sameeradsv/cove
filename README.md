@@ -18,7 +18,7 @@ Cove is an interactive 3D home and interior design viewer for T11 2707.
 
 The public GitHub Pages preview has visitor access to the walkthrough, room interactions, and private design previews. GitHub Pages serves only static files.
 
-The separate Cove server offers two roles. Visitors enter a username and select an eye height. The admin signs in as **admin** with a configured password. Only an authenticated admin can publish changes for everyone.
+The separate Cove server offers two roles. Visitors select an eye height and enter without creating a profile. The admin signs in as **admin** with a configured password. Only an authenticated admin can publish changes for everyone.
 
 Visitors and admins can try room schemes and colors, wardrobe door patterns, granite and quartz platform finishes, cabinet edge shapes, and selected furniture positions. Visitor previews reset when the page reloads. **Publish design** saves the shared design on the Cove server, where visitors see it when they open or refresh the viewer. A stale draft must be reloaded before it can overwrite a newer publication.
 

@@ -469,7 +469,6 @@
 <dialog class="scene-dialog" id="walk-join">
   <form id="walk-profile-form">
     <h2>Enter T11 2707</h2>
-    <label>Username <input id="walk-name" maxlength="32" autocomplete="username" required></label>
     <fieldset class="eye-height"><legend>Eye height</legend>
       <label><input type="radio" name="avatar" value="woman" checked>Woman<small>1.55 m</small></label>
       <label><input type="radio" name="avatar" value="man">Man<small>1.66 m</small></label>
@@ -2975,7 +2974,7 @@ function updateRoomLabels(right, up, verticalScale) {
 
 const coveProfile = JSON.parse(document.querySelector("#cove-session").textContent);
 const canPublishDesign = coveProfile?.role === "admin";
-let walkProfile = coveProfile ? {name:coveProfile.name,avatar:coveProfile.avatar} : null;
+let walkProfile = coveProfile ? {avatar:coveProfile.avatar} : null;
 let interactionPoints = [];
 let activeInteraction = null;
 const doorOverrides = new Map();
@@ -3227,9 +3226,7 @@ document.addEventListener("mousemove",event=>{
 });
 document.querySelector("#walk-profile-form").addEventListener("submit",event=>{
   event.preventDefault();
-  const name=document.querySelector("#walk-name").value.trim();
-  if(!name)return;
-  walkProfile={name,avatar:new FormData(event.currentTarget).get("avatar")};
+  walkProfile={avatar:new FormData(event.currentTarget).get("avatar")};
   walkDialog.close();enterWalk();
 });
 document.querySelector("#cancel-walk-join").addEventListener("click",()=>walkDialog.close());
@@ -3913,7 +3910,7 @@ function updateHotspots(right,up,back,eye,scale,orthographic){
   }
 }
 function initSceneUI(){
-  currentProfileLabel.textContent=coveProfile ? coveProfile.name+" · "+(canPublishDesign?"Admin":"Visitor") : "Public preview · Visitor";
+  currentProfileLabel.textContent=canPublishDesign?"Admin":coveProfile?"Visitor":"Public preview · Visitor";
   document.querySelector("#sign-out").hidden=!coveProfile;
   adminTools.hidden=!canPublishDesign;walkSaveButton.hidden=!canPublishDesign;
   saveDesignButton.disabled=walkSaveButton.disabled=true;
