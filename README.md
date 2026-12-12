@@ -50,3 +50,11 @@ Fixture positions, avatars, and dimensions are illustrative.
 [balcony-skyline.jpg](balcony-skyline.jpg) was generated with the built-in ImageGen tool.
 
 > Edit the skyline backdrop for a 27th-floor residential balcony in a 40-storey Indian tower. Keep the level camera, natural daylight, haze, distant skyline, and wide landscape framing. Add ONE clearly visible opposite residential tower of roughly 40 storeys around a sixth of the image width, just right of center, at a believable distance across the development. The viewer is at its 27th-floor eye line so roughly thirteen floors of that opposite building rise visibly above the camera horizon. Keep an open gap to the city skyline around it. Push any very close edge towers farther back so the scene reads as open, with a road and trees far below. No balcony railing, interior, text, people, branding, or watermark.
+
+## Dimension verification
+
+The W‑07 builder plan governs the shell, named room sizes, and scheduled openings. Cove uses the printed metric dimensions where a joinery drawing gives both units. The retained opening centre locations follow the plan drawing where no setting-out offset is labeled.
+
+The loft bottom meets the W‑2 window heads at 2,100 mm. The 609.6 mm lofts finish at the false ceiling at 2,709.6 mm. A 101.6 mm ceiling drop gives a derived slab underside of 2,811.2 mm. Cove uses plain hinged loft doors, with no top gap. The guest window wardrobe uses the kids’ layout without the pull-out mirror.
+
+The dimensioned shell and furniture sizes are reviewed separately from items without a written dimension. Current offsets for site joinery, sink positions, and the unconfirmed profile-light lines still need setting-out dimensions before they can be treated as exact.
