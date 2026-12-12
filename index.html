@@ -224,7 +224,78 @@
   body.walk-screen > header { height: 0; padding: 0; visibility: hidden; }
   .walk-hud { position: absolute; inset: 0; pointer-events: none; z-index: 3; color: #21372c; }
   .walk-top, .walk-tip { position: absolute; }
-  .walk-top { top: calc(8px + var(--top-inset)); inset-inline: 9px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+  .walk-top {
+    --walk-panel: rgb(246 251 245 / .87);
+    --walk-ink: #18382a;
+    --walk-divider: rgb(61 102 80 / .19);
+    --walk-hover: #deece2;
+    --walk-active: #2d5a45;
+    top: calc(8px + var(--top-inset));
+    left: calc(9px + var(--left-inset));
+    right: calc(9px + var(--right-inset));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  :root[data-theme="dark"] .walk-top {
+    --walk-panel: rgb(31 48 39 / .90);
+    --walk-ink: #eff8ee;
+    --walk-divider: rgb(194 220 200 / .24);
+    --walk-hover: #375345;
+    --walk-active: #47765d;
+  }
+  .walk-top > * { pointer-events: auto; }
+  .walk-navigation, .walk-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--walk-ink);
+    background: var(--walk-panel);
+    border: 1px solid var(--walk-divider);
+    border-radius: 12px;
+  }
+  .walk-tools { margin-inline-start: auto; }
+  .walk-top .walk-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 0;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 9px;
+    color: inherit;
+    background: transparent;
+    font: 650 12px/1.2 system-ui,sans-serif;
+    white-space: nowrap;
+  }
+  .walk-top .walk-control:hover { background: var(--walk-hover); }
+  .walk-top .walk-control[aria-pressed="true"] { background: var(--walk-active); color: white; }
+  .walk-top .walk-control:focus-visible { outline-offset: -3px; }
+  .walk-tools > :not([hidden]) + :not([hidden]) { box-shadow: -1px 0 0 var(--walk-divider); }
+  .walk-top .walk-location { padding: 0 10px; font-size: 12px; font-weight: 650; }
+  .walk-navigation .walk-location { border-inline-start: 1px solid var(--walk-divider); }
+  .walk-time-wrap { position: relative; color: inherit; }
+  .walk-time-wrap::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 18px 10px auto auto;
+    width: 5px;
+    height: 5px;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+  }
+  .walk-top #walk-time { appearance: none; padding-inline-end: 23px; }
+  .walk-top #walk-time option { color: var(--walk-ink); background: var(--walk-panel); }
+
 
   .design-stats {
     --stats-top: 9px;
@@ -307,9 +378,6 @@
     main:has(#scene-sheet:not([hidden])) .design-stats { display: none; }
   }
 
-  .walk-top > * { pointer-events: auto; }
-  .walk-location { border-radius: 9px; background: #edf5e9ef; padding: 6px 10px; font-weight: 650; }
-  .walk-tools { margin-inline-start: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
   .walk-tip { bottom: calc(10px + var(--bottom-inset)); right: calc(10px + var(--right-inset)); padding: 6px 9px; border-radius: 7px; background: #edf5e9ef; }
   .scene-hotspots { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
   .scene-hotspot { position: absolute; inset: 0 auto auto 0; display: flex; align-items: center; gap: 4px;
@@ -335,14 +403,12 @@
   .scene-profile { margin:0; }
   @media (pointer:coarse) { .walk-tip { display:none; } }
   @media (max-width:560px) {
-    .walk-top { inset-inline:5px; }
+    .walk-top { left:calc(5px + var(--left-inset)); right:calc(5px + var(--right-inset)); }
     .walk-location { font-size:12px; }
     .scene-sheet { bottom:calc(100px + var(--bottom-inset)); max-height:calc(100% - 150px); }
   }
 
   .scene-dialog {max-height:calc(100dvh - 20px);overflow:auto;}
-  .walk-tools {gap:5px;}
-  .walk-tools button, .walk-top > button {min-height:44px;}
     #walk-stick {position:absolute;inset:auto auto calc(13px + var(--bottom-inset)) calc(13px + var(--left-inset));width:94px;height:94px;border:1px solid #fff9;border-radius:50%;background:#274137aa;touch-action:none;pointer-events:auto;box-shadow:inset 0 0 0 6px #e8f4e11c;}
   #walk-stick::after {content:"";position:absolute;top:50%;left:50%;width:39px;height:39px;border-radius:50%;background:#ecf3e6;transform:translate(calc(-50% + var(--thumb-x,0px)),calc(-50% + var(--thumb-y,0px)));}
   #walk-use {position:absolute;left:50%;top:59%;transform:translateX(-50%);pointer-events:none;background:#254d3def;color:#fff;border:1px solid #abc5b4;padding:6px 10px;border-radius:7px;white-space:nowrap;}
@@ -386,7 +452,6 @@
   .eye-height label:has(input:focus-visible) {outline:2px solid #628362;outline-offset:2px;}
   .eye-height input[type=radio] {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;}
   .eye-height small {font-size:11px;}
-#walk-time {min-height:44px;display:grid;place-items:center;cursor:pointer;list-style:none;border:1px solid #36594a60;border-radius:9px;padding:6px 10px;color:#203a2e;background:#eef5ed;}
   #balcony-skyline {position:absolute;inset:0;pointer-events:none;background:#a9c4de url("./balcony-skyline.jpg") no-repeat;background-size:cover;}
   #balcony-skyline::after {content:"";position:absolute;inset:0;}
   #balcony-skyline[data-lighting=sunset] {filter:sepia(.20) saturate(1.13) brightness(.82);}
@@ -522,22 +587,26 @@
   <button type="button" class="scene-action" id="walk-entry">Enter house →</button>
   <div class="walk-hud" id="walk-hud" hidden>
     <div class="walk-top">
-      <button type="button" id="walk-exit">← Overview</button>
-      <span class="walk-location" id="walk-location"></span>
+      <div class="walk-navigation">
+        <button type="button" class="walk-control" id="walk-exit">← Overview</button>
+        <span class="walk-location" id="walk-location"></span>
+      </div>
       <div class="walk-tools">
-        <button type="button" id="walk-room">Rooms</button>
-        <select id="walk-time" aria-label="Walkthrough time of day">
-          <option value="day">Daylight</option>
-          <option value="sunset">Sunset</option>
-          <option value="night">Night</option>
-        </select>
-        <button type="button" id="walk-look" aria-pressed="false">Mouse look</button>
-        <button type="button" id="walk-design">Design</button>
-        <button type="button" id="walk-publish" hidden>Publish design</button>
+        <button type="button" class="walk-control" id="walk-room">Rooms</button>
+        <div class="walk-time-wrap">
+          <select class="walk-control" id="walk-time" aria-label="Walkthrough time of day">
+            <option value="day">Daylight</option>
+            <option value="sunset">Sunset</option>
+            <option value="night">Night</option>
+          </select>
+        </div>
+        <button type="button" class="walk-control" id="walk-look" aria-pressed="false">Mouse look</button>
+        <button type="button" class="walk-control" id="walk-design">Design</button>
+        <button type="button" class="walk-control" id="walk-publish" hidden>Publish design</button>
         <span id="walk-save-status" class="walk-location" role="status" hidden></span>
       </div>
     </div>
-    <span class="walk-crosshair" aria-hidden="true"></span>
+    <span class="walk-crosshair" id="walk-reticle" aria-hidden="true" hidden></span>
     <span id="walk-use" hidden></span>
     <button type="button" id="walk-stick" aria-label="Movement joystick. Drag in the direction you want to walk."></button>
     <span class="walk-tip">WASD or arrows · Click an object to use it · Click the floor to walk</span>
@@ -2645,7 +2714,8 @@ function createRenderer(boxes) {
   const batches = new Map();
   const boundsBySubject = new Map();
   for (const box of boxes) {
-    const key = [["upper","ceiling","robot","false-ceiling","swing-back","swing-arm","fan","switchboard","ceiling-detail","light-housing","light-lens"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || "", box.interactiveBed || "",box.control||"",box.powered===undefined?"":String(box.powered),box.cabinetDoor||"",box.cabinetPose||"",box.reflector||""].join("|");
+    if(box.group==="replaced-door")continue;
+    const key = [["upper","ceiling","robot","false-ceiling","swing-back","swing-arm","fan","switchboard","ceiling-detail","light-housing","light-lens","room-door"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || "", box.interactiveBed || "",box.control||"",box.powered===undefined?"":String(box.powered),box.cabinetDoor||"",box.cabinetPose||"",box.reflector||""].join("|");
     if (!batches.has(key)) batches.set(key, []);
     batches.get(key).push(box);
   }
@@ -2871,7 +2941,7 @@ function createRenderer(boxes) {
     gl.uniform4f(uniforms.poseRoll,1,0,0,0);
     gl.uniform1f(uniforms.materialOpacity,1);
     for (const { layer, item, state, bed, circuit, mountedRoom, mirror, rack, opacity, movableBed, control, powered, cabinetDoor, cabinetState, reflector, start, count } of wireframe ? edgeRanges : drawRanges) {
-      if ((layer==="upper"&&!fullWalls&&!walk.active)||(layer==="ceiling"&&!ceilingShown&&!walk.active)||
+      if (((layer==="upper"||layer==="room-door")&&!fullWalls&&!walk.active)||(layer==="ceiling"&&!ceilingShown&&!walk.active)||
           (layer==="false-ceiling"&&!walk.active&&(!ceilingShown||ceilingSymbols))||(layer==="robot"&&!robotRunning)||
           (layer==="fan"&&!walk.active&&!ceilingShown)||
           (layer==="ceiling-detail"&&!walk.active&&!ceilingShown)||
@@ -2889,14 +2959,18 @@ function createRenderer(boxes) {
       gl.uniform1i(uniforms.showReflection,Boolean(reflection));
       if(reflection)useMirrorTexture(reflection);
       if (rack&&!rackLowered) continue;
-      const actor=layer==="robot"||layer==="swing-back"||layer==="swing-arm"?layer:layer==="fan"?control:"";
+      const actor=layer==="robot"||layer==="swing-back"||layer==="swing-arm"?layer:(layer==="fan"||layer==="room-door")?control:"";
       if(actor!==previousActor){
         const fan=fanPivots.get(actor);
-        const angle=actor==="robot"?robot.yaw:fan?.on?frame*.013:0;
+        const door=roomDoors.get(actor);
+        const doorPose=door?roomDoorTransform(door):null;
+        const angle=doorPose?.angle??(actor==="robot"?robot.yaw:fan?.on?frame*.013:0);
         const cosine=Math.cos(angle),sine=Math.sin(angle);
         const [x,z]=fan?.pivot||[0,0];
         const flipping=actor==="swing-back"||actor==="swing-arm";
-        gl.uniform2f(uniforms.poseOffset,actor==="robot"?robot.x:x-x*cosine-z*sine,actor==="robot"?robot.z:z-z*cosine+x*sine);
+        const offsetX=doorPose?doorPose.offset[0]:actor==="robot"?robot.x:x-x*cosine-z*sine;
+        const offsetZ=doorPose?doorPose.offset[2]:actor==="robot"?robot.z:z-z*cosine+x*sine;
+        gl.uniform2f(uniforms.poseOffset,offsetX,offsetZ);
         gl.uniform2f(uniforms.poseRotation,cosine,sine);
         gl.uniform4f(uniforms.poseRoll,flipping?Math.cos(swingAngle):1,flipping?-Math.sin(swingAngle):0,swingPivot[0],swingPivot[1]);
         previousActor=actor;
@@ -3036,6 +3110,7 @@ const walkLocation = document.querySelector("#walk-location");
 const walkRoom = document.querySelector("#walk-room");
 const walkDialog = document.querySelector("#walk-join");
 const walkLook=document.querySelector("#walk-look"),walkUse=document.querySelector("#walk-use");
+const walkReticle=document.querySelector("#walk-reticle");
 const balconySkyline=document.querySelector("#balcony-skyline");
 const hotspotLayer = document.querySelector("#scene-hotspots");
 const sceneSheet = document.querySelector("#scene-sheet");
@@ -3260,6 +3335,7 @@ document.addEventListener("pointerlockchange",()=>{
   const locked=document.pointerLockElement===canvas;
   walkLook.setAttribute("aria-pressed",String(locked));
   walkLook.textContent=locked?"Unlock look":"Mouse look";
+  walkReticle.hidden=!locked;
   if(locked)canvas.focus({preventScroll:true});
 });
 document.addEventListener("mousemove",event=>{
@@ -3788,6 +3864,123 @@ function addCrockery(model){
 }
 
 
+
+const roomDoors=new Map();
+const reduceDoorMotion=matchMedia("(prefers-reduced-motion: reduce)");
+function roomDoorTransform(door,progress=door.progress){
+  if(door.slide)return {angle:0,offset:scale(door.slide,progress)};
+  const angle=door.swing*progress;
+  const [x,,z]=door.hinge;
+  const c=Math.cos(angle),s=Math.sin(angle);
+  return {angle,offset:[x-x*c-z*s,0,z-z*c+x*s]};
+}
+function roomDoorPart(door,part,progress){
+  const {angle,offset}=roomDoorTransform(door,progress);
+  const [x,y,z]=part.center;
+  const c=Math.cos(angle),s=Math.sin(angle);
+  return {...part,center:[x*c+z*s+offset[0],y,-x*s+z*c+offset[2]],yaw:(part.yaw||0)+angle};
+}
+function roomDoorOccupied(door){
+  if(walk.active){
+    const {center,size,yaw}=door.leaf;
+    const x=walk.x-center[0],z=walk.z-center[2],c=Math.cos(yaw||0),s=Math.sin(yaw||0);
+    return Math.abs(x*c-z*s)<size[0]/2+.17&&Math.abs(x*s+z*c)<size[2]/2+.17;
+  }
+  return false;
+}
+function toggleRoomDoor(door){
+  const next=door.target===1?0:1;
+  if(next===0&&roomDoorOccupied(door))return;
+  if(walk.active)stopWalking();
+  door.target=next;
+  if(reduceDoorMotion.matches){
+    door.progress=next;
+    door.motion=null;
+  }else{
+    door.motion={from:door.progress,start:performance.now()};
+  }
+  updateCollision();
+  redraw();
+}
+function stepRoomDoors(time){
+  let settled=false;
+  for(const door of roomDoors.values()){
+    if(!door.motion)continue;
+    const {from,start}=door.motion;
+    const phase=clamp((time-start)/290,0,1);
+    door.progress=from+(door.target-from)*phase*phase*(3-2*phase);
+    if(phase===1){door.motion=null;settled=true;}
+  }
+  if(settled)updateCollision();
+}
+function addRoomDoors(model){
+  // Each hinge uses the builder opening and the swing direction already drawn in W-07.
+  const specs={
+    181:["Main entrance",184,-1,-1],
+    218:["Kids’ bedroom door",219,1,-1],
+    224:["Kids’ washroom door",227,1,-1],
+    232:["Main washroom door",233,-1,-1],
+    248:["Main bedroom door",251,1,-1],
+    258:["Guest bedroom door",261,-1,1],
+    266:["Guest washroom door",269,-1,-1],
+    284:["Store door",285,1,-1],
+    292:["Utility door",293,1,1]
+  };
+  const replaced=new Set([210,211]);
+  for(const opening of model.confirmedDimensions.openings){
+    const spec=specs[opening.index];
+    if(!spec)continue;
+    const [label,originalLeaf,edge,inward]=spec;
+    const original=model.boxes[originalLeaf];
+    const lintel=model.boxes[opening.index];
+    const {along}=opening,across=2-along;
+    const width=opening.width/1000-.024,height=opening.height/1000-.036;
+    const thickness=.038;
+    const hinge=[...lintel.center];hinge[1]=0;
+    hinge[along]+=edge*(opening.width/2000-.012);
+    hinge[across]+=inward*(lintel.size[0]/2-thickness/2);
+    const center=[...hinge];
+    center[along]-=edge*width/2;
+    center[1]=.022+height/2;
+    const yaw=along===0?(edge===1?Math.PI:0):(edge===1?Math.PI/2:-Math.PI/2);
+    const openYaw=across===0?(inward===1?0:Math.PI):(inward===1?-Math.PI/2:Math.PI/2);
+    const swing=Math.atan2(Math.sin(openYaw-yaw),Math.cos(openYaw-yaw));
+    const key="room-door-"+opening.index;
+    const leaf={center,size:[width,height,thickness],yaw,group:"room-door",control:key,doorCollider:true,color:original.color};
+    roomDoors.set(key,{hinge,swing,progress:1,target:1,motion:null,leaf});
+    model.boxes.push(leaf);
+    const handle=[...center];handle[1]=1.02;handle[along]-=edge*(width/2-.074);
+    model.boxes.push({center:handle,size:[.025,.044,.099],yaw,group:"room-door",control:key,color:[.28,.30,.29]});
+    worldInteractions.push({id:key,key,label,type:"room-door"});
+    replaced.add(originalLeaf);replaced.add(originalLeaf+1);replaced.add(originalLeaf+2);
+  }
+
+  const opening=model.confirmedDimensions.openings.find(opening=>opening.tag==="SD");
+  const lintel=model.boxes[opening.index];
+  const key="balcony-slider";
+  const [x,,z]=lintel.center;
+  const span=opening.width/2000,height=opening.height/1000-.075;
+  const paneWidth=span-.030;
+  const moving={center:[x-.028,.05+height/2,z-span/2],size:[.026,height,paneWidth],group:"room-door",control:key,doorCollider:true,color:[.66,.81,.80],opacity:.22};
+  const fixed={...moving,center:[x+.023,.05+height/2,z+span/2],group:"room-door",control:undefined,furniture:"balcony-fixed-glass"};
+  function frame(pane){
+    const [x,y,z]=pane.center;
+    const color=[.29,.33,.32];
+    const {group,control}=pane;
+    for(const side of [-1,1]){
+      model.boxes.push({center:[x,y,z+side*(paneWidth/2-.017)],size:[.045,height,.034],color,group,control});
+      model.boxes.push({center:[x,y+side*(height/2-.017),z],size:[.045,.034,paneWidth],color,group,control});
+    }
+  }
+  model.boxes.push(moving,fixed);
+  frame(moving);frame(fixed);
+  model.boxes.push({center:[x-.028,1.04,moving.center[2]+paneWidth/2-.055],size:[.070,.13,.024],color:[.23,.29,.28],group:"room-door",control:key});
+  roomDoors.set(key,{slide:[0,0,span],progress:1,target:1,motion:null,leaf:moving});
+  worldInteractions.push({id:key,key,label:"Balcony slider",type:"room-door"});
+  // Keep the scheduled opening indices valid for the electrical and dimension overlays.
+  for(const index of replaced)model.boxes[index]={...model.boxes[index],group:"replaced-door"};
+}
+
 function addRoundedEntrances(model){
   const wallTop=model.confirmedDimensions.derivedSlabUnderside/1000;
   const width=.90,height=2.4,radius=.15;
@@ -4201,7 +4394,9 @@ function updateAutomation(){
 function activateWorld(point){
   if(!point)return;
   const {type,key}=point;
-  if(type==="panel-off"||type==="panel-lights"){
+  if(type==="room-door"){
+    toggleRoomDoor(roomDoors.get(key));
+  }else if(type==="panel-off"||type==="panel-lights"){
     for(const id of point.circuitIds)updateDevice(id,type==="panel-lights");
     updateAutomation();
   }else if(type==="switch"||type==="light"){
@@ -4255,21 +4450,32 @@ function traceHit(origin,ray,center,size,yaw=0){
   return near;
 }
 function blockedView(eye,ray,max){
-  return walkWalls.some(box=>traceHit(eye,ray,box.center,box.size,box.yaw)<max);
+  if(walkWalls.some(box=>traceHit(eye,ray,box.center,box.size,box.yaw)<max))return true;
+  for(const door of roomDoors.values()){
+    const box=roomDoorPart(door,door.leaf);
+    if(traceHit(eye,ray,box.center,box.size,box.yaw)<max)return true;
+  }
+  return false;
 }
 function pickWorld(eye,ray,reach=2.8){
   let picked,best=reach;
   for(const point of worldInteractions){
     if(point.normal&&dot(ray,point.normal)>-.20)continue;
-    const part=point.type==="cabinet"?point[cabinetPose(point.id)]:null;
-    const distance=traceHit(eye,ray,worldPosition(point),part?.size||point.hit,part?.yaw??point.yaw??0);
+    const door=point.type==="room-door"?roomDoors.get(point.key):null;
+    const part=door?roomDoorPart(door,door.leaf):point.type==="cabinet"?point[cabinetPose(point.id)]:null;
+    const distance=traceHit(eye,ray,part?.center??worldPosition(point),part?.size||point.hit,part?.yaw??point.yaw??0);
     if(distance>=best||blockedView(eye,ray,Math.max(0,distance-.025)))continue;
     best=distance;picked=point;
   }
   return picked;
 }
 function useLabel(point){
-if(point.type==="panel-off")return "Turn this panel’s devices off";
+  if(point.type==="room-door"){
+    const door=roomDoors.get(point.key);
+    if(door.target===1&&roomDoorOccupied(door))return "Step clear of the doorway";
+    return (door.target===1?"Close · ":"Open · ")+point.label;
+  }
+  if(point.type==="panel-off")return "Turn this panel’s devices off";
   if(point.type==="panel-lights")return "Turn this panel’s lights on";
   if(point.type==="switch")return (switchIsOn(point.key)?"Turn off · ":"Turn on · ")+point.label;
   if(point.type==="recliner")return (cabinetPose(point.key)==="open"?"Retract · ":"Extend · ")+point.label;
@@ -4435,7 +4641,8 @@ function redraw() {
     const moving=walk.active&&(walk.route.length||walk.keys.size||Math.hypot(...walk.stick)>.02||Math.hypot(walk.vx,walk.vz)>.025);
     const swinging=swingAngle!==swingGoal;
     const fans=[...fanPivots.values()].some(fan=>fan.on&&(walk.active?fan.room===walk.room?.id:ceilingShown));
-    const animated=autoRotate||cleaning||moving||swinging||fans;
+    const doorsMoving=[...roomDoors.values()].some(door=>door.motion);
+    const animated=autoRotate||cleaning||moving||swinging||fans||doorsMoving;
     if (animated && !moving && !pointers.size && lastFrameTime && time-lastFrameTime<1000/30) {
       redraw();
       return;
@@ -4445,6 +4652,7 @@ function redraw() {
     }
     if(animated)lastFrameTime=time;
     if(cleaning)advanceRobot(time);
+    if(doorsMoving)stepRoomDoors(time);
     walkStep(time);
     if(swinging){
       const phase=clamp((time-swingStart)/520,0,1);
@@ -4603,9 +4811,13 @@ function makeRobotGrid(boxes,{height=robotHeight,radius=robotRadius,pathStep=.09
   for (const {center:[x,,z],size:[w,,d]} of floors) {
     raster(x-w/2,x+w/2,z-d/2,z+d/2,index=>{blocked[index]=0;});
   }
-  for (const box of boxes) {
-    const layer = box.group;
-    if (["upper","ceiling","false-ceiling","robot"].includes(layer) || robotFloor(box)) continue;
+
+  for (const source of boxes) {
+    const layer=source.group;
+    if(["upper","ceiling","false-ceiling","robot","replaced-door"].includes(layer)||robotFloor(source))continue;
+    if(layer==="room-door"&&!source.doorCollider)continue;
+    const door=layer==="room-door"?roomDoors.get(source.control):null;
+    const box=door?roomDoorPart(door,source,door.motion?0:door.progress):source;
     const doors=doorsFor(box.joinery);
     if (box.cabinetPose&&box.cabinetPose!==cabinetPose(box.cabinetDoor)) continue;
     if (box.doorState && box.doorState!==doors && !(box.doorState==="open" && doors!=="closed")) continue;
@@ -5232,6 +5444,7 @@ try {
     roomViews = model.roomViews || [];
     loadSharedDesign();
     setupAutomation(model);
+    addRoomDoors(model);
     addSofas(model);
     addCrockery(model);
     addRoundedEntrances(model);

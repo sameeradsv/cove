@@ -80,3 +80,7 @@ The translucent Design stats panel shows the preliminary whole-house ratings dis
 The crockery wall has a detached 300 × 300 mm rounded-bottom glass display on the left and a right-rounded cabinet below. The cabinet finishes at 750 mm above the floor and has a 375 mm projection and 150 mm underclearance. Display height and offset are model fit dimensions. Kitchen, Puja and dining hand-wash entrances use a 900 mm clear width, 2,400 mm clear height and rounded upper corners with solid wall above.
 
 The kitchen fridge is shown with separate upper freezer and lower fridge fronts in the existing appliance position.
+
+## Walkthrough doors and controls
+
+Click or tap a room door to switch between closed and open at 90 degrees. The doors start open and their positions affect walking and cleaning routes. The balcony slider opens one bay. Aim with Mouse look and press E to interact from the centre reticle. The reticle appears while Mouse look is active.
