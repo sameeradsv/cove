@@ -303,12 +303,7 @@
   .eye-height label:has(input:focus-visible) {outline:2px solid #628362;outline-offset:2px;}
   .eye-height input[type=radio] {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;}
   .eye-height small {font-size:11px;}
-  #walk-time {position:relative;}
-  #walk-time summary {min-height:44px;display:grid;place-items:center;cursor:pointer;list-style:none;border:1px solid #36594a60;border-radius:9px;padding:6px 10px;color:#203a2e;background:#eef5ed;}
-  #walk-time summary::-webkit-details-marker {display:none;}
-  #walk-time-menu {position:absolute;top:calc(100% + 4px);right:0;z-index:5;display:grid;gap:4px;min-width:118px;padding:5px;border-radius:9px;border:1px solid #698477;background:#f3f7ed;box-shadow:0 4px 16px #19332330;}
-  #walk-time:not([open]) #walk-time-menu {display:none;}
-  #walk-time-menu button[aria-pressed=true] {background:#37654e;color:white;}
+#walk-time {min-height:44px;display:grid;place-items:center;cursor:pointer;list-style:none;border:1px solid #36594a60;border-radius:9px;padding:6px 10px;color:#203a2e;background:#eef5ed;}
   #balcony-skyline {position:absolute;inset:0;pointer-events:none;background:#a9c4de url("./balcony-skyline.jpg") no-repeat;background-size:cover;}
   #balcony-skyline::after {content:"";position:absolute;inset:0;}
   #balcony-skyline[data-lighting=sunset] {filter:sepia(.20) saturate(1.13) brightness(.82);}
@@ -448,14 +443,11 @@
       <span class="walk-location" id="walk-location"></span>
       <div class="walk-tools">
         <button type="button" id="walk-room">Rooms</button>
-        <details id="walk-time">
-          <summary aria-label="Walkthrough time of day" id="walk-time-label">Daylight</summary>
-          <div id="walk-time-menu" role="group" aria-label="Time of day">
-            <button type="button" data-lighting="day" aria-pressed="true">Daylight</button>
-            <button type="button" data-lighting="sunset" aria-pressed="false">Sunset</button>
-            <button type="button" data-lighting="night" aria-pressed="false">Night</button>
-          </div>
-        </details>
+        <select id="walk-time" aria-label="Walkthrough time of day">
+          <option value="day">Daylight</option>
+          <option value="sunset">Sunset</option>
+          <option value="night">Night</option>
+        </select>
         <button type="button" id="walk-look" aria-pressed="false">Mouse look</button>
         <button type="button" id="walk-design">Design</button>
         <button type="button" id="walk-publish" hidden>Publish design</button>
@@ -804,7 +796,7 @@
 {"center":[2.355,0.65,6.076],"size":[0.159,0.12,0.159],"color":[0.94,0.93,0.88],"group":"interior"},
 {"center":[1.397,0.2662,4.697],"size":[0.476,0.2276,1.928],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"clearance":"cabinet-or-bed"},
 {"center":[1.397,0.42,4.697],"size":[0.451,0.08,1.903],"color":[0.8,0.737,0.628],"group":"interior","finish":[3,1]},
-{"center":[-2.019,1.35,-2.635],"size":[0.769,1.02,0.012],"color":[0.68,0.75,0.76],"group":"interior","mountedRoom":"room-main-bedroom"},
+{"center":[-2.019,1.35,-2.635],"size":[0.769,1.02,0.012],"color":[0.68,0.75,0.76],"group":"interior","mountedRoom":"room-main-bedroom","reflector":"main-wash-mirror","mirrorNormal":[0,0,-1]},
 {"center":[-6.015,0.3362,-4.843],"size":[0.378,0.3676,0.378],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"clearance":"cabinet-or-bed"},
 {"center":[-6.015,0.555,-4.843],"size":[0.146,0.07,0.146],"color":[0.34,0.382,0.37],"group":"interior"},
 {"center":[-6.015,0.65,-4.843],"size":[0.159,0.12,0.159],"color":[0.94,0.93,0.88],"group":"interior"},
@@ -889,12 +881,12 @@
 {"center":[0.7972,0.802,-0.15599999999999992],"size":[0.042,0.391,0.043],"color":[0.59,0.409,0.256],"group":"swing-back","finish":[2,1]},
 {"center":[0.7972,0.802,0.04200000000000004],"size":[0.042,0.391,0.062],"color":[0.59,0.409,0.256],"group":"swing-back","finish":[2,1]},
 {"center":[0.7972,0.819,-0.75],"size":[0.104,0.294,1.46],"color":[0.8,0.737,0.628],"rounding":[0.06,0.06,0.06,0.06],"group":"swing-back","finish":[3,1]},
-{"center":[1.0492,0.76,-1.606],"size":[0.031,0.51,0.037],"color":[0.33,0.35,0.32],"group":"interior","furniture":"swing-top-pivot"},
-{"center":[1.0492,1.018,-1.606],"size":[0.063,0.065,0.065],"color":[0.33,0.35,0.32],"group":"interior","furniture":"swing-top-pivot"},
-{"center":[0.9232,1.018,-1.606],"size":[0.252,0.035,0.034],"color":[0.42,0.44,0.39],"group":"swing-arm","furniture":"swing-top-link"},
-{"center":[1.0492,0.76,0.106],"size":[0.031,0.51,0.037],"color":[0.33,0.35,0.32],"group":"interior","furniture":"swing-top-pivot"},
-{"center":[1.0492,1.018,0.106],"size":[0.063,0.065,0.065],"color":[0.33,0.35,0.32],"group":"interior","furniture":"swing-top-pivot"},
-{"center":[0.9232,1.018,0.106],"size":[0.252,0.035,0.034],"color":[0.42,0.44,0.39],"group":"swing-arm","furniture":"swing-top-link"},
+{"center":[1.0492,0.664,-1.606],"size":[0.031,0.292,0.037],"color":[0.33,0.35,0.32],"group":"interior","furniture":"swing-top-pivot"},
+{"center":[1.0492,0.81,-1.606],"size":[0.063,0.065,0.065],"color":[0.33,0.35,0.32],"group":"interior","furniture":"swing-top-pivot"},
+{"center":[0.9232,0.81,-1.606],"size":[0.252,0.035,0.034],"color":[0.42,0.44,0.39],"group":"swing-arm","furniture":"swing-top-link"},
+{"center":[1.0492,0.664,0.106],"size":[0.031,0.292,0.037],"color":[0.33,0.35,0.32],"group":"interior","furniture":"swing-top-pivot"},
+{"center":[1.0492,0.81,0.106],"size":[0.063,0.065,0.065],"color":[0.33,0.35,0.32],"group":"interior","furniture":"swing-top-pivot"},
+{"center":[0.9232,0.81,0.106],"size":[0.252,0.035,0.034],"color":[0.42,0.44,0.39],"group":"swing-arm","furniture":"swing-top-link"},
 {"center":[-4.166,0.3962,0.134],"size":[0.281,0.4876,1.586],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"clearance":"cabinet-or-bed"},
 {"center":[-4.166,0.652,0.134],"size":[0.281,0.024,1.586],"color":[0.262,0.209,0.167],"group":"interior"},
 {"center":[-5.106,1.1862,-0.494],"size":[1.476,2.0676,0.305],"color":[0.59,0.409,0.256],"group":"interior","finish":[2,1],"clearance":"cabinet-or-bed"},
@@ -1034,12 +1026,12 @@
 {"center":[-4.759,0.8734,-5.6205],"size":[0.114,0.014,0.029],"color":[0.46,0.347,0.17],"yaw":0,"group":"interior","joinery":"master"},
 {"center":[-4.759,1.6346,-5.891],"size":[0.98,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
 {"center":[-4.759,1.5863,-5.8985],"size":[0.956,0.023,0.023],"color":[0.46,0.347,0.17],"yaw":0,"group":"interior","joinery":"master"},
-{"center":[-3.5652,0.3302,-6.176],"size":[1.3716,0.4572,0.018],"color":[0.89,0.814,0.691],"yaw":0,"group":"interior","joinery":"master","finish":[2,1.1]},
+{"center":[-3.48275,0.3302,-6.176],"size":[1.5365,0.4572,0.018],"color":[0.89,0.814,0.691],"yaw":0,"group":"interior","joinery":"master","finish":[2,1.1]},
 {"center":[-4.242,0.3302,-5.9],"size":[0.018,0.4572,0.57],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
-{"center":[-2.8884,0.3302,-5.9],"size":[0.018,0.4572,0.57],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
-{"center":[-3.5652,0.1106,-5.891],"size":[1.3356,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
-{"center":[-3.5652,0.5498,-5.891],"size":[1.3356,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
-{"center":[-3.5652,0.5813,-5.8875],"size":[1.3456,0.045,0.545],"color":[0.671,0.694,0.574],"yaw":0,"group":"interior","joinery":"master","finish":[4,1]},
+{"center":[-2.7235,0.3302,-5.9],"size":[0.018,0.4572,0.57],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
+{"center":[-3.48275,0.1106,-5.891],"size":[1.5005,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
+{"center":[-3.48275,0.5498,-5.891],"size":[1.5005,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
+{"center":[-3.48275,0.5813,-5.8875],"size":[1.5105,0.045,0.545],"color":[0.671,0.694,0.574],"yaw":0,"group":"interior","joinery":"master","finish":[4,1]},
 {"center":[-3.6414,1.3843,-6.1685],"size":[1.2192,1.143,0.013],"color":[0.622,0.77,0.796],"yaw":0,"group":"interior","joinery":"master"},
 {"center":[-4.251,1.3843,-6.154],"size":[0.016,1.143,0.018],"color":[0.46,0.347,0.17],"yaw":0,"group":"interior","joinery":"master"},
 {"center":[-3.6414,0.8128,-6.154],"size":[1.2192,0.016,0.018],"color":[0.46,0.347,0.17],"yaw":0,"group":"interior","joinery":"master"},
@@ -1056,89 +1048,186 @@
 {"center":[-5.276,2.2606,-5.9],"size":[0.018,0.6096,0.57],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
 {"center":[-5.775,1.9648,-5.891],"size":[0.98,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
 {"center":[-5.775,2.5564,-5.891],"size":[0.98,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
-{"center":[-6.0275,2.2606,-5.599],"size":[0.445,0.5356,0.016],"color":[0.743,0.616,0.422],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,1]},
-{"center":[-6.264,2.2606,-5.5985],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-5.791,2.2606,-5.5985],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-6.0275,1.9788,-5.5985],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-6.0275,2.5424,-5.5985],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-5.832,2.2606,-5.5705],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":0,"group":"interior","joinery":"master","doorState":"closed"},
-{"center":[-6.2437,2.2606,-5.3663],"size":[0.445,0.5356,0.016],"color":[0.743,0.616,0.422],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,1]},
-{"center":[-6.2914,2.2606,-5.598],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-6.197,2.2606,-5.1345],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-6.2442,1.9788,-5.3662],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-6.2442,2.5424,-5.3662],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-6.2327,2.2606,-5.1691],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open"},
-{"center":[-5.5225,2.2606,-5.599],"size":[0.445,0.5356,0.016],"color":[0.743,0.616,0.422],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,1]},
-{"center":[-5.759,2.2606,-5.5985],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-5.286,2.2606,-5.5985],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-5.5225,1.9788,-5.5985],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-5.5225,2.5424,-5.5985],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-5.718,2.2606,-5.5705],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":0,"group":"interior","joinery":"master","doorState":"closed"},
-{"center":[-5.3063,2.2606,-5.3663],"size":[0.445,0.5356,0.016],"color":[0.743,0.616,0.422],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,1]},
-{"center":[-5.353,2.2606,-5.1345],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-5.2586,2.2606,-5.598],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-5.3058,1.9788,-5.3662],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-5.3058,2.5424,-5.3662],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-5.3173,2.2606,-5.1691],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open"},
+{"center":[-6.029,2.2606,-5.593],"size":[0.498,0.562,0.023],"yaw":0,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-loft-1","cabinetPose":"closed"},
+{"center":[-5.828,2.1606,-5.572],"size":[0.017,0.086,0.023],"yaw":0,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-loft-1","cabinetPose":"closed"},
+{"center":[-6.219062,2.2606,-5.363727],"size":[0.498,0.562,0.023],"yaw":-1.28,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-loft-1","cabinetPose":"open"},
+{"center":[-6.181551,2.1606,-5.165145],"size":[0.017,0.086,0.023],"yaw":-1.28,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-loft-1","cabinetPose":"open"},
+{"center":[-5.521,2.2606,-5.593],"size":[0.498,0.562,0.023],"yaw":0,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-loft-2","cabinetPose":"closed"},
+{"center":[-5.722,2.1606,-5.572],"size":[0.017,0.086,0.023],"yaw":0,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-loft-2","cabinetPose":"closed"},
+{"center":[-5.330938,2.2606,-5.363727],"size":[0.498,0.562,0.023],"yaw":1.28,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-loft-2","cabinetPose":"open"},
+{"center":[-5.368449,2.1606,-5.165145],"size":[0.017,0.086,0.023],"yaw":1.28,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-loft-2","cabinetPose":"open"},
+{"center":[-5.013,2.2606,-5.593],"size":[0.498,0.562,0.023],"yaw":0,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-loft-3","cabinetPose":"closed"},
+{"center":[-4.812,2.1606,-5.572],"size":[0.017,0.086,0.023],"yaw":0,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-loft-3","cabinetPose":"closed"},
+{"center":[-5.203062,2.2606,-5.363727],"size":[0.498,0.562,0.023],"yaw":-1.28,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-loft-3","cabinetPose":"open"},
+{"center":[-5.165551,2.1606,-5.165145],"size":[0.017,0.086,0.023],"yaw":-1.28,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-loft-3","cabinetPose":"open"},
+{"center":[-4.505,2.2606,-5.593],"size":[0.498,0.562,0.023],"yaw":0,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-loft-4","cabinetPose":"closed"},
+{"center":[-4.706,2.1606,-5.572],"size":[0.017,0.086,0.023],"yaw":0,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-loft-4","cabinetPose":"closed"},
+{"center":[-4.314938,2.2606,-5.363727],"size":[0.498,0.562,0.023],"yaw":1.28,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-loft-4","cabinetPose":"open"},
+{"center":[-4.352449,2.1606,-5.165145],"size":[0.017,0.086,0.023],"yaw":1.28,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-loft-4","cabinetPose":"open"},
+{"center":[-3.866875,2.2606,-5.593],"size":[0.75825,0.562,0.023],"yaw":0,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-window-loft-1","cabinetPose":"closed"},
+{"center":[-3.53575,2.1606,-5.572],"size":[0.017,0.086,0.023],"yaw":0,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-window-loft-1","cabinetPose":"closed"},
+{"center":[-4.149753,2.2606,-5.239065],"size":[0.75825,0.562,0.023],"yaw":-1.28,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-window-loft-1","cabinetPose":"open"},
+{"center":[-4.074933,2.1606,-4.915821],"size":[0.017,0.086,0.023],"yaw":-1.28,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-window-loft-1","cabinetPose":"open"},
+{"center":[-3.098625,2.2606,-5.593],"size":[0.75825,0.562,0.023],"yaw":0,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-window-loft-2","cabinetPose":"closed"},
+{"center":[-3.42975,2.1606,-5.572],"size":[0.017,0.086,0.023],"yaw":0,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-window-loft-2","cabinetPose":"closed"},
+{"center":[-2.815747,2.2606,-5.239065],"size":[0.75825,0.562,0.023],"yaw":1.28,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-window-loft-2","cabinetPose":"open"},
+{"center":[-2.890567,2.1606,-4.915821],"size":[0.017,0.086,0.023],"yaw":1.28,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-window-loft-2","cabinetPose":"open"},
+{"center":[-3.866875,0.3302,-5.593],"size":[0.75825,0.42,0.023],"yaw":0,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-seat-1","cabinetPose":"closed"},
+{"center":[-3.53575,0.2302,-5.572],"size":[0.017,0.086,0.023],"yaw":0,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-seat-1","cabinetPose":"closed"},
+{"center":[-4.149753,0.3302,-5.239065],"size":[0.75825,0.42,0.023],"yaw":-1.28,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-seat-1","cabinetPose":"open"},
+{"center":[-4.074933,0.2302,-4.915821],"size":[0.017,0.086,0.023],"yaw":-1.28,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-seat-1","cabinetPose":"open"},
+{"center":[-3.098625,0.3302,-5.593],"size":[0.75825,0.42,0.023],"yaw":0,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-seat-2","cabinetPose":"closed"},
+{"center":[-3.42975,0.2302,-5.572],"size":[0.017,0.086,0.023],"yaw":0,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-seat-2","cabinetPose":"closed"},
+{"center":[-2.815747,0.3302,-5.239065],"size":[0.75825,0.42,0.023],"yaw":1.28,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master","finish":[6,1],"cabinetDoor":"master-seat-2","cabinetPose":"open"},
+{"center":[-2.890567,0.2302,-4.915821],"size":[0.017,0.086,0.023],"yaw":1.28,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master","finish":[0,1],"cabinetDoor":"master-seat-2","cabinetPose":"open"},
+{"center":[-1.17,2.415,-3.3965],"size":[0.455,0.342,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master-shelves","finish":[6,1],"cabinetDoor":"master-wash-loft-1","cabinetPose":"closed"},
+{"center":[-1.191,2.315,-3.217],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master-shelves","finish":[0,1],"cabinetDoor":"master-wash-loft-1","cabinetPose":"closed"},
+{"center":[-1.378676,2.415,-3.571226],"size":[0.455,0.342,0.023],"yaw":-2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master-shelves","finish":[6,1],"cabinetDoor":"master-wash-loft-1","cabinetPose":"open"},
+{"center":[-1.556661,2.315,-3.539879],"size":[0.017,0.086,0.023],"yaw":-2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master-shelves","finish":[0,1],"cabinetDoor":"master-wash-loft-1","cabinetPose":"open"},
+{"center":[-1.17,2.415,-2.9315],"size":[0.455,0.342,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master-shelves","finish":[6,1],"cabinetDoor":"master-wash-loft-2","cabinetPose":"closed"},
+{"center":[-1.191,2.315,-3.111],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master-shelves","finish":[0,1],"cabinetDoor":"master-wash-loft-2","cabinetPose":"closed"},
+{"center":[-1.378676,2.415,-2.756774],"size":[0.455,0.342,0.023],"yaw":-0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master-shelves","finish":[6,1],"cabinetDoor":"master-wash-loft-2","cabinetPose":"open"},
+{"center":[-1.556661,2.315,-2.788121],"size":[0.017,0.086,0.023],"yaw":-0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"master-shelves","finish":[0,1],"cabinetDoor":"master-wash-loft-2","cabinetPose":"open"},
+{"center":[5.001,2.2606,-5.902067],"size":[0.531867,0.562,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-loft-1","cabinetPose":"closed"},
+{"center":[4.98,2.1606,-5.684133],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-loft-1","cabinetPose":"closed"},
+{"center":[4.755504,2.2606,-6.104207],"size":[0.531867,0.562,0.023],"yaw":-2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-loft-1","cabinetPose":"open"},
+{"center":[4.5407,2.1606,-6.061841],"size":[0.017,0.086,0.023],"yaw":-2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-loft-1","cabinetPose":"open"},
+{"center":[5.001,2.2606,-5.3602],"size":[0.531867,0.562,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-loft-2","cabinetPose":"closed"},
+{"center":[4.98,2.1606,-5.578134],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-loft-2","cabinetPose":"closed"},
+{"center":[4.755504,2.2606,-5.15806],"size":[0.531867,0.562,0.023],"yaw":-0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-loft-2","cabinetPose":"open"},
+{"center":[4.5407,2.1606,-5.200426],"size":[0.017,0.086,0.023],"yaw":-0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-loft-2","cabinetPose":"open"},
+{"center":[5.001,2.2606,-4.818334],"size":[0.531867,0.562,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-loft-3","cabinetPose":"closed"},
+{"center":[4.98,2.1606,-4.6004],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-loft-3","cabinetPose":"closed"},
+{"center":[4.755504,2.2606,-5.020474],"size":[0.531867,0.562,0.023],"yaw":-2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-loft-3","cabinetPose":"open"},
+{"center":[4.5407,2.1606,-4.978108],"size":[0.017,0.086,0.023],"yaw":-2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-loft-3","cabinetPose":"open"},
+{"center":[5.001,2.2606,-4.276466],"size":[0.531867,0.562,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-loft-4","cabinetPose":"closed"},
+{"center":[4.98,2.1606,-4.4944],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-loft-4","cabinetPose":"closed"},
+{"center":[4.755504,2.2606,-4.074326],"size":[0.531867,0.562,0.023],"yaw":-0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-loft-4","cabinetPose":"open"},
+{"center":[4.5407,2.1606,-4.116692],"size":[0.017,0.086,0.023],"yaw":-0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-loft-4","cabinetPose":"open"},
+{"center":[5.001,2.2606,-3.7346],"size":[0.531867,0.562,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-loft-5","cabinetPose":"closed"},
+{"center":[4.98,2.1606,-3.516666],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-loft-5","cabinetPose":"closed"},
+{"center":[4.755504,2.2606,-3.93674],"size":[0.531867,0.562,0.023],"yaw":-2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-loft-5","cabinetPose":"open"},
+{"center":[4.5407,2.1606,-3.894374],"size":[0.017,0.086,0.023],"yaw":-2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-loft-5","cabinetPose":"open"},
+{"center":[5.001,2.2606,-3.192733],"size":[0.531867,0.562,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-loft-6","cabinetPose":"closed"},
+{"center":[4.98,2.1606,-3.410667],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-loft-6","cabinetPose":"closed"},
+{"center":[4.755504,2.2606,-2.990593],"size":[0.531867,0.562,0.023],"yaw":-0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-loft-6","cabinetPose":"open"},
+{"center":[4.5407,2.1606,-3.032959],"size":[0.017,0.086,0.023],"yaw":-0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-loft-6","cabinetPose":"open"},
+{"center":[5.002,0.3175,-3.8362],"size":[0.5996,0.394,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-seat-1","cabinetPose":"closed"},
+{"center":[4.981,0.2175,-3.5844],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-seat-1","cabinetPose":"closed"},
+{"center":[4.72406,0.3175,-4.062497],"size":[0.5996,0.394,0.023],"yaw":-2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-seat-1","cabinetPose":"open"},
+{"center":[4.47681,0.2175,-4.01042],"size":[0.017,0.086,0.023],"yaw":-2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-seat-1","cabinetPose":"open"},
+{"center":[5.002,0.3175,-3.2266],"size":[0.5996,0.394,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-seat-2","cabinetPose":"closed"},
+{"center":[4.981,0.2175,-3.4784],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-seat-2","cabinetPose":"closed"},
+{"center":[4.72406,0.3175,-3.000303],"size":[0.5996,0.394,0.023],"yaw":-0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","finish":[6,1],"cabinetDoor":"kids-seat-2","cabinetPose":"open"},
+{"center":[4.47681,0.2175,-3.05238],"size":[0.017,0.086,0.023],"yaw":-0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","finish":[0,1],"cabinetDoor":"kids-seat-2","cabinetPose":"open"},
+{"center":[5.012,2.4757,3.1584],"size":[0.5488,0.188,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-loft-1","cabinetPose":"closed"},
+{"center":[4.991,2.4757,3.3848],"size":[0.017,0.07326,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-loft-1","cabinetPose":"closed"},
+{"center":[4.758393,2.4757,2.95022],"size":[0.5488,0.188,0.023],"yaw":-2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-loft-1","cabinetPose":"open"},
+{"center":[4.535477,2.4757,2.995014],"size":[0.017,0.07326,0.023],"yaw":-2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-loft-1","cabinetPose":"open"},
+{"center":[5.012,2.4757,3.7172],"size":[0.5488,0.188,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-loft-2","cabinetPose":"closed"},
+{"center":[4.991,2.4757,3.4908],"size":[0.017,0.07326,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-loft-2","cabinetPose":"closed"},
+{"center":[4.758393,2.4757,3.92538],"size":[0.5488,0.188,0.023],"yaw":-0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-loft-2","cabinetPose":"open"},
+{"center":[4.535477,2.4757,3.880586],"size":[0.017,0.07326,0.023],"yaw":-0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-loft-2","cabinetPose":"open"},
+{"center":[5.012,2.4757,4.276],"size":[0.5488,0.188,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-loft-3","cabinetPose":"closed"},
+{"center":[4.991,2.4757,4.5024],"size":[0.017,0.07326,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-loft-3","cabinetPose":"closed"},
+{"center":[4.758393,2.4757,4.06782],"size":[0.5488,0.188,0.023],"yaw":-2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-loft-3","cabinetPose":"open"},
+{"center":[4.535477,2.4757,4.112614],"size":[0.017,0.07326,0.023],"yaw":-2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-loft-3","cabinetPose":"open"},
+{"center":[5.012,2.4757,4.8348],"size":[0.5488,0.188,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-loft-4","cabinetPose":"closed"},
+{"center":[4.991,2.4757,4.6084],"size":[0.017,0.07326,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-loft-4","cabinetPose":"closed"},
+{"center":[4.758393,2.4757,5.04298],"size":[0.5488,0.188,0.023],"yaw":-0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-loft-4","cabinetPose":"open"},
+{"center":[4.535477,2.4757,4.998186],"size":[0.017,0.07326,0.023],"yaw":-0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-loft-4","cabinetPose":"open"},
+{"center":[5.012,2.4757,5.3936],"size":[0.5488,0.188,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-loft-5","cabinetPose":"closed"},
+{"center":[4.991,2.4757,5.62],"size":[0.017,0.07326,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-loft-5","cabinetPose":"closed"},
+{"center":[4.758393,2.4757,5.18542],"size":[0.5488,0.188,0.023],"yaw":-2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-loft-5","cabinetPose":"open"},
+{"center":[4.535477,2.4757,5.230214],"size":[0.017,0.07326,0.023],"yaw":-2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-loft-5","cabinetPose":"open"},
+{"center":[5.012,2.4757,5.9524],"size":[0.5488,0.188,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-loft-6","cabinetPose":"closed"},
+{"center":[4.991,2.4757,5.726],"size":[0.017,0.07326,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-loft-6","cabinetPose":"closed"},
+{"center":[4.758393,2.4757,6.16058],"size":[0.5488,0.188,0.023],"yaw":-0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-loft-6","cabinetPose":"open"},
+{"center":[4.535477,2.4757,6.115786],"size":[0.017,0.07326,0.023],"yaw":-0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-loft-6","cabinetPose":"open"},
+{"center":[5.012,0.3618,5.005175],"size":[0.80775,0.5,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-seat-1","cabinetPose":"closed"},
+{"center":[4.991,0.2618,5.36105],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-seat-1","cabinetPose":"closed"},
+{"center":[4.634354,0.3618,4.704643],"size":[0.80775,0.5,0.023],"yaw":-2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-seat-1","cabinetPose":"open"},
+{"center":[4.287399,0.2618,4.786559],"size":[0.017,0.086,0.023],"yaw":-2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-seat-1","cabinetPose":"open"},
+{"center":[5.012,0.3618,5.822925],"size":[0.80775,0.5,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-seat-2","cabinetPose":"closed"},
+{"center":[4.991,0.2618,5.46705],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-seat-2","cabinetPose":"closed"},
+{"center":[4.634354,0.3618,6.123457],"size":[0.80775,0.5,0.023],"yaw":-0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[6,1],"cabinetDoor":"guest-seat-2","cabinetPose":"open"},
+{"center":[4.287399,0.2618,6.041541],"size":[0.017,0.086,0.023],"yaw":-0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","finish":[0,1],"cabinetDoor":"guest-seat-2","cabinetPose":"open"},
+{"center":[2.565,2.2245,1.413],"size":[0.498,0.536,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest","finish":[6,1],"cabinetDoor":"guest-dress-loft-1","cabinetPose":"closed"},
+{"center":[2.544,2.1245,1.614],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest","finish":[0,1],"cabinetDoor":"guest-dress-loft-1","cabinetPose":"closed"},
+{"center":[2.335727,2.2245,1.222938],"size":[0.498,0.536,0.023],"yaw":-2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest","finish":[6,1],"cabinetDoor":"guest-dress-loft-1","cabinetPose":"open"},
+{"center":[2.137145,2.1245,1.260449],"size":[0.017,0.086,0.023],"yaw":-2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest","finish":[0,1],"cabinetDoor":"guest-dress-loft-1","cabinetPose":"open"},
+{"center":[2.565,2.2245,1.921],"size":[0.498,0.536,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest","finish":[6,1],"cabinetDoor":"guest-dress-loft-2","cabinetPose":"closed"},
+{"center":[2.544,2.1245,1.72],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest","finish":[0,1],"cabinetDoor":"guest-dress-loft-2","cabinetPose":"closed"},
+{"center":[2.335727,2.2245,2.111062],"size":[0.498,0.536,0.023],"yaw":-0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest","finish":[6,1],"cabinetDoor":"guest-dress-loft-2","cabinetPose":"open"},
+{"center":[2.137145,2.1245,2.073551],"size":[0.017,0.086,0.023],"yaw":-0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest","finish":[0,1],"cabinetDoor":"guest-dress-loft-2","cabinetPose":"open"},
+{"center":[2.565,2.2245,2.429],"size":[0.498,0.536,0.023],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest","finish":[6,1],"cabinetDoor":"guest-dress-loft-3","cabinetPose":"closed"},
+{"center":[2.544,2.1245,2.63],"size":[0.017,0.086,0.023],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest","finish":[0,1],"cabinetDoor":"guest-dress-loft-3","cabinetPose":"closed"},
+{"center":[2.335727,2.2245,2.238938],"size":[0.498,0.536,0.023],"yaw":-2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest","finish":[6,1],"cabinetDoor":"guest-dress-loft-3","cabinetPose":"open"},
+{"center":[2.137145,2.1245,2.276449],"size":[0.017,0.086,0.023],"yaw":-2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest","finish":[0,1],"cabinetDoor":"guest-dress-loft-3","cabinetPose":"open"},
+{"center":[-6.296,2.456,2.743],"size":[3.34,0.39,0.018],"yaw":1.5707963267948966,"color":[0.89,0.814,0.691],"group":"interior","joinery":"kitchen-loft","finish":[2,1]},
+{"center":[-6.094,2.27,2.743],"size":[3.34,0.018,0.422],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"kitchen-loft","finish":[2,1]},
+{"center":[-6.094,2.642,2.743],"size":[3.34,0.018,0.422],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"kitchen-loft","finish":[2,1]},
+{"center":[-6.094,2.456,4.404],"size":[0.018,0.354,0.422],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"kitchen-loft","finish":[2,1]},
+{"center":[-6.094,2.456,1.082],"size":[0.018,0.354,0.422],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"kitchen-loft","finish":[2,1]},
+{"center":[-5.87,2.456,4.134667],"size":[0.546667,0.38,0.023],"yaw":1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kitchen-loft","finish":[2,1],"cabinetDoor":"kitchen-loft-1","cabinetPose":"closed"},
+{"center":[-5.849,2.356,3.909333],"size":[0.017,0.086,0.023],"yaw":1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kitchen-loft","finish":[0,1],"cabinetDoor":"kitchen-loft-1","cabinetPose":"closed"},
+{"center":[-5.617415,2.456,4.342085],"size":[0.546667,0.38,0.023],"yaw":0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kitchen-loft","finish":[2,1],"cabinetDoor":"kitchen-loft-1","cabinetPose":"open"},
+{"center":[-5.395521,2.356,4.297597],"size":[0.017,0.086,0.023],"yaw":0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kitchen-loft","finish":[0,1],"cabinetDoor":"kitchen-loft-1","cabinetPose":"open"},
+{"center":[-6.094,2.456,3.856333],"size":[0.018,0.354,0.422],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"kitchen-loft","finish":[2,1]},
+{"center":[-5.87,2.456,3.578],"size":[0.546667,0.38,0.023],"yaw":1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kitchen-loft","finish":[2,1],"cabinetDoor":"kitchen-loft-2","cabinetPose":"closed"},
+{"center":[-5.849,2.356,3.803334],"size":[0.017,0.086,0.023],"yaw":1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kitchen-loft","finish":[0,1],"cabinetDoor":"kitchen-loft-2","cabinetPose":"closed"},
+{"center":[-5.617415,2.456,3.370582],"size":[0.546667,0.38,0.023],"yaw":2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kitchen-loft","finish":[2,1],"cabinetDoor":"kitchen-loft-2","cabinetPose":"open"},
+{"center":[-5.395521,2.356,3.41507],"size":[0.017,0.086,0.023],"yaw":2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kitchen-loft","finish":[0,1],"cabinetDoor":"kitchen-loft-2","cabinetPose":"open"},
+{"center":[-6.094,2.456,3.299667],"size":[0.018,0.354,0.422],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"kitchen-loft","finish":[2,1]},
+{"center":[-5.87,2.456,3.021334],"size":[0.546667,0.38,0.023],"yaw":1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kitchen-loft","finish":[2,1],"cabinetDoor":"kitchen-loft-3","cabinetPose":"closed"},
+{"center":[-5.849,2.356,2.796],"size":[0.017,0.086,0.023],"yaw":1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kitchen-loft","finish":[0,1],"cabinetDoor":"kitchen-loft-3","cabinetPose":"closed"},
+{"center":[-5.617415,2.456,3.228752],"size":[0.546667,0.38,0.023],"yaw":0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kitchen-loft","finish":[2,1],"cabinetDoor":"kitchen-loft-3","cabinetPose":"open"},
+{"center":[-5.395521,2.356,3.184264],"size":[0.017,0.086,0.023],"yaw":0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kitchen-loft","finish":[0,1],"cabinetDoor":"kitchen-loft-3","cabinetPose":"open"},
+{"center":[-6.094,2.456,2.743],"size":[0.018,0.354,0.422],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"kitchen-loft","finish":[2,1]},
+{"center":[-5.87,2.456,2.464666],"size":[0.546667,0.38,0.023],"yaw":1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kitchen-loft","finish":[2,1],"cabinetDoor":"kitchen-loft-4","cabinetPose":"closed"},
+{"center":[-5.849,2.356,2.69],"size":[0.017,0.086,0.023],"yaw":1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kitchen-loft","finish":[0,1],"cabinetDoor":"kitchen-loft-4","cabinetPose":"closed"},
+{"center":[-5.617415,2.456,2.257248],"size":[0.546667,0.38,0.023],"yaw":2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kitchen-loft","finish":[2,1],"cabinetDoor":"kitchen-loft-4","cabinetPose":"open"},
+{"center":[-5.395521,2.356,2.301736],"size":[0.017,0.086,0.023],"yaw":2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kitchen-loft","finish":[0,1],"cabinetDoor":"kitchen-loft-4","cabinetPose":"open"},
+{"center":[-6.094,2.456,2.186333],"size":[0.018,0.354,0.422],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"kitchen-loft","finish":[2,1]},
+{"center":[-5.87,2.456,1.908],"size":[0.546667,0.38,0.023],"yaw":1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kitchen-loft","finish":[2,1],"cabinetDoor":"kitchen-loft-5","cabinetPose":"closed"},
+{"center":[-5.849,2.356,1.682666],"size":[0.017,0.086,0.023],"yaw":1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kitchen-loft","finish":[0,1],"cabinetDoor":"kitchen-loft-5","cabinetPose":"closed"},
+{"center":[-5.617415,2.456,2.115418],"size":[0.546667,0.38,0.023],"yaw":0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kitchen-loft","finish":[2,1],"cabinetDoor":"kitchen-loft-5","cabinetPose":"open"},
+{"center":[-5.395521,2.356,2.07093],"size":[0.017,0.086,0.023],"yaw":0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kitchen-loft","finish":[0,1],"cabinetDoor":"kitchen-loft-5","cabinetPose":"open"},
+{"center":[-6.094,2.456,1.629667],"size":[0.018,0.354,0.422],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"kitchen-loft","finish":[2,1]},
+{"center":[-5.87,2.456,1.351333],"size":[0.546667,0.38,0.023],"yaw":1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kitchen-loft","finish":[2,1],"cabinetDoor":"kitchen-loft-6","cabinetPose":"closed"},
+{"center":[-5.849,2.356,1.576667],"size":[0.017,0.086,0.023],"yaw":1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kitchen-loft","finish":[0,1],"cabinetDoor":"kitchen-loft-6","cabinetPose":"closed"},
+{"center":[-5.617415,2.456,1.143915],"size":[0.546667,0.38,0.023],"yaw":2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kitchen-loft","finish":[2,1],"cabinetDoor":"kitchen-loft-6","cabinetPose":"open"},
+{"center":[-5.395521,2.356,1.188403],"size":[0.017,0.086,0.023],"yaw":2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kitchen-loft","finish":[0,1],"cabinetDoor":"kitchen-loft-6","cabinetPose":"open"},
+{"center":[-6.293,2.478,0.025],"size":[1.69,0.362,0.018],"yaw":1.5707963267948966,"color":[0.89,0.814,0.691],"group":"interior","joinery":"pantry-loft","finish":[2,1]},
+{"center":[-6.1005,2.306,0.025],"size":[1.69,0.018,0.403],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"pantry-loft","finish":[2,1]},
+{"center":[-6.1005,2.65,0.025],"size":[1.69,0.018,0.403],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"pantry-loft","finish":[2,1]},
+{"center":[-6.1005,2.478,0.861],"size":[0.018,0.326,0.403],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"pantry-loft","finish":[2,1]},
+{"center":[-6.1005,2.478,-0.811],"size":[0.018,0.326,0.403],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"pantry-loft","finish":[2,1]},
+{"center":[-5.886,2.478,0.588333],"size":[0.553333,0.352,0.023],"yaw":1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"pantry-loft","finish":[2,1],"cabinetDoor":"pantry-loft-1","cabinetPose":"closed"},
+{"center":[-5.865,2.378,0.359667],"size":[0.017,0.086,0.023],"yaw":1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"pantry-loft","finish":[0,1],"cabinetDoor":"pantry-loft-1","cabinetPose":"closed"},
+{"center":[-5.630222,2.478,0.79813],"size":[0.553333,0.352,0.023],"yaw":0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"pantry-loft","finish":[2,1],"cabinetDoor":"pantry-loft-1","cabinetPose":"open"},
+{"center":[-5.405134,2.378,0.752686],"size":[0.017,0.086,0.023],"yaw":0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"pantry-loft","finish":[0,1],"cabinetDoor":"pantry-loft-1","cabinetPose":"open"},
+{"center":[-6.1005,2.478,0.306667],"size":[0.018,0.326,0.403],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"pantry-loft","finish":[2,1]},
+{"center":[-5.886,2.478,0.025],"size":[0.553333,0.352,0.023],"yaw":1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"pantry-loft","finish":[2,1],"cabinetDoor":"pantry-loft-2","cabinetPose":"closed"},
+{"center":[-5.865,2.378,0.253666],"size":[0.017,0.086,0.023],"yaw":1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"pantry-loft","finish":[0,1],"cabinetDoor":"pantry-loft-2","cabinetPose":"closed"},
+{"center":[-5.630222,2.478,-0.184797],"size":[0.553333,0.352,0.023],"yaw":2.850796326794897,"color":[0.694,0.512,0.338],"group":"interior","joinery":"pantry-loft","finish":[2,1],"cabinetDoor":"pantry-loft-2","cabinetPose":"open"},
+{"center":[-5.405134,2.378,-0.139353],"size":[0.017,0.086,0.023],"yaw":2.850796326794897,"color":[0.235,0.207,0.165],"group":"interior","joinery":"pantry-loft","finish":[0,1],"cabinetDoor":"pantry-loft-2","cabinetPose":"open"},
+{"center":[-6.1005,2.478,-0.256667],"size":[0.018,0.326,0.403],"yaw":1.5707963267948966,"color":[0.62,0.461,0.303],"group":"interior","joinery":"pantry-loft","finish":[2,1]},
+{"center":[-5.886,2.478,-0.538334],"size":[0.553333,0.352,0.023],"yaw":1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"pantry-loft","finish":[2,1],"cabinetDoor":"pantry-loft-3","cabinetPose":"closed"},
+{"center":[-5.865,2.378,-0.767],"size":[0.017,0.086,0.023],"yaw":1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"pantry-loft","finish":[0,1],"cabinetDoor":"pantry-loft-3","cabinetPose":"closed"},
+{"center":[-5.630222,2.478,-0.328537],"size":[0.553333,0.352,0.023],"yaw":0.29079632679489653,"color":[0.694,0.512,0.338],"group":"interior","joinery":"pantry-loft","finish":[2,1],"cabinetDoor":"pantry-loft-3","cabinetPose":"open"},
+{"center":[-5.405134,2.378,-0.373981],"size":[0.017,0.086,0.023],"yaw":0.29079632679489653,"color":[0.235,0.207,0.165],"group":"interior","joinery":"pantry-loft","finish":[0,1],"cabinetDoor":"pantry-loft-3","cabinetPose":"open"},
 {"center":[-4.759,2.2606,-6.176],"size":[1.016,0.6096,0.018],"color":[0.89,0.814,0.691],"yaw":0,"group":"interior","joinery":"master","finish":[2,1.1]},
 {"center":[-5.258,2.2606,-5.9],"size":[0.018,0.6096,0.57],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
 {"center":[-4.26,2.2606,-5.9],"size":[0.018,0.6096,0.57],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
 {"center":[-4.759,1.9648,-5.891],"size":[0.98,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
 {"center":[-4.759,2.5564,-5.891],"size":[0.98,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
-{"center":[-5.0115,2.2606,-5.599],"size":[0.445,0.5356,0.016],"color":[0.743,0.616,0.422],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,1]},
-{"center":[-5.248,2.2606,-5.5985],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-4.775,2.2606,-5.5985],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-5.0115,1.9788,-5.5985],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-5.0115,2.5424,-5.5985],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-4.816,2.2606,-5.5705],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":0,"group":"interior","joinery":"master","doorState":"closed"},
-{"center":[-5.2277,2.2606,-5.3663],"size":[0.445,0.5356,0.016],"color":[0.743,0.616,0.422],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,1]},
-{"center":[-5.2754,2.2606,-5.598],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-5.181,2.2606,-5.1345],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-5.2282,1.9788,-5.3662],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-5.2282,2.5424,-5.3662],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-5.2167,2.2606,-5.1691],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open"},
-{"center":[-4.5065,2.2606,-5.599],"size":[0.445,0.5356,0.016],"color":[0.743,0.616,0.422],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,1]},
-{"center":[-4.743,2.2606,-5.5985],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-4.27,2.2606,-5.5985],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-4.5065,1.9788,-5.5985],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-4.5065,2.5424,-5.5985],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-4.702,2.2606,-5.5705],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":0,"group":"interior","joinery":"master","doorState":"closed"},
-{"center":[-4.2903,2.2606,-5.3663],"size":[0.445,0.5356,0.016],"color":[0.743,0.616,0.422],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,1]},
-{"center":[-4.337,2.2606,-5.1345],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-4.2426,2.2606,-5.598],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-4.2898,1.9788,-5.3662],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-4.2898,2.5424,-5.3662],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-4.3013,2.2606,-5.1691],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open"},
-{"center":[-3.5652,2.2606,-6.176],"size":[1.3716,0.6096,0.018],"color":[0.89,0.814,0.691],"yaw":0,"group":"interior","joinery":"master","finish":[2,1.1]},
+{"center":[-3.48275,2.2606,-6.176],"size":[1.5365,0.6096,0.018],"color":[0.89,0.814,0.691],"yaw":0,"group":"interior","joinery":"master","finish":[2,1.1]},
 {"center":[-4.242,2.2606,-5.9],"size":[0.018,0.6096,0.57],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
-{"center":[-2.8884,2.2606,-5.9],"size":[0.018,0.6096,0.57],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
-{"center":[-3.5652,1.9648,-5.891],"size":[1.3356,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
-{"center":[-3.5652,2.5564,-5.891],"size":[1.3356,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
-{"center":[-3.9066,2.2606,-5.599],"size":[0.6228,0.5356,0.016],"color":[0.743,0.616,0.422],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,1]},
-{"center":[-4.232,2.2606,-5.5985],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-3.5812,2.2606,-5.5985],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-3.9066,1.9788,-5.5985],"size":[0.6228,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-3.9066,2.5424,-5.5985],"size":[0.6228,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-3.6222,2.2606,-5.5705],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":0,"group":"interior","joinery":"master","doorState":"closed"},
-{"center":[-4.194,2.2606,-5.2792],"size":[0.6228,0.5356,0.016],"color":[0.743,0.616,0.422],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,1]},
-{"center":[-4.2594,2.2606,-5.598],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-4.1296,2.2606,-4.9603],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-4.1945,1.9788,-5.2791],"size":[0.6228,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-4.1945,2.5424,-5.2791],"size":[0.6228,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-4.1652,2.2606,-4.9949],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":-1.37,"group":"interior","joinery":"master","doorState":"open"},
-{"center":[-3.2238,2.2606,-5.599],"size":[0.6228,0.5356,0.016],"color":[0.743,0.616,0.422],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,1]},
-{"center":[-3.5492,2.2606,-5.5985],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-2.8984,2.2606,-5.5985],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-3.2238,1.9788,-5.5985],"size":[0.6228,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-3.2238,2.5424,-5.5985],"size":[0.6228,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":0,"group":"interior","joinery":"master","doorState":"closed","finish":[6,0.9]},
-{"center":[-3.5082,2.2606,-5.5705],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":0,"group":"interior","joinery":"master","doorState":"closed"},
-{"center":[-2.9364,2.2606,-5.2792],"size":[0.6228,0.5356,0.016],"color":[0.743,0.616,0.422],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,1]},
-{"center":[-3.0008,2.2606,-4.9603],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-2.871,2.2606,-5.598],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-2.9359,1.9788,-5.2791],"size":[0.6228,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-2.9359,2.5424,-5.2791],"size":[0.6228,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open","finish":[6,0.9]},
-{"center":[-2.9652,2.2606,-4.9949],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":1.37,"group":"interior","joinery":"master","doorState":"open"},
-{"center":[-4.5812,2.6162,-5.9],"size":[3.4036,0.1016,0.57],"color":[0.89,0.814,0.691],"yaw":0,"group":"interior","joinery":"master","finish":[2,1.1]},
+{"center":[-2.7235,2.2606,-5.9],"size":[0.018,0.6096,0.57],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
+{"center":[-3.48275,1.9648,-5.891],"size":[1.5005,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
+{"center":[-3.48275,2.5564,-5.891],"size":[1.5005,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":0,"group":"interior","joinery":"master","finish":[2,1]},
+{"center":[-4.49875,2.6162,-5.9],"size":[3.5685,0.1016,0.57],"color":[0.89,0.814,0.691],"yaw":0,"group":"interior","joinery":"master","finish":[2,1.1]},
 {"center":[5.591,1.0287,-5.665],"size":[1.016,1.8542,0.018],"color":[0.89,0.814,0.691],"yaw":-1.5707963267948966,"group":"interior","joinery":"kids","finish":[2,1.1]},
 {"center":[5.315,1.0287,-6.164],"size":[0.018,1.8542,0.57],"color":[0.62,0.461,0.303],"yaw":-1.5707963267948966,"group":"interior","joinery":"kids","finish":[2,1]},
 {"center":[5.315,1.0287,-5.166],"size":[0.018,1.8542,0.57],"color":[0.62,0.461,0.303],"yaw":-1.5707963267948966,"group":"interior","joinery":"kids","finish":[2,1]},
@@ -1189,7 +1278,6 @@
 {"center":[5.315,0.3175,-2.9308],"size":[0.018,0.4318,0.57],"color":[0.62,0.461,0.303],"yaw":-1.5707963267948966,"group":"interior","joinery":"kids","finish":[2,1]},
 {"center":[5.306,0.1106,-3.5314],"size":[1.1832,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":-1.5707963267948966,"group":"interior","joinery":"kids","finish":[2,1]},
 {"center":[5.306,0.5244,-3.5314],"size":[1.1832,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":-1.5707963267948966,"group":"interior","joinery":"kids","finish":[2,1]},
-{"center":[5.013,0.3185,-2.9134],"size":[0.028,0.4158,0.029],"color":[0.47,0.311,0.183],"yaw":-0.20079632679489645,"group":"interior","joinery":"kids","doorState":"open","finish":[6,0.9]},
 {"center":[5.3025,0.5559,-3.5314],"size":[1.1932,0.045,0.545],"color":[0.671,0.694,0.574],"yaw":-1.5707963267948966,"group":"interior","joinery":"kids","finish":[4,1]},
 {"center":[5.5835,1.143,-3.5314],"size":[1.2192,1.2192,0.013],"color":[0.622,0.77,0.796],"yaw":-1.5707963267948966,"group":"interior","joinery":"kids"},
 {"center":[5.569,1.143,-4.141],"size":[0.016,1.2192,0.018],"color":[0.46,0.347,0.17],"yaw":-1.5707963267948966,"group":"interior","joinery":"kids"},
@@ -1217,7 +1305,6 @@
 {"center":[5.315,2.2606,-2.9308],"size":[0.018,0.6096,0.57],"color":[0.62,0.461,0.303],"yaw":-1.5707963267948966,"group":"interior","joinery":"kids","finish":[2,1]},
 {"center":[5.306,1.9648,-3.5314],"size":[1.1832,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":-1.5707963267948966,"group":"interior","joinery":"kids","finish":[2,1]},
 {"center":[5.306,2.5564,-3.5314],"size":[1.1832,0.018,0.552],"color":[0.62,0.461,0.303],"yaw":-1.5707963267948966,"group":"interior","joinery":"kids","finish":[2,1]},
-{"center":[5.013,2.2606,-2.9134],"size":[0.028,0.5916,0.029],"color":[0.47,0.311,0.183],"yaw":-0.20079632679489645,"group":"interior","joinery":"kids","doorState":"open","finish":[6,0.9]},
 {"center":[5.315,2.6162,-4.4712],"size":[3.4036,0.1016,0.57],"color":[0.89,0.814,0.691],"yaw":-1.5707963267948966,"group":"interior","joinery":"kids","finish":[2,1.1]},
 {"center":[3.151,1.3133,1.413],"size":[0.508,2.4234,0.018],"color":[0.89,0.814,0.691],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","finish":[2,1.1],"clearance":"wardrobe"},
 {"center":[2.875,1.3133,1.168],"size":[0.018,2.4234,0.57],"color":[0.62,0.461,0.303],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","finish":[2,1],"clearance":"wardrobe"},
@@ -1237,18 +1324,6 @@
 {"center":[2.1124,1.0108,1.2444],"size":[0.028,1.8184,0.029],"color":[0.47,0.311,0.183],"yaw":-2.9407963267948967,"group":"interior","joinery":"guest","doorState":"open","finish":[6,0.9],"clearance":"wardrobe"},
 {"center":[2.3427,1.906,1.1975],"size":[0.442,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-2.9407963267948967,"group":"interior","joinery":"guest","doorState":"open","finish":[6,0.9]},
 {"center":[2.147,0.97,1.2088],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":-2.9407963267948967,"group":"interior","joinery":"guest","doorState":"open"},
-{"center":[2.574,2.2245,1.413],"size":[0.442,0.529,0.016],"color":[0.62,0.461,0.303],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","doorState":"closed","finish":[6,1]},
-{"center":[2.5735,2.2245,1.178],"size":[0.028,0.585,0.029],"color":[0.47,0.311,0.183],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","doorState":"closed","finish":[6,0.9]},
-{"center":[2.5735,2.2245,1.648],"size":[0.028,0.585,0.029],"color":[0.47,0.311,0.183],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","doorState":"closed","finish":[6,0.9]},
-{"center":[2.5735,1.946,1.413],"size":[0.442,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","doorState":"closed","finish":[6,0.9]},
-{"center":[2.5735,2.503,1.413],"size":[0.442,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","doorState":"closed","finish":[6,0.9]},
-{"center":[2.5455,2.2245,1.607],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","doorState":"closed"},
-{"center":[2.3469,2.2245,1.2201],"size":[0.442,0.529,0.016],"color":[0.62,0.461,0.303],"yaw":-2.850796326794897,"group":"interior","joinery":"guest","doorState":"open","finish":[6,1]},
-{"center":[2.5719,2.2245,1.1522],"size":[0.028,0.585,0.029],"color":[0.47,0.311,0.183],"yaw":-2.850796326794897,"group":"interior","joinery":"guest","doorState":"open","finish":[6,0.9]},
-{"center":[2.1216,2.2245,1.287],"size":[0.028,0.585,0.029],"color":[0.47,0.311,0.183],"yaw":-2.850796326794897,"group":"interior","joinery":"guest","doorState":"open","finish":[6,0.9]},
-{"center":[2.3467,1.946,1.2196],"size":[0.442,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-2.850796326794897,"group":"interior","joinery":"guest","doorState":"open","finish":[6,0.9]},
-{"center":[2.3467,2.503,1.2196],"size":[0.442,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-2.850796326794897,"group":"interior","joinery":"guest","doorState":"open","finish":[6,0.9]},
-{"center":[2.1528,2.2245,1.2484],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":-2.850796326794897,"group":"interior","joinery":"guest","doorState":"open"},
 {"center":[3.151,1.3133,2.175],"size":[1.016,2.4234,0.018],"color":[0.89,0.814,0.691],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","finish":[2,1.1],"clearance":"wardrobe"},
 {"center":[2.875,1.3133,1.676],"size":[0.018,2.4234,0.57],"color":[0.62,0.461,0.303],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","finish":[2,1],"clearance":"wardrobe"},
 {"center":[2.875,1.3133,2.674],"size":[0.018,2.4234,0.57],"color":[0.62,0.461,0.303],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","finish":[2,1],"clearance":"wardrobe"},
@@ -1277,18 +1352,6 @@
 {"center":[2.573,1.0108,2.6914],"size":[0.028,1.8184,0.029],"color":[0.47,0.311,0.183],"yaw":-0.20079632679489645,"group":"interior","joinery":"guest","doorState":"open","finish":[6,0.9],"clearance":"wardrobe"},
 {"center":[2.3412,1.906,2.6442],"size":[0.445,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-0.20079632679489645,"group":"interior","joinery":"guest","doorState":"open","finish":[6,0.9]},
 {"center":[2.1441,0.97,2.6327],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":-0.20079632679489645,"group":"interior","joinery":"guest","doorState":"open"},
-{"center":[2.574,2.2245,2.175],"size":[0.95,0.529,0.016],"color":[0.62,0.461,0.303],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","doorState":"closed","finish":[6,1]},
-{"center":[2.5735,2.2245,1.686],"size":[0.028,0.585,0.029],"color":[0.47,0.311,0.183],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","doorState":"closed","finish":[6,0.9]},
-{"center":[2.5735,2.2245,2.664],"size":[0.028,0.585,0.029],"color":[0.47,0.311,0.183],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","doorState":"closed","finish":[6,0.9]},
-{"center":[2.5735,1.946,2.175],"size":[0.95,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","doorState":"closed","finish":[6,0.9]},
-{"center":[2.5735,2.503,2.175],"size":[0.95,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","doorState":"closed","finish":[6,0.9]},
-{"center":[2.5455,2.2245,1.727],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","doorState":"closed"},
-{"center":[2.1035,2.2245,2.5491],"size":[0.95,0.529,0.016],"color":[0.62,0.461,0.303],"yaw":-0.29079632679489653,"group":"interior","joinery":"guest","doorState":"open","finish":[6,1]},
-{"center":[1.6349,2.2245,2.4094],"size":[0.028,0.585,0.029],"color":[0.47,0.311,0.183],"yaw":-0.29079632679489653,"group":"interior","joinery":"guest","doorState":"open","finish":[6,0.9]},
-{"center":[2.5719,2.2245,2.6898],"size":[0.028,0.585,0.029],"color":[0.47,0.311,0.183],"yaw":-0.29079632679489653,"group":"interior","joinery":"guest","doorState":"open","finish":[6,0.9]},
-{"center":[2.1034,1.946,2.5496],"size":[0.95,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-0.29079632679489653,"group":"interior","joinery":"guest","doorState":"open","finish":[6,0.9]},
-{"center":[2.1034,2.503,2.5496],"size":[0.95,0.028,0.029],"color":[0.47,0.311,0.183],"yaw":-0.29079632679489653,"group":"interior","joinery":"guest","doorState":"open","finish":[6,0.9]},
-{"center":[1.6662,2.2245,2.448],"size":[0.016,0.104,0.027],"color":[0.46,0.347,0.17],"yaw":-0.29079632679489653,"group":"interior","joinery":"guest","doorState":"open"},
 {"center":[2.875,2.575,1.921],"size":[1.524,0.1,0.57],"color":[0.89,0.814,0.691],"yaw":-1.5707963267948966,"group":"interior","joinery":"guest","finish":[2,1.1]},
 {"center":[5.007,0.1186,-5.157],"size":[2.032,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","finish":[2,0.82]},
 {"center":[5.007,1.9408,-5.157],"size":[2.032,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","finish":[2,0.82]},
@@ -1318,108 +1381,12 @@
 {"center":[4.996,1.0297,-5.114],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-left"},
 {"center":[5.007,1.9718,-5.665],"size":[1.016,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","finish":[2,0.82]},
 {"center":[5.007,2.5494,-5.665],"size":[1.016,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","finish":[2,0.82]},
-{"center":[4.986,2.2606,-5.9095],"size":[0.515,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,1]},
-{"center":[4.9735,2.2606,-6.154],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9735,2.2606,-5.665],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9735,1.9968,-5.9095],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9735,2.5244,-5.9095],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.973,2.2606,-5.708],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"closed"},
-{"center":[5.009,2.2606,-5.4205],"size":[0.515,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,1]},
-{"center":[4.9965,2.2606,-5.665],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9965,2.2606,-5.176],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9965,1.9968,-5.4205],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9965,2.5244,-5.4205],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.996,2.2606,-5.622],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"closed"},
-{"center":[4.986,2.2606,-5.4275],"size":[0.515,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,1]},
-{"center":[4.9735,2.2606,-5.672],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9735,2.2606,-5.183],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9735,1.9968,-5.4275],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9735,2.5244,-5.4275],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.973,2.2606,-5.226],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-left"},
-{"center":[5.009,2.2606,-5.4205],"size":[0.515,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,1]},
-{"center":[4.9965,2.2606,-5.665],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9965,2.2606,-5.176],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9965,1.9968,-5.4205],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9965,2.5244,-5.4205],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.996,2.2606,-5.622],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-left"},
 {"center":[5.007,1.9718,-4.649],"size":[1.016,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","finish":[2,0.82]},
 {"center":[5.007,2.5494,-4.649],"size":[1.016,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","finish":[2,0.82]},
-{"center":[4.986,2.2606,-4.8935],"size":[0.515,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,1]},
-{"center":[4.9735,2.2606,-5.138],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9735,2.2606,-4.649],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9735,1.9968,-4.8935],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9735,2.5244,-4.8935],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.973,2.2606,-4.692],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"closed"},
-{"center":[5.009,2.2606,-4.4045],"size":[0.515,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,1]},
-{"center":[4.9965,2.2606,-4.649],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9965,2.2606,-4.16],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9965,1.9968,-4.4045],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9965,2.5244,-4.4045],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.996,2.2606,-4.606],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"closed"},
-{"center":[4.986,2.2606,-4.4115],"size":[0.515,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,1]},
-{"center":[4.9735,2.2606,-4.656],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9735,2.2606,-4.167],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9735,1.9968,-4.4115],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9735,2.5244,-4.4115],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.973,2.2606,-4.21],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-left"},
-{"center":[5.009,2.2606,-4.4045],"size":[0.515,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,1]},
-{"center":[4.9965,2.2606,-4.649],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9965,2.2606,-4.16],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9965,1.9968,-4.4045],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9965,2.5244,-4.4045],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.996,2.2606,-4.606],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-left"},
 {"center":[5.007,1.9718,-3.5314],"size":[1.2192,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","finish":[2,0.82]},
 {"center":[5.007,2.5494,-3.5314],"size":[1.2192,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","finish":[2,0.82]},
-{"center":[4.986,2.2606,-3.8267],"size":[0.6166,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,1]},
-{"center":[4.9735,2.2606,-4.122],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9735,2.2606,-3.5314],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9735,1.9968,-3.8267],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9735,2.5244,-3.8267],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.973,2.2606,-3.5744],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"closed"},
-{"center":[5.009,2.2606,-3.2361],"size":[0.6166,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,1]},
-{"center":[4.9965,2.2606,-3.5314],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9965,2.2606,-2.9408],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9965,1.9968,-3.2361],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9965,2.5244,-3.2361],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.996,2.2606,-3.4884],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"closed"},
-{"center":[4.986,2.2606,-3.2431],"size":[0.6166,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,1]},
-{"center":[4.9735,2.2606,-3.5384],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9735,2.2606,-2.9478],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9735,1.9968,-3.2431],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9735,2.5244,-3.2431],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.973,2.2606,-2.9908],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-left"},
-{"center":[5.009,2.2606,-3.2361],"size":[0.6166,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,1]},
-{"center":[4.9965,2.2606,-3.5314],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9965,2.2606,-2.9408],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9965,1.9968,-3.2361],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9965,2.5244,-3.2361],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.996,2.2606,-3.4884],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-left"},
 {"center":[5.007,0.1176,-3.5314],"size":[1.2192,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","finish":[2,0.82]},
 {"center":[5.007,0.5204,-3.5314],"size":[1.2192,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","finish":[2,0.82]},
-{"center":[4.986,0.319,-3.8267],"size":[0.6166,0.3788,0.018],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,1]},
-{"center":[4.9735,0.319,-4.122],"size":[0.026,0.3788,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9735,0.319,-3.5314],"size":[0.026,0.3788,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9735,0.1426,-3.8267],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9735,0.4954,-3.8267],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.973,0.319,-3.5744],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"closed"},
-{"center":[5.009,0.319,-3.2361],"size":[0.6166,0.3788,0.018],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,1]},
-{"center":[4.9965,0.319,-3.5314],"size":[0.026,0.3788,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9965,0.319,-2.9408],"size":[0.026,0.3788,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9965,0.1426,-3.2361],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9965,0.4954,-3.2361],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"closed","finish":[6,0.9]},
-{"center":[4.996,0.319,-3.4884],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"closed"},
-{"center":[4.986,0.319,-3.2431],"size":[0.6166,0.3788,0.018],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,1]},
-{"center":[4.9735,0.319,-3.5384],"size":[0.026,0.3788,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9735,0.319,-2.9478],"size":[0.026,0.3788,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9735,0.1426,-3.2431],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9735,0.4954,-3.2431],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.973,0.319,-2.9908],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-left"},
-{"center":[5.009,0.319,-3.2361],"size":[0.6166,0.3788,0.018],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,1]},
-{"center":[4.9965,0.319,-3.5314],"size":[0.026,0.3788,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9965,0.319,-2.9408],"size":[0.026,0.3788,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9965,0.1426,-3.2361],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9965,0.4954,-3.2361],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.996,0.319,-3.4884],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-left"},
 {"center":[5.603,1.2315,3.247],"size":[0.736,2.2598,0.018],"yaw":-1.5707963267948966,"color":[0.86,0.792,0.67],"group":"interior","joinery":"guest-main","finish":[2,1.1],"clearance":"wardrobe"},
 {"center":[5.327,1.2315,2.888],"size":[0.018,2.2598,0.57],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[2,1],"clearance":"wardrobe"},
 {"center":[5.327,1.2315,3.606],"size":[0.018,2.2598,0.57],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[2,1],"clearance":"wardrobe"},
@@ -1498,30 +1465,6 @@
 {"center":[5.0615,0.784,5.414],"size":[1.5975,0.256,0.049],"yaw":-1.5707963267948966,"color":[0.86,0.792,0.67],"group":"interior","joinery":"guest-main","finish":[2,1.1]},
 {"center":[5.022,0.784,5.414],"size":[0.12,0.016,0.03],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main"},
 {"center":[5.019,0.634,5.414],"size":[1.6355,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","finish":[2,0.82]},
-{"center":[4.998,0.3618,5.0147],"size":[0.8248,0.5204,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,1],"clearance":"wardrobe"},
-{"center":[4.9855,0.3618,4.6153],"size":[0.026,0.5204,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[4.9855,0.3618,5.414],"size":[0.026,0.5204,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[4.9855,0.1108,5.0147],"size":[0.7728,0.0184,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[4.9855,0.609,5.0147],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[4.985,0.358,5.371],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"closed"},
-{"center":[5.021,0.3618,5.8134],"size":[0.8248,0.5204,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,1],"clearance":"wardrobe"},
-{"center":[5.0085,0.3618,5.414],"size":[0.026,0.5204,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[5.0085,0.3618,6.2128],"size":[0.026,0.5204,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[5.0085,0.1108,5.8134],"size":[0.7728,0.0184,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[5.0085,0.609,5.8134],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.008,0.358,5.457],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"closed"},
-{"center":[4.998,0.3618,5.8064],"size":[0.8248,0.5204,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,1],"clearance":"wardrobe"},
-{"center":[4.9855,0.3618,5.407],"size":[0.026,0.5204,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[4.9855,0.3618,6.2058],"size":[0.026,0.5204,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[4.9855,0.1108,5.8064],"size":[0.7728,0.0184,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[4.9855,0.609,5.8064],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.985,0.358,6.1628],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-left"},
-{"center":[5.021,0.3618,5.8134],"size":[0.8248,0.5204,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,1],"clearance":"wardrobe"},
-{"center":[5.0085,0.3618,5.414],"size":[0.026,0.5204,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[5.0085,0.3618,6.2128],"size":[0.026,0.5204,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[5.0085,0.1108,5.8134],"size":[0.7728,0.0184,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[5.0085,0.609,5.8134],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[5.008,0.358,5.457],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-left"},
 {"center":[5.327,0.949,5.4135],"size":[1.6045,0.038,0.57],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[2,1]},
 {"center":[5.5775,1.6492,5.414],"size":[1.5815,1.3484,0.021],"yaw":-1.5707963267948966,"color":[0.726,0.805,0.821],"group":"interior","joinery":"guest-main"},
 {"center":[5.552,1.6457,5.414],"size":[0.018,1.3554,0.03],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main"},
@@ -1543,30 +1486,6 @@
 {"center":[5.317,2.581,3.247],"size":[0.736,0.018,0.55],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[2,1]},
 {"center":[5.019,2.3754,3.247],"size":[0.736,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","finish":[2,0.82]},
 {"center":[5.019,2.576,3.247],"size":[0.736,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","finish":[2,0.82]},
-{"center":[4.998,2.4757,3.0725],"size":[0.375,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,1]},
-{"center":[4.9855,2.4757,2.898],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9855,2.4757,3.247],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9855,2.4004,3.0725],"size":[0.323,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9855,2.551,3.0725],"size":[0.323,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[4.985,2.4757,3.204],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"closed"},
-{"center":[5.021,2.4757,3.4215],"size":[0.375,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,1]},
-{"center":[5.0085,2.4757,3.247],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.0085,2.4757,3.596],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.0085,2.4004,3.4215],"size":[0.323,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.0085,2.551,3.4215],"size":[0.323,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.008,2.4757,3.29],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"closed"},
-{"center":[4.998,2.4757,3.4145],"size":[0.375,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,1]},
-{"center":[4.9855,2.4757,3.24],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9855,2.4757,3.589],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9855,2.4004,3.4145],"size":[0.323,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9855,2.551,3.4145],"size":[0.323,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.985,2.4757,3.546],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-left"},
-{"center":[5.021,2.4757,3.4215],"size":[0.375,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,1]},
-{"center":[5.0085,2.4757,3.247],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[5.0085,2.4757,3.596],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[5.0085,2.4004,3.4215],"size":[0.323,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[5.0085,2.551,3.4215],"size":[0.323,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[5.008,2.4757,3.29],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-left"},
 {"center":[5.603,2.4757,4.1056],"size":[0.9813,0.2286,0.018],"yaw":-1.5707963267948966,"color":[0.86,0.792,0.67],"group":"interior","joinery":"guest-main","finish":[2,1.1]},
 {"center":[5.327,2.4757,3.624],"size":[0.018,0.2286,0.57],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[2,1]},
 {"center":[5.327,2.4757,4.5873],"size":[0.018,0.2286,0.57],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[2,1]},
@@ -1574,30 +1493,6 @@
 {"center":[5.317,2.581,4.1056],"size":[0.9813,0.018,0.55],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[2,1]},
 {"center":[5.019,2.3754,4.1056],"size":[0.9813,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","finish":[2,0.82]},
 {"center":[5.019,2.576,4.1056],"size":[0.9813,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","finish":[2,0.82]},
-{"center":[4.998,2.4757,3.8698],"size":[0.4977,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,1]},
-{"center":[4.9855,2.4757,3.634],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9855,2.4757,4.1056],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9855,2.4004,3.8698],"size":[0.4457,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9855,2.551,3.8698],"size":[0.4457,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[4.985,2.4757,4.0626],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"closed"},
-{"center":[5.021,2.4757,4.3415],"size":[0.4977,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,1]},
-{"center":[5.0085,2.4757,4.1056],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.0085,2.4757,4.5773],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.0085,2.4004,4.3415],"size":[0.4457,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.0085,2.551,4.3415],"size":[0.4457,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.008,2.4757,4.1486],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"closed"},
-{"center":[4.998,2.4757,4.3345],"size":[0.4977,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,1]},
-{"center":[4.9855,2.4757,4.0986],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9855,2.4757,4.5703],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9855,2.4004,4.3345],"size":[0.4457,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9855,2.551,4.3345],"size":[0.4457,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.985,2.4757,4.5273],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-left"},
-{"center":[5.021,2.4757,4.3415],"size":[0.4977,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,1]},
-{"center":[5.0085,2.4757,4.1056],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[5.0085,2.4757,4.5773],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[5.0085,2.4004,4.3415],"size":[0.4457,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[5.0085,2.551,4.3415],"size":[0.4457,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[5.008,2.4757,4.1486],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-left"},
 {"center":[5.603,2.4757,5.414],"size":[1.6355,0.2286,0.018],"yaw":-1.5707963267948966,"color":[0.86,0.792,0.67],"group":"interior","joinery":"guest-main","finish":[2,1.1]},
 {"center":[5.327,2.4757,4.6053],"size":[0.018,0.2286,0.57],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[2,1]},
 {"center":[5.327,2.4757,6.2228],"size":[0.018,0.2286,0.57],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[2,1]},
@@ -1605,37 +1500,13 @@
 {"center":[5.317,2.581,5.414],"size":[1.6355,0.018,0.55],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[2,1]},
 {"center":[5.019,2.3754,5.414],"size":[1.6355,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","finish":[2,0.82]},
 {"center":[5.019,2.576,5.414],"size":[1.6355,0.014,0.072],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","finish":[2,0.82]},
-{"center":[4.998,2.4757,5.0147],"size":[0.8248,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,1]},
-{"center":[4.9855,2.4757,4.6153],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9855,2.4757,5.414],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9855,2.4004,5.0147],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[4.9855,2.551,5.0147],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[4.985,2.4757,5.371],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"closed"},
-{"center":[5.021,2.4757,5.8134],"size":[0.8248,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,1]},
-{"center":[5.0085,2.4757,5.414],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.0085,2.4757,6.2128],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.0085,2.4004,5.8134],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.0085,2.551,5.8134],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.008,2.4757,5.457],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"closed"},
-{"center":[4.998,2.4757,5.8064],"size":[0.8248,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,1]},
-{"center":[4.9855,2.4757,5.407],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9855,2.4757,6.2058],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9855,2.4004,5.8064],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.9855,2.551,5.8064],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[4.985,2.4757,6.1628],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-left"},
-{"center":[5.021,2.4757,5.8134],"size":[0.8248,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,1]},
-{"center":[5.0085,2.4757,5.414],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[5.0085,2.4757,6.2128],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[5.0085,2.4004,5.8134],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[5.0085,2.551,5.8134],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-left","finish":[6,0.9]},
-{"center":[5.008,2.4757,5.457],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-left"},
 {"center":[5.337,1.3458,6.308],"size":[0.1524,2.4884,0.55],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","finish":[2,1],"clearance":"wardrobe"},
-{"center":[5.0495,1.5126,6.3085],"size":[0.1274,1.2192,0.027],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"closed","finish":[6,0.9]},
-{"center":[5.0335,1.5131,6.3085],"size":[0.1034,1.1862,0.005],"yaw":-1.5707963267948966,"color":[0.726,0.805,0.821],"group":"interior","joinery":"guest-main","doorState":"closed"},
-{"center":[5.0175,1.475,6.3517],"size":[0.013,0.13,0.027],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"closed"},
-{"center":[4.7395,1.5126,6.3085],"size":[0.1274,1.2192,0.027],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open","finish":[6,0.9]},
-{"center":[4.7235,1.5131,6.3085],"size":[0.1034,1.1862,0.005],"yaw":-1.5707963267948966,"color":[0.726,0.805,0.821],"group":"interior","joinery":"guest-main","doorState":"open"},
-{"center":[4.7075,1.475,6.3517],"size":[0.013,0.13,0.027],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open"},
+{"center":[5.0495,1.5126,6.3085],"size":[0.1274,1.2192,0.027],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","finish":[6,0.9],"cabinetDoor":"guest-pullout","cabinetPose":"closed"},
+{"center":[5.0335,1.5131,6.3085],"size":[0.1034,1.1862,0.005],"yaw":-1.5707963267948966,"color":[0.726,0.805,0.821],"group":"interior","joinery":"guest-main","cabinetDoor":"guest-pullout","cabinetPose":"closed","reflector":"guest-mirror-closed","mirrorNormal":[-1,0,0]},
+{"center":[5.0175,1.475,6.3517],"size":[0.013,0.13,0.027],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","cabinetDoor":"guest-pullout","cabinetPose":"closed"},
+{"center":[4.7395,1.5126,6.3085],"size":[0.1274,1.2192,0.027],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","finish":[6,0.9],"cabinetDoor":"guest-pullout","cabinetPose":"open"},
+{"center":[4.7235,1.5131,6.3085],"size":[0.1034,1.1862,0.005],"yaw":-1.5707963267948966,"color":[0.726,0.805,0.821],"group":"interior","joinery":"guest-main","cabinetDoor":"guest-pullout","cabinetPose":"open","reflector":"guest-mirror-open","mirrorNormal":[-1,0,0]},
+{"center":[4.7075,1.475,6.3517],"size":[0.013,0.13,0.027],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","cabinetDoor":"guest-pullout","cabinetPose":"open"},
 {"center":[-0.875,0.3758,-3.164],"size":[1.04,0.5484,0.018],"yaw":-1.5707963267948966,"color":[0.86,0.792,0.67],"group":"interior","joinery":"master-shelves","finish":[2,1.1],"clearance":"wardrobe"},
 {"center":[-1.051,0.3758,-3.675],"size":[0.018,0.5484,0.37],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master-shelves","finish":[2,1],"clearance":"wardrobe"},
 {"center":[-1.051,0.3758,-2.653],"size":[0.018,0.5484,0.37],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"master-shelves","finish":[2,1],"clearance":"wardrobe"},
@@ -1835,54 +1706,6 @@
 {"center":[4.9965,0.1436,-5.6485],"size":[0.971,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
 {"center":[4.9965,1.9158,-5.6485],"size":[0.971,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
 {"center":[4.996,1.0297,-6.104],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-right"},
-{"center":[4.986,2.2606,-5.9095],"size":[0.515,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,1]},
-{"center":[4.9735,2.2606,-6.154],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9735,2.2606,-5.665],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9735,1.9968,-5.9095],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9735,2.5244,-5.9095],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.973,2.2606,-5.708],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-right"},
-{"center":[5.009,2.2606,-5.9025],"size":[0.515,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,1]},
-{"center":[4.9965,2.2606,-6.147],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9965,2.2606,-5.658],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9965,1.9968,-5.9025],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9965,2.5244,-5.9025],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.996,2.2606,-6.104],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-right"},
-{"center":[4.986,2.2606,-4.8935],"size":[0.515,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,1]},
-{"center":[4.9735,2.2606,-5.138],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9735,2.2606,-4.649],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9735,1.9968,-4.8935],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9735,2.5244,-4.8935],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.973,2.2606,-4.692],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-right"},
-{"center":[5.009,2.2606,-4.8865],"size":[0.515,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,1]},
-{"center":[4.9965,2.2606,-5.131],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9965,2.2606,-4.642],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9965,1.9968,-4.8865],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9965,2.5244,-4.8865],"size":[0.463,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.996,2.2606,-5.088],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-right"},
-{"center":[4.986,2.2606,-3.8267],"size":[0.6166,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,1]},
-{"center":[4.9735,2.2606,-4.122],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9735,2.2606,-3.5314],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9735,1.9968,-3.8267],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9735,2.5244,-3.8267],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.973,2.2606,-3.5744],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-right"},
-{"center":[5.009,2.2606,-3.8197],"size":[0.6166,0.5536,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,1]},
-{"center":[4.9965,2.2606,-4.115],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9965,2.2606,-3.5244],"size":[0.026,0.5536,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9965,1.9968,-3.8197],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9965,2.5244,-3.8197],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.996,2.2606,-4.072],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-right"},
-{"center":[4.986,0.319,-3.8267],"size":[0.6166,0.3788,0.018],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,1]},
-{"center":[4.9735,0.319,-4.122],"size":[0.026,0.3788,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9735,0.319,-3.5314],"size":[0.026,0.3788,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9735,0.1426,-3.8267],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9735,0.4954,-3.8267],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.973,0.319,-3.5744],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-right"},
-{"center":[5.009,0.319,-3.8197],"size":[0.6166,0.3788,0.018],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,1]},
-{"center":[4.9965,0.319,-4.115],"size":[0.026,0.3788,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9965,0.319,-3.5244],"size":[0.026,0.3788,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9965,0.1426,-3.8197],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9965,0.4954,-3.8197],"size":[0.5646,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"kids","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.996,0.319,-4.072],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"kids","doorState":"open-right"},
 {"center":[4.998,1.217,3.3178],"size":[0.8656,2.2308,0.018],"yaw":-1.5707963267948966,"color":[0.694,0.512,0.338],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,1],"clearance":"wardrobe"},
 {"center":[4.9855,1.217,2.898],"size":[0.026,2.2308,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9],"clearance":"wardrobe"},
 {"center":[4.9855,1.217,3.7376],"size":[0.026,2.2308,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9],"clearance":"wardrobe"},
@@ -1895,54 +1718,6 @@
 {"center":[5.0085,0.1118,3.3249],"size":[0.8136,0.0204,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9],"clearance":"wardrobe"},
 {"center":[5.0085,2.3194,3.3249],"size":[0.8136,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
 {"center":[5.008,1.2142,2.948],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-right"},
-{"center":[4.998,0.3618,5.0147],"size":[0.8248,0.5204,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,1],"clearance":"wardrobe"},
-{"center":[4.9855,0.3618,4.6153],"size":[0.026,0.5204,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[4.9855,0.3618,5.414],"size":[0.026,0.5204,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[4.9855,0.1108,5.0147],"size":[0.7728,0.0184,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[4.9855,0.609,5.0147],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.985,0.358,5.371],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-right"},
-{"center":[5.021,0.3618,5.0216],"size":[0.8248,0.5204,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,1],"clearance":"wardrobe"},
-{"center":[5.0085,0.3618,4.6222],"size":[0.026,0.5204,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[5.0085,0.3618,5.421],"size":[0.026,0.5204,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[5.0085,0.1108,5.0216],"size":[0.7728,0.0184,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9],"clearance":"wardrobe"},
-{"center":[5.0085,0.609,5.0216],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[5.008,0.358,4.6652],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-right"},
-{"center":[4.998,2.4757,3.0725],"size":[0.375,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,1]},
-{"center":[4.9855,2.4757,2.898],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9855,2.4757,3.247],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9855,2.4004,3.0725],"size":[0.323,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9855,2.551,3.0725],"size":[0.323,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.985,2.4757,3.204],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-right"},
-{"center":[5.021,2.4757,3.0795],"size":[0.375,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,1]},
-{"center":[5.0085,2.4757,2.905],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[5.0085,2.4757,3.254],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[5.0085,2.4004,3.0795],"size":[0.323,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[5.0085,2.551,3.0795],"size":[0.323,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[5.008,2.4757,2.948],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-right"},
-{"center":[4.998,2.4757,3.8698],"size":[0.4977,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,1]},
-{"center":[4.9855,2.4757,3.634],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9855,2.4757,4.1056],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9855,2.4004,3.8698],"size":[0.4457,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9855,2.551,3.8698],"size":[0.4457,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.985,2.4757,4.0626],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-right"},
-{"center":[5.021,2.4757,3.8768],"size":[0.4977,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,1]},
-{"center":[5.0085,2.4757,3.6409],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[5.0085,2.4757,4.1126],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[5.0085,2.4004,3.8768],"size":[0.4457,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[5.0085,2.551,3.8768],"size":[0.4457,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[5.008,2.4757,3.6839],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-right"},
-{"center":[4.998,2.4757,5.0147],"size":[0.8248,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,1]},
-{"center":[4.9855,2.4757,4.6153],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9855,2.4757,5.414],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9855,2.4004,5.0147],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.9855,2.551,5.0147],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[4.985,2.4757,5.371],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-right"},
-{"center":[5.021,2.4757,5.0216],"size":[0.8248,0.1766,0.018],"yaw":-1.5707963267948966,"color":[0.739,0.607,0.423],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,1]},
-{"center":[5.0085,2.4757,4.6222],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[5.0085,2.4757,5.421],"size":[0.026,0.1766,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[5.0085,2.4004,5.0216],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[5.0085,2.551,5.0216],"size":[0.7728,0.026,0.007],"yaw":-1.5707963267948966,"color":[0.476,0.324,0.201],"group":"interior","joinery":"guest-main","doorState":"open-right","finish":[6,0.9]},
-{"center":[5.008,2.4757,4.6652],"size":[0.01,0.096,0.004],"yaw":-1.5707963267948966,"color":[0.235,0.207,0.165],"group":"interior","joinery":"guest-main","doorState":"open-right"},
 {"center":[-4.5018,0.236,-3.6295],"size":[0.035,0.022,1.647],"color":[0.42,0.355,0.274],"group":"interior","yaw":0},
 {"center":[-4.5018,0.22199999999999998,-3.6295],"size":[0.019,0.008,1.61406],"color":[0.79,0.772,0.72],"group":"interior","yaw":0,"emissive":true,"circuit":"master-bed"},
 {"center":[-5.2521,0.236,-4.453],"size":[0.035,0.022,1.2322000000000002],"color":[0.42,0.355,0.274],"group":"interior","yaw":-1.5707963267948966},
@@ -1976,22 +1751,6 @@
 {"center":[-1.4927,0.875,-2.7076],"size":[0.509,0.02,0.004],"yaw":-0.2707963267948965,"color":[0.488,0.35,0.228],"group":"interior","joinery":"master-shelves","finish":[6,0.88],"doorState":"open"},
 {"center":[-1.4927,2.208,-2.7076],"size":[0.509,0.02,0.004],"yaw":-0.2707963267948965,"color":[0.488,0.35,0.228],"group":"interior","joinery":"master-shelves","finish":[6,0.88],"doorState":"open"},
 {"center":[-1.6795,1.5415,-2.7469],"size":[0.014,0.1488,0.026],"yaw":-0.2707963267948965,"color":[0.273,0.251,0.213],"group":"interior","joinery":"master-shelves","doorState":"open"},
-{"center":[-1.162,2.417,-3.396],"size":[0.458,0.342,0.023],"yaw":-1.5707963267948966,"color":[0.654,0.487,0.322],"group":"interior","joinery":"master-shelves","finish":[6,1],"doorState":"closed"},
-{"center":[-1.175,2.256,-3.396],"size":[0.458,0.02,0.004],"yaw":-1.5707963267948966,"color":[0.488,0.35,0.228],"group":"interior","joinery":"master-shelves","finish":[6,0.88],"doorState":"closed"},
-{"center":[-1.175,2.578,-3.396],"size":[0.458,0.02,0.004],"yaw":-1.5707963267948966,"color":[0.488,0.35,0.228],"group":"interior","joinery":"master-shelves","finish":[6,0.88],"doorState":"closed"},
-{"center":[-1.187,2.417,-3.231],"size":[0.014,0.0376,0.026],"yaw":-1.5707963267948966,"color":[0.273,0.251,0.213],"group":"interior","joinery":"master-shelves","doorState":"closed"},
-{"center":[-1.3827,2.417,-3.5637],"size":[0.458,0.342,0.023],"yaw":-2.8707963267948964,"color":[0.654,0.487,0.322],"group":"interior","joinery":"master-shelves","finish":[6,1],"doorState":"open"},
-{"center":[-1.3861,2.256,-3.5763],"size":[0.458,0.02,0.004],"yaw":-2.8707963267948964,"color":[0.488,0.35,0.228],"group":"interior","joinery":"master-shelves","finish":[6,0.88],"doorState":"open"},
-{"center":[-1.3861,2.578,-3.5763],"size":[0.458,0.02,0.004],"yaw":-2.8707963267948964,"color":[0.488,0.35,0.228],"group":"interior","joinery":"master-shelves","finish":[6,0.88],"doorState":"open"},
-{"center":[-1.5483,2.417,-3.5437],"size":[0.014,0.0376,0.026],"yaw":-2.8707963267948964,"color":[0.273,0.251,0.213],"group":"interior","joinery":"master-shelves","doorState":"open"},
-{"center":[-1.162,2.417,-2.932],"size":[0.458,0.342,0.023],"yaw":-1.5707963267948966,"color":[0.654,0.487,0.322],"group":"interior","joinery":"master-shelves","finish":[6,1],"doorState":"closed"},
-{"center":[-1.175,2.256,-2.932],"size":[0.458,0.02,0.004],"yaw":-1.5707963267948966,"color":[0.488,0.35,0.228],"group":"interior","joinery":"master-shelves","finish":[6,0.88],"doorState":"closed"},
-{"center":[-1.175,2.578,-2.932],"size":[0.458,0.02,0.004],"yaw":-1.5707963267948966,"color":[0.488,0.35,0.228],"group":"interior","joinery":"master-shelves","finish":[6,0.88],"doorState":"closed"},
-{"center":[-1.187,2.417,-3.097],"size":[0.014,0.0376,0.026],"yaw":-1.5707963267948966,"color":[0.273,0.251,0.213],"group":"interior","joinery":"master-shelves","doorState":"closed"},
-{"center":[-1.3827,2.417,-2.7643],"size":[0.458,0.342,0.023],"yaw":-0.2707963267948965,"color":[0.654,0.487,0.322],"group":"interior","joinery":"master-shelves","finish":[6,1],"doorState":"open"},
-{"center":[-1.3861,2.256,-2.7517],"size":[0.458,0.02,0.004],"yaw":-0.2707963267948965,"color":[0.488,0.35,0.228],"group":"interior","joinery":"master-shelves","finish":[6,0.88],"doorState":"open"},
-{"center":[-1.3861,2.578,-2.7517],"size":[0.458,0.02,0.004],"yaw":-0.2707963267948965,"color":[0.488,0.35,0.228],"group":"interior","joinery":"master-shelves","finish":[6,0.88],"doorState":"open"},
-{"center":[-1.5483,2.417,-2.7843],"size":[0.014,0.0376,0.026],"yaw":-0.2707963267948965,"color":[0.273,0.251,0.213],"group":"interior","joinery":"master-shelves","doorState":"open"},
 {"center":[0.6954,0.3162,3.8602],"size":[0.4392,0.3276,3.3528000000000002],"color":[0.59,0.409,0.256],"group":"interior","furniture":"drawing-tv-base","finish":[2,1],"clearance":"cabinet-or-bed"},
 {"center":[0.6954,0.492,3.8602],"size":[0.4392,0.024,3.3528000000000002],"color":[0.262,0.209,0.167],"group":"interior","furniture":"drawing-tv-cap"},
 {"center":[0.9028,1.422,2.4766],"size":[0.0244,1.836,0.5856],"color":[0.59,0.409,0.256],"group":"interior","furniture":"drawing-tv-display-back","finish":[2,1.1]},
@@ -2027,7 +1786,7 @@
 {"center":[4.557,1.334,-2.871],"size":[0.151,2.4418,0.022],"color":[0.59,0.409,0.256],"group":"interior","furniture":"sitout-mirror-pulled-edge","yaw":-1.5707963267948966,"joinery":"kids","finish":[6,1],"mirrorState":"open"},
 {"center":[4.544,1.105,-2.914],"size":[0.011,0.222,0.004],"color":[0.223,0.252,0.247],"group":"interior","furniture":"sitout-mirror-pulled-groove","yaw":-1.5707963267948966,"joinery":"kids","mirrorState":"open"},
 {"center":[4.804,1.334,-2.871],"size":[0.044,2.421,0.476],"color":[0.59,0.409,0.256],"group":"interior","furniture":"sitout-mirror-frame","yaw":-1.5707963267948966,"joinery":"kids","finish":[6,0.93],"mirrorState":"open"},
-{"center":[4.806,1.334,-2.897],"size":[0.008,2.3968,0.425],"color":[0.735,0.829,0.838],"group":"interior","furniture":"sitout-mirror-glass","yaw":-1.5707963267948966,"joinery":"kids","mirrorState":"open"},
+{"center":[4.806,1.334,-2.897],"size":[0.008,2.3968,0.425],"color":[0.735,0.829,0.838],"group":"interior","furniture":"sitout-mirror-glass","yaw":-1.5707963267948966,"joinery":"kids","mirrorState":"open","reflector":"kids-pullout","mirrorNormal":[0,0,-1]},
 {"center":[0,0.047,0],"size":[0.348,0.094,0.348],"color":[0.257,0.295,0.286],"group":"robot","furniture":"robot-body","circular":true},
 {"center":[0,0.096,0],"size":[0.299,0.018,0.299],"color":[0.837,0.844,0.8],"group":"robot","furniture":"robot-top","circular":true},
 {"center":[0,0.108,0.036],"size":[0.077,0.014,0.077],"color":[0.25,0.31,0.29],"group":"robot","furniture":"robot-lidar","circular":true},
@@ -2057,12 +1816,12 @@
 {"name":"Puja","position":[-3.257,0.04,-0.232]},
 {"name":"Pantry","position":[-5.344,0.04,0.207]},
 {"name":"Kitchen","position":[-4.831,0.04,2.586]},
-{"name":"Utility","position":[-3.318,0.04,5.673]}],"joinery":[{"id":"master","name":"Master bedroom wardrobe","origin":[-6.283,-6.185],"yaw":0,"width":3.4036,"height":2.667},
+{"name":"Utility","position":[-3.318,0.04,5.673]}],"joinery":[{"id":"master","name":"Master bedroom wardrobe","origin":[-6.283,-6.185],"yaw":0,"width":3.5685,"height":2.667},
 {"id":"kids","name":"Kids’ bedroom wardrobe","origin":[5.6,-6.173],"yaw":-1.5707963267948966,"width":3.4036,"height":2.667},
 {"id":"guest","name":"Guest dressing wardrobe","origin":[3.16,1.159],"yaw":-1.5707963267948966,"width":1.524,"height":2.625},
 {"id":"guest-main","name":"Guest window wardrobe","origin":[5.612,2.879],"yaw":-1.5707963267948966,"width":3.5052,"height":2.62},
 {"id":"master-shelves","name":"Master washroom-side wardrobe","origin":[-0.866,-3.684],"yaw":-1.5707963267948966,"width":1.04,"height":2.6},
-{"id":"puja","name":"Puja unit","origin":[-2.708,0.927],"yaw":3.141592653589793,"width":1.2191999999999998,"height":2.4892}],"roomViews":[{"id":"room-main-bedroom","name":"Main bedroom","yaw":0.8,"pitch":0.64,"regions":[[-6.5026,-6.3928,-2.501,-0.6832],[-2.6718,-3.7942,-0.7686,-2.5498]]},
+{"id":"puja","name":"Puja unit","origin":[-2.708,0.927],"yaw":3.141592653589793,"width":1.2191999999999998,"height":2.4892},{"id":"kitchen-loft","name":"Kitchen loft","origin":[-6.305,4.413],"yaw":1.5707963267948966,"width":3.34,"height":2.651},{"id":"pantry-loft","name":"Pantry loft","origin":[-6.302,0.87],"yaw":1.5707963267948966,"width":1.69,"height":2.659}],"roomViews":[{"id":"room-main-bedroom","name":"Main bedroom","yaw":0.8,"pitch":0.64,"regions":[[-6.5026,-6.3928,-2.501,-0.6832],[-2.6718,-3.7942,-0.7686,-2.5498]]},
 {"id":"room-guest-bedroom","name":"Bedroom 2 · Guest","yaw":-2.42,"pitch":0.66,"regions":[[0.9638,2.745,5.8072,6.5148],[0.9516,0.9394,3.2696,2.8914]]},
 {"id":"room-kids-bedroom","name":"Bedroom 3 · Kids","yaw":-0.65,"pitch":0.67,"regions":[[0.9516,-6.405,5.8072,-2.501]]},
 {"id":"room-living-dining","name":"Living / dining","yaw":-0.42,"pitch":0.78,"regions":[[0.915,-2.7328,4.5384,1.1834],[-2.623,-2.684,1.037,2.2814],[-0.8296,-3.6844,1.0492,-2.4766]]},
@@ -2393,6 +2152,7 @@ const subjectLightZones = {
 const joineryLightRooms = {
   master: "room-main-bedroom", "master-shelves": "room-main-bedroom",
   kids: "room-kids-bedroom", "guest-main": "room-guest-bedroom", guest: "room-guest-bedroom",
+  "kitchen-loft":"room-kitchen","pantry-loft":"room-pantry",
   puja: "room-puja-room"
 };
 const finishRoles = ["Walls", "Timber", "Textiles", "Accent", "Stone", "Wardrobes"];
@@ -2670,7 +2430,6 @@ function createRenderer(boxes) {
     uniform vec3 eye, right, up, back;
     uniform vec2 poseOffset, poseRotation;
     uniform vec4 poseRoll;
-    uniform float poseRise;
     uniform vec4 projection;
     uniform bool orthographic;
     varying vec3 faceColour;
@@ -2682,7 +2441,7 @@ function createRenderer(boxes) {
       float c = poseRotation.x, s = poseRotation.y;
       vec2 p = position.xy - poseRoll.zw;
       vec2 rotated = vec2(p.x*poseRoll.x - p.y*poseRoll.y,p.x*poseRoll.y + p.y*poseRoll.x) + poseRoll.zw;
-      vec3 world = vec3(rotated.x*c + position.z*s + poseOffset.x, rotated.y + poseRise, position.z*c - rotated.x*s + poseOffset.y);
+      vec3 world = vec3(rotated.x*c + position.z*s + poseOffset.x, rotated.y, position.z*c - rotated.x*s + poseOffset.y);
       vec3 offset = world - eye;
       float z = -dot(back, offset);
       gl_Position = vec4(
@@ -2705,7 +2464,10 @@ function createRenderer(boxes) {
     varying float emission;
     varying vec2 surfaceFinish;
     varying vec3 panelPattern;
-    uniform sampler2D materialPalette, roomMap;
+    uniform sampler2D materialPalette, roomMap, reflectionMap;
+    uniform vec4 reflectionClip;
+    uniform vec2 reflectionPixels;
+    uniform bool showReflection;
     uniform vec4 finishMapBounds;
     uniform float paletteRows, paletteRoom, paletteColumns;
     uniform vec3 skyLight, sunLight, sunDirection;
@@ -2728,6 +2490,7 @@ function createRenderer(boxes) {
       return floor(texture2D(roomMap, viewPoint).r * 255.0 + .5);
     }
     void main() {
+      if (dot(vec4(worldPosition,1.0),reflectionClip)<0.0) discard;
       if (roomRegionCount > 0) {
         bool visible = false;
         for (int i = 0; i < 3; i++) {
@@ -2737,6 +2500,12 @@ function createRenderer(boxes) {
       }
       if (showWireframe) {
         gl_FragColor = vec4(wireColor, 1.0);
+        return;
+      }
+      if(showReflection){
+        vec4 image=texture2D(reflectionMap,gl_FragCoord.xy/reflectionPixels);
+        vec3 base=mix(vec3(.21,.25,.26),image.rgb,image.a);
+        gl_FragColor=vec4(clamp(base*.91+vec3(.027,.036,.037),0.0,1.0),1.0);
         return;
       }
       vec3 normal = normalize(worldNormal);
@@ -2888,7 +2657,7 @@ function createRenderer(boxes) {
   const batches = new Map();
   const boundsBySubject = new Map();
   for (const box of boxes) {
-    const key = [["upper","ceiling","robot","walk-ceiling","swing-back","swing-arm","fan","switchboard","ceiling-detail","light-housing","light-lens"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || "", box.interactiveBed || "",box.control||"",box.powered===undefined?"":String(box.powered)].join("|");
+    const key = [["upper","ceiling","robot","walk-ceiling","swing-back","swing-arm","fan","switchboard","ceiling-detail","light-housing","light-lens"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || "", box.interactiveBed || "",box.control||"",box.powered===undefined?"":String(box.powered),box.cabinetDoor||"",box.cabinetPose||"",box.reflector||""].join("|");
     if (!batches.has(key)) batches.set(key, []);
     batches.get(key).push(box);
   }
@@ -2896,11 +2665,11 @@ function createRenderer(boxes) {
   const edgeRanges = [];
   const sortedBatches = [...batches].sort((a,b) => (b[1][0].opacity ?? 1) - (a[1][0].opacity ?? 1));
   for (const [key, parts] of sortedBatches) {
-    const [layer, item, state, bed, circuit, mountedRoom, mirror, alpha, rack, movableBed, control, powered] = key.split("|");
+    const [layer, item, state, bed, circuit, mountedRoom, mirror, alpha, rack, movableBed, control, powered, cabinetDoor, cabinetState, reflector] = key.split("|");
     const opacity = Number(alpha);
     const start = positions.length / 3;
     const edges = [];
-    for (const { center, size, color = [0.88, 0.84, 0.75], yaw = 0, tilt = 0, emissive = false, finish = [0,1], rounding, roundingPlane, circular, glassFace, doorPattern = 0 } of parts) {
+    for (const { center, size, color = [0.88, 0.84, 0.75], yaw = 0, tilt = 0, emissive = false, finish = [0,1], rounding, roundingPlane, circular, glassFace, doorPattern = 0, mirrorNormal } of parts) {
       const cosine = Math.cos(yaw);
       const sine = Math.sin(yaw);
       const tiltCos = Math.cos(tilt), tiltSin = Math.sin(tilt);
@@ -2919,6 +2688,7 @@ function createRenderer(boxes) {
         if (glassFace && nx !== -1) continue;
         const normalDepth = nz * tiltCos - ny * tiltSin;
         const normal = [nx * cosine + normalDepth * sine, ny * tiltCos + nz * tiltSin, normalDepth * cosine - nx * sine];
+        if(mirrorNormal&&dot(mirrorNormal,normal)<.9)continue;
         for (let i=1; i<points.length-1; i++) {
           for (const index of [points[0],points[i],points[i+1]]) {
             positions.push(...vertices[index]);
@@ -2931,7 +2701,7 @@ function createRenderer(boxes) {
         }
       }
     }
-    drawRanges.push({ layer, item, state, bed, circuit, mountedRoom, mirror, rack, opacity, movableBed, control, powered, start, count: positions.length / 3 - start });
+    drawRanges.push({ layer, item, state, bed, circuit, mountedRoom, mirror, rack, opacity, movableBed, control, powered, cabinetDoor, cabinetState, reflector, start, count: positions.length / 3 - start });
     const edgeStart = positions.length / 3;
     for (const point of edges) {
       positions.push(...point);
@@ -2940,7 +2710,7 @@ function createRenderer(boxes) {
       finishes.push(0, 1);
       doorTextures.push(0, 0, 0);
     }
-    edgeRanges.push({ layer, item, state, bed, mountedRoom, mirror, rack, opacity, movableBed, control, powered, start: edgeStart, count: edges.length });
+    edgeRanges.push({ layer, item, state, bed, mountedRoom, mirror, rack, opacity, movableBed, control, powered, cabinetDoor, cabinetState, reflector, start: edgeStart, count: edges.length });
   }
 
   function extendBounds(key, vertex) {
@@ -2970,7 +2740,7 @@ function createRenderer(boxes) {
   bindAttribute("finish", finishes, 2);
   bindAttribute("doorTexture", doorTextures);
   const uniforms = Object.fromEntries(
-    ["eye", "right", "up", "back", "projection", "orthographic", "skyLight", "sunLight", "sunDirection", "lamps[0]", "windows[0]", "lampStrength", "windowStrength", "roomRegions[0]", "roomRegionCount", "showWireframe", "showCeilingSymbols", "wireColor", "lampColors[0]", "lampCount", "emitterOn", "emitterColor", "materialPalette", "roomMap", "finishMapBounds", "paletteRows", "paletteRoom", "paletteColumns", "poseOffset", "poseRotation", "poseRoll", "poseRise", "materialOpacity"].map(name => [name, gl.getUniformLocation(program, name)])
+    ["eye", "right", "up", "back", "projection", "orthographic", "skyLight", "sunLight", "sunDirection", "lamps[0]", "windows[0]", "lampStrength", "windowStrength", "roomRegions[0]", "roomRegionCount", "showWireframe", "showCeilingSymbols", "wireColor", "lampColors[0]", "lampCount", "emitterOn", "emitterColor", "materialPalette", "roomMap", "finishMapBounds", "paletteRows", "paletteRoom", "paletteColumns", "poseOffset", "poseRotation", "poseRoll", "materialOpacity","reflectionMap","reflectionClip","reflectionPixels","showReflection"].map(name => [name, gl.getUniformLocation(program, name)])
   );
   gl.enable(gl.DEPTH_TEST);
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -3034,11 +2804,143 @@ function createRenderer(boxes) {
     gl.uniform1f(uniforms.paletteRoom, area ? sceneAreas.indexOf(area) : -1);
   }
 
+  const mirrors=boxes.filter(box=>box.reflector);
+  const mirrorTargets=new Map();
+  const visibleMirrorMaps=new Map();
+  gl.uniform1i(uniforms.reflectionMap,2);
+  function useMirrorTexture(texture){
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.activeTexture(gl.TEXTURE0);
+  }
+  function getMirrorTarget(key,width,height){
+    let target=mirrorTargets.get(key);
+    if(!target){
+      target={texture:gl.createTexture(),framebuffer:gl.createFramebuffer(),depth:gl.createRenderbuffer(),width:0,height:0};
+      mirrorTargets.set(key,target);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target.framebuffer);
+    if(width!==target.width||height!==target.height){
+      useMirrorTexture(target.texture);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,target.texture,0);
+      gl.bindRenderbuffer(gl.RENDERBUFFER,target.depth);
+      gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,width,height);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,target.depth);
+      gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+      useMirrorTexture(null);
+      Object.assign(target,{width,height,valid:gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE});
+    }
+    return target;
+  }
+  function setViewBasis(eye,right,up,back){
+    gl.uniform3fv(uniforms.eye,eye);gl.uniform3fv(uniforms.right,right);
+    gl.uniform3fv(uniforms.up,up);gl.uniform3fv(uniforms.back,back);
+  }
+  function drawReflections(eye,right,up,back,scaleY,width,height,frame,ceilingSymbols){
+    visibleMirrorMaps.clear();
+    const ratio=Math.min(1,(touchScreen.matches?350:620)/Math.max(width,height));
+    const targetWidth=Math.max(1,Math.round(width*ratio)),targetHeight=Math.max(1,Math.round(height*ratio));
+    for(const mirror of mirrors){
+      if(mirror.mirrorState&&mirror.mirrorState!==(mirrorOpen?"open":"closed"))continue;
+      if(mirror.cabinetPose&&mirror.cabinetPose!==cabinetPose(mirror.cabinetDoor))continue;
+      if(subject&&!focusedRoom&&mirror.joinery!==subject)continue;
+      const n=mirror.mirrorNormal, offset=dot(mirror.center,n)+Math.min(...mirror.size)/2;
+      const signed=dot(eye,n)-offset;
+      if(signed<.025||signed>10)continue;
+      const toCenter=subtract(mirror.center,eye);
+      const d=-dot(back,toCenter), sphere=Math.hypot(...mirror.size)/2;
+      if(d+sphere<.08||d>12||Math.abs(dot(right,toCenter))>Math.max(0,d)*aspect()/scaleY+sphere||
+         Math.abs(dot(up,toCenter))>Math.max(0,d)/scaleY+sphere)continue;
+      const target=getMirrorTarget(mirror.reflector,targetWidth,targetHeight);
+      if(!target.valid)continue;
+      useMirrorTexture(null);
+      gl.viewport(0,0,targetWidth,targetHeight);
+      gl.clearColor(0,0,0,0);
+      gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      const reflect=vector=>subtract(vector,scale(n,2*dot(vector,n)));
+      setViewBasis(subtract(eye,scale(n,2*signed)),reflect(right),reflect(up),reflect(back));
+      gl.uniform4f(uniforms.reflectionClip,n[0],n[1],n[2],-offset-.002);
+      drawBatches(frame,ceilingSymbols,true);
+      visibleMirrorMaps.set(mirror.reflector,target.texture);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.viewport(0,0,width,height);
+    gl.uniform4f(uniforms.reflectionClip,0,0,0,1);
+  }
+
+  function drawBatches(frame,ceilingSymbols,reflectionPass){
+    let transparent = false;
+    gl.uniform1i(uniforms.showReflection,0);
+    let previousActor = "";
+    gl.uniform2f(uniforms.poseOffset,0,0);
+    gl.uniform2f(uniforms.poseRotation,1,0);
+    gl.uniform4f(uniforms.poseRoll,1,0,0,0);
+    gl.uniform1f(uniforms.materialOpacity,1);
+    for (const { layer, item, state, bed, circuit, mountedRoom, mirror, rack, opacity, movableBed, control, powered, cabinetDoor, cabinetState, reflector, start, count } of wireframe ? edgeRanges : drawRanges) {
+      if ((layer==="upper"&&!fullWalls&&!walk.active)||(layer==="ceiling"&&!ceilingShown&&!walk.active)||
+          (layer==="walk-ceiling"&&!walk.active)||(layer==="robot"&&!robotRunning)||
+          (layer==="fan"&&!walk.active&&!ceilingShown)||
+          (layer==="ceiling-detail"&&!walk.active&&!ceilingShown)||
+          ((layer==="light-housing"||layer==="light-lens")&&!walk.active&&!ceilingShown)||
+          (layer==="light-housing"&&ceilingSymbols)||
+          (powered&&switchIsOn(control)!==(powered==="true"))) continue;
+      const doors=doorsFor(item);
+      const visibleDoor = !state || state===doors || (state==="open"&&doors!=="closed");
+      if ((subject&&!focusedRoom&&subject!==item)||!visibleDoor||(bed&&bed!==bedFor(movableBed))) continue;
+      if (focusedRoom&&mountedRoom&&focusedRoom.id!==mountedRoom) continue;
+      if (mirror&&mirror!==(mirrorOpen?"open":"closed")) continue;
+      if(cabinetState&&cabinetState!==cabinetPose(cabinetDoor))continue;
+      if(reflector&&reflectionPass)continue;
+      const reflection=reflector?visibleMirrorMaps.get(reflector):null;
+      gl.uniform1i(uniforms.showReflection,Boolean(reflection));
+      if(reflection)useMirrorTexture(reflection);
+      if (rack&&!rackLowered) continue;
+      const actor=layer==="robot"||layer==="swing-back"||layer==="swing-arm"?layer:layer==="fan"?control:"";
+      if(actor!==previousActor){
+        const fan=fanPivots.get(actor);
+        const angle=actor==="robot"?robot.yaw:fan?.on?frame*.013:0;
+        const cosine=Math.cos(angle),sine=Math.sin(angle);
+        const [x,z]=fan?.pivot||[0,0];
+        const flipping=actor==="swing-back"||actor==="swing-arm";
+        gl.uniform2f(uniforms.poseOffset,actor==="robot"?robot.x:x-x*cosine-z*sine,actor==="robot"?robot.z:z-z*cosine+x*sine);
+        gl.uniform2f(uniforms.poseRotation,cosine,sine);
+        gl.uniform4f(uniforms.poseRoll,flipping?Math.cos(swingAngle):1,flipping?-Math.sin(swingAngle):0,swingPivot[0],swingPivot[1]);
+        previousActor=actor;
+      }
+      if (!wireframe) {
+        if (opacity < 1 && !transparent) {
+          transparent = true;
+          gl.enable(gl.BLEND);
+          gl.depthMask(false);
+        }
+        gl.uniform1f(uniforms.materialOpacity,opacity);
+        const settings = circuitSettings.get(circuit);
+        gl.uniform1f(uniforms.emitterOn, settings?.on ? 1 : 0);
+        if (settings?.on) gl.uniform3fv(uniforms.emitterColor, lampColor(settings.kelvin));
+      }
+      gl.drawArrays(wireframe ? gl.LINES : gl.TRIANGLES, start, count);
+    }
+    if (transparent) {
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+    }
+    useMirrorTexture(null);
+  }
+
   return {
     boundsBySubject,
     dispose(){
       buffers.forEach(buffer=>gl.deleteBuffer(buffer));
       textures.forEach(texture=>gl.deleteTexture(texture));
+      for(const target of mirrorTargets.values()){
+        gl.deleteTexture(target.texture);gl.deleteFramebuffer(target.framebuffer);gl.deleteRenderbuffer(target.depth);
+      }
       gl.deleteProgram(program);
     },
     draw(frame=performance.now()) {
@@ -3084,64 +2986,14 @@ function createRenderer(boxes) {
       const depthScale = orthographic ? 2 / (far - near) : (far + near) / (far - near);
       const depthOffset = orthographic ? -(far + near) / (far - near) : -2 * far * near / (far - near);
 
-      gl.uniform3fv(uniforms.eye, eye);
-      gl.uniform3fv(uniforms.right, right);
-      gl.uniform3fv(uniforms.up, up);
-      gl.uniform3fv(uniforms.back, back);
       gl.uniform1i(uniforms.orthographic, orthographic);
       gl.uniform4f(uniforms.projection, verticalScale / aspect(), verticalScale, depthScale, depthOffset);
-      let transparent = false;
-      let previousActor = "";
-      gl.uniform2f(uniforms.poseOffset,0,0);
-      gl.uniform2f(uniforms.poseRotation,1,0);
-      gl.uniform4f(uniforms.poseRoll,1,0,0,0);
-      gl.uniform1f(uniforms.poseRise,0);
-      gl.uniform1f(uniforms.materialOpacity,1);
-      for (const { layer, item, state, bed, circuit, mountedRoom, mirror, rack, opacity, movableBed, control, powered, start, count } of wireframe ? edgeRanges : drawRanges) {
-        if ((layer==="upper"&&!fullWalls&&!walk.active)||(layer==="ceiling"&&!ceilingShown&&!walk.active)||
-            (layer==="walk-ceiling"&&!walk.active)||(layer==="robot"&&!robotRunning)||
-            (layer==="fan"&&!walk.active&&!ceilingShown)||
-            (layer==="ceiling-detail"&&!walk.active&&!ceilingShown)||
-            ((layer==="light-housing"||layer==="light-lens")&&!walk.active&&!ceilingShown)||
-            (layer==="light-housing"&&ceilingSymbols)||
-            (powered&&switchIsOn(control)!==(powered==="true"))) continue;
-        const doors=doorsFor(item);
-        const visibleDoor = !state || state===doors || (state==="open"&&doors!=="closed");
-        if ((subject&&!focusedRoom&&subject!==item)||!visibleDoor||(bed&&bed!==bedFor(movableBed))) continue;
-        if (focusedRoom&&mountedRoom&&focusedRoom.id!==mountedRoom) continue;
-        if (mirror&&mirror!==(mirrorOpen?"open":"closed")) continue;
-        if (rack&&!rackLowered) continue;
-        const actor=layer==="robot"||layer==="swing-back"||layer==="swing-arm"?layer:layer==="fan"?control:"";
-        if(actor!==previousActor){
-          const fan=fanPivots.get(actor);
-          const angle=actor==="robot"?robot.yaw:fan?.on?frame*.013:0;
-          const cosine=Math.cos(angle),sine=Math.sin(angle);
-          const [x,z]=fan?.pivot||[0,0];
-          const travelling=actor==="swing-back",linked=actor==="swing-arm";
-          const [shift,rise]=travelling?swingBackrestOffset():[0,0];
-          gl.uniform2f(uniforms.poseOffset,actor==="robot"?robot.x:shift+x-x*cosine-z*sine,actor==="robot"?robot.z:z-z*cosine+x*sine);
-          gl.uniform2f(uniforms.poseRotation,cosine,sine);
-          gl.uniform4f(uniforms.poseRoll,linked?Math.cos(swingAngle):1,linked?-Math.sin(swingAngle):0,swingPivot[0],swingPivot[1]);
-          gl.uniform1f(uniforms.poseRise,rise);
-          previousActor=actor;
-        }
-        if (!wireframe) {
-          if (opacity < 1 && !transparent) {
-            transparent = true;
-            gl.enable(gl.BLEND);
-            gl.depthMask(false);
-          }
-          gl.uniform1f(uniforms.materialOpacity,opacity);
-          const settings = circuitSettings.get(circuit);
-          gl.uniform1f(uniforms.emitterOn, settings?.on ? 1 : 0);
-          if (settings?.on) gl.uniform3fv(uniforms.emitterColor, lampColor(settings.kelvin));
-        }
-        gl.drawArrays(wireframe ? gl.LINES : gl.TRIANGLES, start, count);
-      }
-      if (transparent) {
-        gl.disable(gl.BLEND);
-        gl.depthMask(true);
-      }
+      gl.uniform2f(uniforms.reflectionPixels,width,height);
+      visibleMirrorMaps.clear();
+      if(!wireframe&&!orthographic)drawReflections(eye,right,up,back,verticalScale,width,height,frame,ceilingSymbols);
+      gl.uniform4f(uniforms.reflectionClip,0,0,0,1);
+      setViewBasis(eye,right,up,back);
+      drawBatches(frame,ceilingSymbols,false);
       drawElectricalPlan(right,up,verticalScale);
       updateRoomLabels(right, up, verticalScale);
       updateHotspots(right,up,back,eye,verticalScale,orthographic);
@@ -3179,6 +3031,9 @@ let walkProfile = coveProfile ? {name:coveProfile.name,avatar:coveProfile.avatar
 let interactionPoints = [];
 let activeInteraction = null;
 const doorOverrides = new Map();
+const openCabinetDoors=new Set();
+const cabinetDoors=[{"id":"master-loft-1","room":"room-main-bedroom","joinery":"master","label":"Main wardrobe loft 1","closed":{"center":[-6.029,2.2606,-5.593],"size":[0.498,0.5619999999999999,0.1],"yaw":0},"open":{"center":[-6.219062,2.2606,-5.363727],"size":[0.498,0.5619999999999999,0.1],"yaw":-1.28}},{"id":"master-loft-2","room":"room-main-bedroom","joinery":"master","label":"Main wardrobe loft 2","closed":{"center":[-5.521,2.2606,-5.593],"size":[0.498,0.5619999999999999,0.1],"yaw":0},"open":{"center":[-5.330938,2.2606,-5.363727],"size":[0.498,0.5619999999999999,0.1],"yaw":1.28}},{"id":"master-loft-3","room":"room-main-bedroom","joinery":"master","label":"Main wardrobe loft 3","closed":{"center":[-5.013,2.2606,-5.593],"size":[0.498,0.5619999999999999,0.1],"yaw":0},"open":{"center":[-5.203062,2.2606,-5.363727],"size":[0.498,0.5619999999999999,0.1],"yaw":-1.28}},{"id":"master-loft-4","room":"room-main-bedroom","joinery":"master","label":"Main wardrobe loft 4","closed":{"center":[-4.505,2.2606,-5.593],"size":[0.498,0.5619999999999999,0.1],"yaw":0},"open":{"center":[-4.314938,2.2606,-5.363727],"size":[0.498,0.5619999999999999,0.1],"yaw":1.28}},{"id":"master-window-loft-1","room":"room-main-bedroom","joinery":"master","label":"Main window loft 1","closed":{"center":[-3.866875,2.2606,-5.593],"size":[0.7582500000000001,0.5619999999999999,0.1],"yaw":0},"open":{"center":[-4.149753,2.2606,-5.239065],"size":[0.7582500000000001,0.5619999999999999,0.1],"yaw":-1.28}},{"id":"master-window-loft-2","room":"room-main-bedroom","joinery":"master","label":"Main window loft 2","closed":{"center":[-3.098625,2.2606,-5.593],"size":[0.7582500000000001,0.5619999999999999,0.1],"yaw":0},"open":{"center":[-2.815747,2.2606,-5.239065],"size":[0.7582500000000001,0.5619999999999999,0.1],"yaw":1.28}},{"id":"master-seat-1","room":"room-main-bedroom","joinery":"master","label":"Main window-seat storage 1","closed":{"center":[-3.866875,0.3302,-5.593],"size":[0.7582500000000001,0.42,0.1],"yaw":0},"open":{"center":[-4.149753,0.3302,-5.239065],"size":[0.7582500000000001,0.42,0.1],"yaw":-1.28}},{"id":"master-seat-2","room":"room-main-bedroom","joinery":"master","label":"Main window-seat storage 2","closed":{"center":[-3.098625,0.3302,-5.593],"size":[0.7582500000000001,0.42,0.1],"yaw":0},"open":{"center":[-2.815747,0.3302,-5.239065],"size":[0.7582500000000001,0.42,0.1],"yaw":1.28}},{"id":"master-wash-loft-1","room":"room-main-bedroom","joinery":"master-shelves","label":"Washroom-side loft 1","closed":{"center":[-1.17,2.415,-3.3965],"size":[0.455,0.34199999999999997,0.1],"yaw":-1.5707963267948966},"open":{"center":[-1.378676,2.415,-3.571226],"size":[0.455,0.34199999999999997,0.1],"yaw":-2.850796326794897}},{"id":"master-wash-loft-2","room":"room-main-bedroom","joinery":"master-shelves","label":"Washroom-side loft 2","closed":{"center":[-1.17,2.415,-2.9315],"size":[0.455,0.34199999999999997,0.1],"yaw":-1.5707963267948966},"open":{"center":[-1.378676,2.415,-2.756774],"size":[0.455,0.34199999999999997,0.1],"yaw":-0.29079632679489653}},{"id":"kids-loft-1","room":"room-kids-bedroom","joinery":"kids","label":"Kids’ wardrobe loft 1","closed":{"center":[5.001,2.2606,-5.902067],"size":[0.5318666666666666,0.5619999999999999,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.755504,2.2606,-6.104207],"size":[0.5318666666666666,0.5619999999999999,0.1],"yaw":-2.850796326794897}},{"id":"kids-loft-2","room":"room-kids-bedroom","joinery":"kids","label":"Kids’ wardrobe loft 2","closed":{"center":[5.001,2.2606,-5.3602],"size":[0.5318666666666666,0.5619999999999999,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.755504,2.2606,-5.15806],"size":[0.5318666666666666,0.5619999999999999,0.1],"yaw":-0.29079632679489653}},{"id":"kids-loft-3","room":"room-kids-bedroom","joinery":"kids","label":"Kids’ wardrobe loft 3","closed":{"center":[5.001,2.2606,-4.818334],"size":[0.5318666666666666,0.5619999999999999,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.755504,2.2606,-5.020474],"size":[0.5318666666666666,0.5619999999999999,0.1],"yaw":-2.850796326794897}},{"id":"kids-loft-4","room":"room-kids-bedroom","joinery":"kids","label":"Kids’ wardrobe loft 4","closed":{"center":[5.001,2.2606,-4.276466],"size":[0.5318666666666666,0.5619999999999999,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.755504,2.2606,-4.074326],"size":[0.5318666666666666,0.5619999999999999,0.1],"yaw":-0.29079632679489653}},{"id":"kids-loft-5","room":"room-kids-bedroom","joinery":"kids","label":"Kids’ wardrobe loft 5","closed":{"center":[5.001,2.2606,-3.7346],"size":[0.5318666666666666,0.5619999999999999,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.755504,2.2606,-3.93674],"size":[0.5318666666666666,0.5619999999999999,0.1],"yaw":-2.850796326794897}},{"id":"kids-loft-6","room":"room-kids-bedroom","joinery":"kids","label":"Kids’ wardrobe loft 6","closed":{"center":[5.001,2.2606,-3.192733],"size":[0.5318666666666666,0.5619999999999999,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.755504,2.2606,-2.990593],"size":[0.5318666666666666,0.5619999999999999,0.1],"yaw":-0.29079632679489653}},{"id":"kids-seat-1","room":"room-kids-bedroom","joinery":"kids","label":"Kids’ window-seat storage 1","closed":{"center":[5.002,0.3175,-3.8362],"size":[0.5996,0.394,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.72406,0.3175,-4.062497],"size":[0.5996,0.394,0.1],"yaw":-2.850796326794897}},{"id":"kids-seat-2","room":"room-kids-bedroom","joinery":"kids","label":"Kids’ window-seat storage 2","closed":{"center":[5.002,0.3175,-3.2266],"size":[0.5996,0.394,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.72406,0.3175,-3.000303],"size":[0.5996,0.394,0.1],"yaw":-0.29079632679489653}},{"id":"guest-loft-1","room":"room-guest-bedroom","joinery":"guest-main","label":"Guest window-wardrobe loft 1","closed":{"center":[5.012,2.4757,3.1584],"size":[0.5488,0.188,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.758393,2.4757,2.95022],"size":[0.5488,0.188,0.1],"yaw":-2.850796326794897}},{"id":"guest-loft-2","room":"room-guest-bedroom","joinery":"guest-main","label":"Guest window-wardrobe loft 2","closed":{"center":[5.012,2.4757,3.7172],"size":[0.5488,0.188,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.758393,2.4757,3.92538],"size":[0.5488,0.188,0.1],"yaw":-0.29079632679489653}},{"id":"guest-loft-3","room":"room-guest-bedroom","joinery":"guest-main","label":"Guest window-wardrobe loft 3","closed":{"center":[5.012,2.4757,4.276],"size":[0.5488,0.188,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.758393,2.4757,4.06782],"size":[0.5488,0.188,0.1],"yaw":-2.850796326794897}},{"id":"guest-loft-4","room":"room-guest-bedroom","joinery":"guest-main","label":"Guest window-wardrobe loft 4","closed":{"center":[5.012,2.4757,4.8348],"size":[0.5488,0.188,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.758393,2.4757,5.04298],"size":[0.5488,0.188,0.1],"yaw":-0.29079632679489653}},{"id":"guest-loft-5","room":"room-guest-bedroom","joinery":"guest-main","label":"Guest window-wardrobe loft 5","closed":{"center":[5.012,2.4757,5.3936],"size":[0.5488,0.188,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.758393,2.4757,5.18542],"size":[0.5488,0.188,0.1],"yaw":-2.850796326794897}},{"id":"guest-loft-6","room":"room-guest-bedroom","joinery":"guest-main","label":"Guest window-wardrobe loft 6","closed":{"center":[5.012,2.4757,5.9524],"size":[0.5488,0.188,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.758393,2.4757,6.16058],"size":[0.5488,0.188,0.1],"yaw":-0.29079632679489653}},{"id":"guest-seat-1","room":"room-guest-bedroom","joinery":"guest-main","label":"Guest window-seat storage 1","closed":{"center":[5.012,0.3618,5.005175],"size":[0.80775,0.5,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.634354,0.3618,4.704643],"size":[0.80775,0.5,0.1],"yaw":-2.850796326794897}},{"id":"guest-seat-2","room":"room-guest-bedroom","joinery":"guest-main","label":"Guest window-seat storage 2","closed":{"center":[5.012,0.3618,5.822925],"size":[0.80775,0.5,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.634354,0.3618,6.123457],"size":[0.80775,0.5,0.1],"yaw":-0.29079632679489653}},{"id":"guest-dress-loft-1","room":"room-guest-bedroom","joinery":"guest","label":"Guest dressing loft 1","closed":{"center":[2.565,2.2245,1.413],"size":[0.498,0.536,0.1],"yaw":-1.5707963267948966},"open":{"center":[2.335727,2.2245,1.222938],"size":[0.498,0.536,0.1],"yaw":-2.850796326794897}},{"id":"guest-dress-loft-2","room":"room-guest-bedroom","joinery":"guest","label":"Guest dressing loft 2","closed":{"center":[2.565,2.2245,1.921],"size":[0.498,0.536,0.1],"yaw":-1.5707963267948966},"open":{"center":[2.335727,2.2245,2.111062],"size":[0.498,0.536,0.1],"yaw":-0.29079632679489653}},{"id":"guest-dress-loft-3","room":"room-guest-bedroom","joinery":"guest","label":"Guest dressing loft 3","closed":{"center":[2.565,2.2245,2.429],"size":[0.498,0.536,0.1],"yaw":-1.5707963267948966},"open":{"center":[2.335727,2.2245,2.238938],"size":[0.498,0.536,0.1],"yaw":-2.850796326794897}},{"id":"kitchen-loft-1","room":"room-kitchen","joinery":"kitchen-loft","label":"Kitchen loft 1","closed":{"center":[-5.87,2.456,4.134667],"size":[0.5466666666666666,0.38,0.1],"yaw":1.5707963267948966},"open":{"center":[-5.617415,2.456,4.342085],"size":[0.5466666666666666,0.38,0.1],"yaw":0.29079632679489653}},{"id":"kitchen-loft-2","room":"room-kitchen","joinery":"kitchen-loft","label":"Kitchen loft 2","closed":{"center":[-5.87,2.456,3.578],"size":[0.5466666666666666,0.38,0.1],"yaw":1.5707963267948966},"open":{"center":[-5.617415,2.456,3.370582],"size":[0.5466666666666666,0.38,0.1],"yaw":2.850796326794897}},{"id":"kitchen-loft-3","room":"room-kitchen","joinery":"kitchen-loft","label":"Kitchen loft 3","closed":{"center":[-5.87,2.456,3.021334],"size":[0.5466666666666666,0.38,0.1],"yaw":1.5707963267948966},"open":{"center":[-5.617415,2.456,3.228752],"size":[0.5466666666666666,0.38,0.1],"yaw":0.29079632679489653}},{"id":"kitchen-loft-4","room":"room-kitchen","joinery":"kitchen-loft","label":"Kitchen loft 4","closed":{"center":[-5.87,2.456,2.464666],"size":[0.5466666666666666,0.38,0.1],"yaw":1.5707963267948966},"open":{"center":[-5.617415,2.456,2.257248],"size":[0.5466666666666666,0.38,0.1],"yaw":2.850796326794897}},{"id":"kitchen-loft-5","room":"room-kitchen","joinery":"kitchen-loft","label":"Kitchen loft 5","closed":{"center":[-5.87,2.456,1.908],"size":[0.5466666666666666,0.38,0.1],"yaw":1.5707963267948966},"open":{"center":[-5.617415,2.456,2.115418],"size":[0.5466666666666666,0.38,0.1],"yaw":0.29079632679489653}},{"id":"kitchen-loft-6","room":"room-kitchen","joinery":"kitchen-loft","label":"Kitchen loft 6","closed":{"center":[-5.87,2.456,1.351333],"size":[0.5466666666666666,0.38,0.1],"yaw":1.5707963267948966},"open":{"center":[-5.617415,2.456,1.143915],"size":[0.5466666666666666,0.38,0.1],"yaw":2.850796326794897}},{"id":"pantry-loft-1","room":"room-pantry","joinery":"pantry-loft","label":"Pantry loft 1","closed":{"center":[-5.886,2.478,0.588333],"size":[0.5533333333333333,0.352,0.1],"yaw":1.5707963267948966},"open":{"center":[-5.630222,2.478,0.79813],"size":[0.5533333333333333,0.352,0.1],"yaw":0.29079632679489653}},{"id":"pantry-loft-2","room":"room-pantry","joinery":"pantry-loft","label":"Pantry loft 2","closed":{"center":[-5.886,2.478,0.025],"size":[0.5533333333333333,0.352,0.1],"yaw":1.5707963267948966},"open":{"center":[-5.630222,2.478,-0.184797],"size":[0.5533333333333333,0.352,0.1],"yaw":2.850796326794897}},{"id":"pantry-loft-3","room":"room-pantry","joinery":"pantry-loft","label":"Pantry loft 3","closed":{"center":[-5.886,2.478,-0.538334],"size":[0.5533333333333333,0.352,0.1],"yaw":1.5707963267948966},"open":{"center":[-5.630222,2.478,-0.328537],"size":[0.5533333333333333,0.352,0.1],"yaw":0.29079632679489653}},{"id":"guest-pullout","room":"room-guest-bedroom","joinery":"guest-main","label":"Guest pull-out mirror","closed":{"center":[5.0335,1.5131,6.3085],"size":[0.15,1.1862,0.1],"yaw":-1.5707963267948966},"open":{"center":[4.7235,1.5131,6.3085],"size":[0.15,1.1862,0.1],"yaw":-1.5707963267948966}}];
+const cabinetPose=id=>openCabinetDoors.has(id)?"open":"closed";
 const bedOverrides = new Map();
 const platformDesigns = new Map();
 const furnitureDesigns = new Map();
@@ -3588,7 +3443,7 @@ function visibleRoomInteractions(){
   const room=walk.active?walk.room?.id:focusedRoom?.id||joineryLightRooms[subject];
   if(!room)return [];
   const selected=walk.active?null:joinery.find(item=>item.id===subject);
-  return interactionPoints.filter(point=>point.room===room&&(!selected||(point.type==="door"&&point.key===selected.id)||(selected.id==="kids"&&point.type==="mirror")));
+  return interactionPoints.filter(point=>point.room===room&&(!selected||(point.type==="door"&&point.key===selected.id)||(point.type==="cabinet"&&point.joinery===selected.id)||(selected.id==="kids"&&point.type==="mirror")));
 }
 function openWalkPanel(title){
   if(document.pointerLockElement===canvas)document.exitPointerLock();
@@ -3796,7 +3651,7 @@ function drawElectricalPlan(right,up,verticalScale){
   }
 }
 
-const swingPivot=[1.0492,1.018,-.75];
+const swingPivot=[1.0492,.81,-.75];
 const swingReach=.252;
 let swingAngle=0,swingFrom=0,swingGoal=0,swingStart=0;
 function swingBackrestOffset(){
@@ -3867,6 +3722,16 @@ function setupAutomation(model){
         const side=index===0?"left":"right";
         worldInteractions.push({...point,id:point.id+"-"+side,position:[box.center[0]-.04,box.center[1],box.center[2]],hit:[.16,box.size[1],box.size[0]],side});
       });
+    }else if(point.type==="door"){
+      const panels=model.boxes.filter(box=>box.joinery===point.key&&box.doorState==="closed"&&box.size[0]>.20&&box.size[1]>.50&&box.size[2]<.026);
+      if(!panels.length)continue;
+      const yaw=panels[0].yaw||0,along=[Math.cos(yaw),0,-Math.sin(yaw)],front=[Math.sin(yaw),0,Math.cos(yaw)];
+      const extents=panels.map(panel=>[dot(panel.center,along),panel.center[1],panel.size[0]/2,panel.size[1]/2]);
+      const left=Math.min(...extents.map(([x,y,w])=>x-w)),right=Math.max(...extents.map(([x,y,w])=>x+w));
+      const bottom=Math.min(...extents.map(([x,y,w,h])=>y-h)),top=Math.max(...extents.map(([x,y,w,h])=>y+h));
+      const offset=dot(panels[0].center,front);
+      const position=add(add(scale(along,(left+right)/2),scale(front,offset)),[0,(top+bottom)/2,0]);
+      worldInteractions.push({...point,position,yaw,hit:[right-left,top-bottom,.12]});
     }else if(point.type==="mirror"){
       worldInteractions.push({...point,position:[5.014,1.105,-2.914],hit:[.22,.61,.28]});
     }else if(point.type==="rack"){
@@ -3875,6 +3740,7 @@ function setupAutomation(model){
       worldInteractions.push({...point,hit:point.type==="bed"?[1.35,.74,1.30]:[1.07,1.72,1.09]});
     }
   }
+  for(const entry of cabinetDoors)worldInteractions.push({...entry,type:"cabinet",key:entry.id,position:entry.closed.center});
   worldInteractions.push({id:"swing-backrest",room:"room-living-dining",label:"Swing backrest",type:"swing",position:[swingPivot[0]-swingReach,.81,swingPivot[2]],hit:[.17,.47,1.70]});
 }
 function switchIsOn(id){
@@ -3893,6 +3759,9 @@ function activateWorld(point){
     }else if(fan){
       fan.on=!fan.on;redraw();
     }
+  }else if(type==="cabinet"){
+    if(openCabinetDoors.has(key))openCabinetDoors.delete(key);else openCabinetDoors.add(key);
+    updateCollision();redraw();
   }else if(type==="door"){
     const next=point.side?"open-"+point.side:"open-left";
     const current=doorsFor(key);
@@ -3911,6 +3780,7 @@ function activateWorld(point){
   }
 }
 function worldPosition(point){
+  if(point.type==="cabinet")return point[cabinetPose(point.id)].center;
   if(point.type==="swing"){
     const [shift,rise]=swingBackrestOffset();
     return [point.position[0]+shift,point.position[1]+rise,point.position[2]];
@@ -3940,7 +3810,8 @@ function pickWorld(eye,ray,reach=2.8){
   let picked,best=reach;
   for(const point of worldInteractions){
     if(point.normal&&dot(ray,point.normal)>-.20)continue;
-    const distance=traceHit(eye,ray,worldPosition(point),point.hit);
+    const part=point.type==="cabinet"?point[cabinetPose(point.id)]:null;
+    const distance=traceHit(eye,ray,worldPosition(point),part?.size||point.hit,part?.yaw??point.yaw??0);
     if(distance>=best||blockedView(eye,ray,Math.max(0,distance-.025)))continue;
     best=distance;picked=point;
   }
@@ -3949,7 +3820,8 @@ function pickWorld(eye,ray,reach=2.8){
 function useLabel(point){
   if(point.type==="switch")return (switchIsOn(point.key)?"Turn off · ":"Turn on · ")+point.label.split(" · ").at(-1);
   if(point.type==="door")return doorsFor(point.key)==="closed"?point.label+(point.side?" · "+point.side+" side":""):"Adjust "+point.label;
-  if(point.type==="swing")return "Rotate swing backrest";
+  if(point.type==="swing")return "Flip swing backrest";
+  if(point.type==="cabinet")return (cabinetPose(point.id)==="closed"?"Open · ":"Close · ")+point.label;
   if(point.type==="mirror")return mirrorOpen?"Retract mirror":"Pull out mirror";
   if(point.type==="rack")return rackLowered?"Raise drying rack":"Lower drying rack";
   return point.label;
@@ -4062,7 +3934,8 @@ function updateHotspots(right,up,back,eye,scale,orthographic){
     const button=hotspots.get(point.id);
     if(!button)continue;
     const placement=furnitureDesigns.get(point.key);
-    const world=placement?add(point.position,[placement.x,0,placement.z]):point.position;
+    const position=worldPosition(point);
+    const world=placement?add(position,[placement.x,0,placement.z]):position;
     const relative=subtract(world,eye);
     const depth=-dot(back,relative);
     if(depth<.28||(walk.active&&Math.hypot(...relative)>4.8))continue;
@@ -4086,7 +3959,7 @@ function initSceneUI(){
   for(const point of interactionPoints){
     const hotspot=document.createElement("button");hotspot.type="button";hotspot.className="scene-hotspot";
     hotspot.textContent=point.label;hotspot.hidden=true;
-    hotspot.addEventListener("click",()=>openInteraction(point));
+    hotspot.addEventListener("click",()=>point.type==="cabinet"?activateWorld(point):openInteraction(point));
     hotspotLayer.append(hotspot);hotspots.set(point.id,hotspot);
   }
 }
@@ -4280,6 +4153,7 @@ function makeRobotGrid(boxes,{height=robotHeight,radius=robotRadius,pathStep=.09
     const layer = box.group;
     if (["upper","ceiling","walk-ceiling","robot"].includes(layer) || robotFloor(box)) continue;
     const doors=doorsFor(box.joinery);
+    if (box.cabinetPose&&box.cabinetPose!==cabinetPose(box.cabinetDoor)) continue;
     if (box.doorState && box.doorState!==doors && !(box.doorState==="open" && doors!=="closed")) continue;
     if (box.bedState && box.bedState!==bedFor(box.interactiveBed)) continue;
     const [x,y,z]=box.center;
@@ -4643,32 +4517,16 @@ panButton.addEventListener("click", () => {
   canvas.dataset.mode = panMode ? "pan" : "orbit";
 });
 const walkTime=document.querySelector("#walk-time");
-const timeButtons=[...walkTime.querySelectorAll("button[data-lighting]")];
 function setTimeOfDay(preset){
   lighting=preset;
-  lightingSelect.value=preset;
-  for(const button of timeButtons){
-    const selected=button.dataset.lighting===preset;
-    button.setAttribute("aria-pressed",String(selected));
-    if(selected)document.querySelector("#walk-time-label").textContent=button.textContent;
-  }
+  lightingSelect.value=walkTime.value=preset;
   updateBackdrop();
   redraw();
 }
 lightingSelect.addEventListener("change",()=>setTimeOfDay(lightingSelect.value));
-for(const button of timeButtons)button.addEventListener("click",()=>{
-  setTimeOfDay(button.dataset.lighting);
-  walkTime.open=false;
+walkTime.addEventListener("change",()=>{
+  setTimeOfDay(walkTime.value);
   canvas.focus({preventScroll:true});
-});
-document.addEventListener("pointerdown",event=>{
-  if(walkTime.open&&!walkTime.contains(event.target))walkTime.open=false;
-});
-document.addEventListener("keydown",event=>{
-  if(event.key==="Escape"&&walkTime.open){
-    walkTime.open=false;
-    walkTime.querySelector("summary").focus();
-  }
 });
 
 themeButton.addEventListener("click", () => {
@@ -4922,7 +4780,7 @@ try {
     for (const room of roomViews) paletteArea.add(new Option(room.name, room.id));
     for (const [id,palette] of Object.entries(coordinatedPalettes)) paletteChoice.add(new Option(palette.label,id));
     ceilingFixtures = buildSceneLighting(model);
-    interactionPoints = model.interactions || [];
+    interactionPoints = [...(model.interactions || []),...worldInteractions.filter(point=>point.type==="cabinet")];
     robotScene = model;
     lightingCircuits = model.circuits || [];
     for (const circuit of lightingCircuits) circuitSettings.set(circuit.id, { on: true, kelvin: circuit.kelvin });
