@@ -7,8 +7,9 @@ Cove is an interactive 3D home and interior design viewer for T11 2707.
 ## Overview and walkthrough
 
 - The overview keeps the room picker, orbit, pan, zoom, and **Fit** controls. **View options** holds alternate cameras, the ceiling plan, the robot preview, and narrow-screen tools.
-- Use **Enter house** and choose one of six avatars. Drag the preview or use its rotation buttons to inspect the avatar. Start near the main entrance, walk with WASD or arrows, and drag to look or enable **Mouse look**. On touchscreens, use the joystick and swipe the scene. **Rooms** jumps directly to a room. **Hide body** hides the first-person hands and legs.
-- Look at an object within reach and use **E** or tap its prompt. **Interact** lists room controls. **Design** opens visual finish, material, and layout choices. Visitor edits stay in the current session.
+- Use **Enter house** and choose one of six avatars. Drag the preview or use its rotation buttons to inspect the avatar. Start near the main entrance, walk with WASD or arrows, and drag to look or enable **Mouse look**. On touchscreens, use the joystick and swipe the scene. **Rooms** jumps directly to a room. Click or tap visible floor to walk there while the camera stays at the avatar’s eye height.
+- Click or tap fixtures, furniture, wardrobe panels, or individual rockers on the wall switchboards. With keyboard controls, aim the crosshair at the object and press **E**. Different wardrobe panels open their respective sliding bays. The swing backrest rotates to the opposite side when used. **Design** contains finish, material, and layout choices.
+- In-room smart switchboards reflect the lighting circuit groups from the ceiling sketches. The board mounting points are modeled estimates. Switches and fan states only affect the current session.
 - Start **Robot cleaner** from **View options**. The robot sweeps reachable floor in parallel passes, fills missed edges, excludes bathrooms, and returns to its starting point. The miniature map shows traced cleaning passes, bathroom boundaries, progress, pause, and restart. The preview uses the model’s furniture clearances.
 - **Save image** exports the current overview and backdrop. White floor tiles stay fixed, and room paint applies to the inward-facing wall surfaces.
 

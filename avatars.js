@@ -216,39 +216,6 @@
     }
   }
 
-  function drawBody(canvas, avatar, pitch, stride) {
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const w=canvas.clientWidth,h=canvas.clientHeight;
-    const ratio=Math.min(window.devicePixelRatio||1,1.4);
-    if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
-      canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
-    }
-    ctx.setTransform(ratio,0,0,ratio,0,0);
-    ctx.clearRect(0,0,w,h);
-    const size=Math.min(w*.26,h*.37,128);
-    const walking=Math.sin(stride);
-    const feet=Math.max(0,Math.min(1,(pitch-.39)*2.5));
-    function capsule(x1,y1,x2,y2,width,color){
-      ctx.lineCap="round";ctx.lineWidth=width;ctx.strokeStyle=color;
-      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-    }
-    if (feet>0) for(const side of [-1,1]){
-      const x=w/2+side*size*.28, y=h+size*(.15-.98*feet)+walking*side*size*.09;
-      capsule(x+side*size*.08,h+size*.12,x,y+size*.20,size*.25,avatar.pants);
-      capsule(x,y+size*.13,x-side*size*.09,y,size*.19,avatar.top);
-      capsule(x,y+size*.10,x-side*size*.09,y-size*.018,size*.16,avatar.shoes);
-    }
-    for(const side of [-1,1]){
-      const x=w/2+side*Math.min(w*.40,size*2.6);
-      const y=h-size*(.17+Math.abs(walking)*.10)+walking*side*size*.09;
-      capsule(x+side*size*.37,h+size*.12,x,y+size*.039,size*.18,avatar.shirt);
-      capsule(x,y+size*.019,x-side*size*.012,y-size*.026,size*.133,avatar.top);
-      capsule(x-side*size*.013,y-size*.024,x-side*size*.067,y-size*.099,size*.113,avatar.skin);
-      capsule(x-side*size*.05,y-size*.057,x-side*size*.112,y-size*.062,size*.046,avatar.skin);
-    }
-  }
-
-  window.CoveAvatars = {get,drawBody};
+  window.CoveAvatars = {get};
   customElements.define("cove-avatar-picker",AvatarPicker);
 })();
