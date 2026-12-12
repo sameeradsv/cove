@@ -284,6 +284,17 @@
   @media (pointer:coarse) {#walk-look{display:none;}}
   @media (max-height:450px) {.robot-map{width:min(195px,43vw);}}
 
+
+  #electrical-canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;}
+  #electrical-panel {position:absolute;z-index:4;right:calc(9px + var(--right-inset));bottom:calc(10px + var(--bottom-inset));width:min(355px,calc(100% - 18px));border:1px solid #8ba89a;border-radius:11px;background:#f5faf1f7;color:#213b2f;padding:8px 10px;font:12px/1.35 system-ui;box-shadow:0 8px 28px #283d3230;}
+  .electrical-header {display:flex;align-items:center;justify-content:space-between;}
+  #electrical-groups {display:flex;flex-wrap:wrap;gap:4px;}
+  #electrical-panel button {min-height:36px;border:1px solid #afc1b3;border-radius:7px;background:#fffdf7;color:#203d2d;cursor:pointer;font:inherit;padding:4px 7px;}
+  #electrical-close {min-width:38px;font-size:17px;}
+  #electrical-groups button::before {content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:var(--point-color);}
+  #electrical-groups button[aria-pressed=false] {opacity:.52;}
+  #electrical-result {margin:5px 0 0;min-height:16px;}
+  @media(pointer:coarse) {#electrical-panel button{min-height:44px;} #electrical-close{min-width:44px;}}
 </style>
 </head>
 <body>
@@ -319,6 +330,7 @@
             <button class="icon" type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
             <button type="button" id="walls" aria-pressed="false">Full walls</button>
             <button type="button" id="ceiling" aria-pressed="false">Ceiling plan</button>
+            <button type="button" id="electrical-toggle" aria-pressed="false">Electrical plan</button>
           </div>
           <div class="menu-row">
             <label for="doors">Doors</label>
@@ -400,6 +412,12 @@
       <button type="button" id="robot-pause">Pause</button>
       <button type="button" id="robot-restart">Restart</button>
     </details>
+  </aside>
+  <canvas id="electrical-canvas" hidden aria-hidden="true"></canvas>
+  <aside id="electrical-panel" aria-label="Electrical plan" hidden>
+    <div class="electrical-header"><strong>W-07 electrical plan</strong><button type="button" id="electrical-close" aria-label="Close electrical plan">×</button></div>
+    <div id="electrical-groups" role="group" aria-label="Electrical layers"></div>
+    <p id="electrical-result" role="status">Select a point on the plan.</p>
   </aside>
   <div class="scene-hotspots" id="scene-hotspots"></div>
   <button type="button" class="scene-action" id="walk-entry">Enter house →</button>
@@ -2533,6 +2551,7 @@ function chooseLights() {
     });
   }
   if (!hasRoomPlan) lights.push(...fallbackLamps.slice(5,6));
+  if(walk.active)lights.sort((a,b)=>Math.hypot(a.position[0]-walk.x,a.position[2]-walk.z)-Math.hypot(b.position[0]-walk.x,b.position[2]-walk.z));
   activeLampCount = Math.min(maxLamps, lights.length);
   lights.slice(0,maxLamps).forEach((light,index) => {
     const settings = circuitSettings.get(light.circuit);
@@ -2825,7 +2844,7 @@ function createRenderer(boxes) {
   const batches = new Map();
   const boundsBySubject = new Map();
   for (const box of boxes) {
-    const key = [["upper","ceiling","robot","walk-ceiling","swing-back","fan","switchboard"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || "", box.interactiveBed || "",box.control||"",box.powered===undefined?"":String(box.powered)].join("|");
+    const key = [["upper","ceiling","robot","walk-ceiling","swing-back","fan","switchboard","ceiling-detail","electrical-trim"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || "", box.interactiveBed || "",box.control||"",box.powered===undefined?"":String(box.powered)].join("|");
     if (!batches.has(key)) batches.set(key, []);
     batches.get(key).push(box);
   }
@@ -3033,6 +3052,7 @@ function createRenderer(boxes) {
         if ((layer==="upper"&&!fullWalls&&!walk.active)||(layer==="ceiling"&&!ceilingShown&&!walk.active)||
             (layer==="walk-ceiling"&&!walk.active)||(layer==="robot"&&!robotRunning)||
             (layer==="fan"&&!walk.active&&!ceilingShown)||
+            (layer==="ceiling-detail"&&!walk.active&&!ceilingShown)||
             (powered&&switchIsOn(control)!==(powered==="true"))) continue;
         const doors=doorsFor(item);
         const visibleDoor = !state || state===doors || (state==="open"&&doors!=="closed");
@@ -3067,6 +3087,7 @@ function createRenderer(boxes) {
         gl.disable(gl.BLEND);
         gl.depthMask(true);
       }
+      drawElectricalPlan(right,up,verticalScale);
       updateRoomLabels(right, up, verticalScale);
       updateHotspots(right,up,back,eye,verticalScale,orthographic);
     }
@@ -3074,7 +3095,7 @@ function createRenderer(boxes) {
 }
 
 function updateRoomLabels(right, up, verticalScale) {
-  labels.hidden = Boolean(subject) || ceilingShown || camera.view !== "top";
+  labels.hidden = Boolean(subject) || ceilingShown || electricalOpen || camera.view !== "top";
   if (labels.hidden) return;
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -3140,7 +3161,7 @@ function roomForPosition(){
 }
 function updateWalkLocation(room){
   if(!room)return;
-  walk.room=room;
+  if(walk.room!==room){walk.room=room;chooseLights();}
   const label=room.name;
   if(walkLocation.textContent!==label)walkLocation.textContent=label;
 }
@@ -3179,6 +3200,7 @@ function placeWalker(roomId,entry=false){
 function walkEye(){return [walk.x,avatarHeight()-.10,walk.z];}
 function enterWalk(){
   if(!renderer||walk.active)return;
+  if(electricalOpen)setElectricalOpen(false);
   if(!walkProfile){walkDialog.showModal();return;}
   walk.saved={camera:{...camera,target:[...camera.target]},subject,fullWalls,ceilingShown,wireframe};
   setAutoRotate(false);
@@ -3204,6 +3226,7 @@ function exitWalk(){
   canvas.style.cursor="";canvas.title="";
   walkHud.hidden=true;walkEntrance.hidden=false;
   document.body.classList.remove("walk-screen");
+  chooseLights();
   subjectSelect.value=saved.subject;
   setSubject(saved.subject);
   fullWalls=saved.fullWalls;ceilingShown=saved.ceilingShown;wireframe=saved.wireframe;
@@ -3523,39 +3546,269 @@ function openWalkDesign(){
     if(["door","platform","furniture"].includes(item.type))action(item.label,()=>openInteraction(item));
   }
 }
-// The sketches identify circuit groupings. Boards sit on nearby wall faces in the model.
-const switchboards=[
-  {room:"room-drawing",zone:"Drawing room",at:[.941,1.25,5.70],normal:[-1,0],fan:[-.88,2.50,4.75]},
-  {room:"room-living-dining",zone:"Living room",at:[2.36,1.25,-2.511],normal:[0,1],fan:[3.12,2.50,-.89]},
-  {room:"room-living-dining",zone:"Dining",at:[-2.499,1.25,.58],normal:[1,0],fan:[-.82,2.50,-.81]},
-  {room:"room-kids-bedroom",zone:"Kids’ bedroom",at:[2.36,1.25,-2.735],normal:[0,-1],fan:[3.23,2.50,-4.47]},
-  {room:"room-main-bedroom",zone:"Main bedroom",at:[-2.724,1.25,-2.39],normal:[-1,0],fan:[-4.43,2.50,-3.59]},
-  {room:"room-guest-bedroom",zone:"Guest bedroom",at:[1.161,1.25,3.22],normal:[1,0],fan:[3.41,2.50,4.55]},
-  {room:"room-puja-room",zone:"Puja room",at:[-2.724,1.25,.69],normal:[-1,0]}
+// Georeference the electrical half of the supplied W-07 sheet to the model.
+const sheetAt=(u,v,height)=>[5.71-(v-103)*.0297,height,(u-801.5)*.02945];
+const sheetBoards=[
+  {room:"room-drawing",zone:"Drawing room",mark:[1010,322],normal:[0,-1],fan:[945,320],wall:[1004,326]},
+  {room:"room-living-dining",zone:"Living room",mark:[829,242],normal:[0,-1],fan:[774,213],wall:[821,202]},
+  {room:"room-living-dining",zone:"Dining",mark:[723,321],normal:[0,1],fan:[774,320],wall:[728,322]},
+  {room:"room-kids-bedroom",zone:"Kids’ bedroom",mark:[708,225],normal:[0,-1],fan:[650,171],wall:[700,180]},
+  {room:"room-main-bedroom",zone:"Main bedroom",mark:[726,383],normal:[-1,0],fan:[669,452],wall:[759,448]},
+  {room:"room-guest-bedroom",zone:"Guest bedroom",mark:[888,254],normal:[1,0],fan:[961,183],wall:[925,244]},
+  {room:"room-puja-room",zone:"Puja room",mark:[815,391],normal:[-1,0],wall:[803,417]},
+  {room:"room-balcony",zone:"Balcony",mark:[828,142],normal:[1,0],wall:[774,131],height:2.30},
+  {room:"room-kitchen",zone:"Kitchen",mark:[882,386],normal:[-1,0],fan:[893,448],wall:[892,396]},
+  {room:"room-pantry",zone:"Store",mark:[835,431],normal:[0,-1],wall:[821,472]},
+  {room:"room-utility",zone:"Utility",mark:[951,410],normal:[0,1],wall:[963,411],height:2.40},
+  {room:"room-kids-bath",zone:"Toilet 3",mark:[637,256],normal:[-1,0],wall:[632,273],mirror:[659,309],height:2.20,wet:true},
+  {room:"room-main-bath",zone:"Toilet 1",mark:[668,343],normal:[0,-1],wall:[632,369],mirror:[658,332],height:2.20,wet:true},
+  {room:"room-guest-bath",zone:"Toilet 2",mark:[892,142],normal:[0,-1],wall:[851,145],mirror:[880,117],height:2.20,wet:true}
 ];
+const extraWallLights=[
+  {zone:"Drawing room",mark:[943,371],normal:[1,0],name:"Drawing-room wall light",height:2.30},
+  {zone:"Living room",mark:[728,202],normal:[0,1],name:"Living wall light · opposite side",height:2.30},
+  {zone:"Dining",mark:[822,368],normal:[1,0],name:"Dining wall light · south",height:2.30},
+  {zone:"Guest bedroom",mark:[850,229],normal:[0,1],name:"Dressing wall light",height:2.30},
+  {zone:"Kitchen",mark:[893,497],normal:[1,0],name:"Kitchen wall light · south",height:2.30},
+  {zone:"Drawing room",mark:[1030,307],height:2.30,name:"Entrance wall light",displayOnly:true}
+];
+const sheetReferences=[
+  ["Power",1014,349,"Distribution board",1.50],
+  ["Entry and data",1019,330,"Communication junction box",2.20],
+  ["Entry and data",1025,318,"Bell push",1.05],
+  ["Entry and data",1001,327,"Entrance buzzer",2.30],
+  ["Entry and data",948,319,"Drawing-room floor box · TV and data",.02],
+  ["Entry and data",787,369,"Drawing-room telephone / intercom",.45],
+  ["Entry and data",706,174,"Bedroom 3 TV and data point",1.05],
+  ["Entry and data",707,244,"Bedroom 3 telephone point",.65],
+  ["Entry and data",1008,188,"Bedroom 2 TV and data point",1.05],
+  ["Entry and data",1008,216,"Bedroom 2 telephone point",.65],
+  ["Entry and data",752,446,"Main bedroom TV and data point",1.05],
+  ["Entry and data",714,502,"Main bedroom telephone point",.65],
+  ["Power",594,142,"Bedroom 3 bedside outlet",.65],
+  ["Power",1008,157,"Bedroom 2 bedside outlet",.65],
+  ["Power",636,503,"Main bedroom bedside outlet",.65],
+  ["Power",720,151,"Living-room AC outlet",2.30],
+  ["Power",643,255,"Bedroom 3 AC outlet",2.30],
+  ["Power",899,159,"Bedroom 2 AC outlet",2.30],
+  ["Power",633,389,"Main bedroom AC outlet",2.30],
+  ["Power",659,302,"Toilet 3 geyser outlet",2.30],
+  ["Power",656,335,"Toilet 1 geyser outlet",2.30],
+  ["Power",880,125,"Toilet 2 geyser outlet",2.30],
+  ["Power",858,502,"Kitchen counter and rice-cooker points",1.05],
+  ["Power",877,502,"Kitchen counter appliance points",1.05],
+  ["Power",832,467,"Store general-purpose outlet",1.05],
+  ["Power",953,450,"Washing-machine outlet",.75],
+  ["Power",953,460,"Dishwasher outlet",.75],
+  ["Services",955,480,"Utility gas meter",1.35],
+  ["Services",947,414,"Kitchen gas detector vicinity",1.35],
+  ["Services",663,291,"Toilet 3 exhaust point",2.25],
+  ["Services",660,336,"Toilet 1 exhaust point",2.25],
+  ["Services",882,114,"Toilet 2 exhaust point",2.25]
+];
+const sheetFireRoute=[[716,202],[716,373],[1008,373],[1008,266],[833,266],[833,203]];
+const sheetFireBranches=[[[716,373],[681,373],[681,390]],[[833,373],[833,429],[802,429]],[[1008,324],[1032,324]]];
+const electricalPoints=[];
+const electricalColors={"Switchboards":"#386b56","Lighting":"#a36522","Fans":"#456ba8","Power":"#7564a4","Entry and data":"#187f87","Services":"#5f7477","Fire service":"#bc5552"};
+const mountNormals=[[1,0],[-1,0],[0,1],[0,-1]];
+function sheetMount(model,mark,height,normal){
+  const [x,,z]=sheetAt(...mark,height);
+  let match,cost=Infinity;
+  for(const wall of model.boxes){
+    if(!["fixed","upper"].includes(wall.group)||wall.furniture||wall.color?.[0]!==.91)continue;
+    const [cx,cy,cz]=wall.center,[w,h,d]=wall.size;
+    if(height<cy-h/2+.025||height>cy+h/2-.025||Math.min(w,d)>.25)continue;
+    const rotated=Math.abs(Math.sin(wall.yaw||0))>.9;
+    const wx=rotated?d:w,wz=rotated?w:d;
+    for(const [nx,nz] of normal?[normal]:mountNormals){
+      if((nx?wx:wz)>.25||(nx?wz:wx)<.32)continue;
+      const px=nx?cx+nx*(wx/2+.012):clamp(x,cx-wx/2+.145,cx+wx/2-.145);
+      const pz=nz?cz+nz*(wz/2+.012):clamp(z,cz-wz/2+.145,cz+wz/2-.145);
+      const delta=Math.hypot(px-x,pz-z);
+      if(delta<cost){cost=delta;match={at:[px,height,pz],normal:[nx,nz]};}
+    }
+  }
+  return cost<.95?match:null;
+}
+function electricalPoint(group,label,position){
+  electricalPoints.push({group,label,position});
+}
+function addSheetFixture(model,board,mark,height,name,normal){
+  const mount=sheetMount(model,mark,height,normal);
+  const id="sheet-light-"+electricalPoints.length;
+  const circuit={id,zone:board.zone,name,kelvin:5000};
+  model.circuits.push(circuit);
+  if(!mount){
+    const location=sheetAt(...mark,height);
+    electricalPoint("Lighting",board.zone+" · "+name,location);
+    model.fixtures.push({room:board.room,position:location,intensity:.26,circuit:id});
+    return circuit;
+  }
+  const {at,normal:[nx,nz]}=mount;
+  const [x,y,z]=at;
+  const size=nx?[.06,.118,.245]:[.245,.118,.06];
+  automationParts.push({center:[x+nx*.018,y,z+nz*.018],size,color:[.52,.57,.52],group:"electrical-trim"});
+  automationParts.push({center:[x+nx*.044,y,z+nz*.044],size:nx?[.012,.093,.218]:[.218,.093,.012],
+    color:[.91,.91,.83],group:"electrical-trim",circuit:id,emissive:true});
+  const position=[x+nx*.17,y,z+nz*.17];
+  model.fixtures.push({room:board.room,position,intensity:.33,circuit:id,spread:.84});
+  electricalPoint("Lighting",board.zone+" · "+name,at);
+  return circuit;
+}
+function addSheetCeilings(model){
+  const gridRooms=new Set(["room-main-bath","room-kids-bath","room-guest-bath","room-utility"]);
+  for(const room of model.roomViews){
+    if(!gridRooms.has(room.id))continue;
+    for(const [left,front,right,back] of room.regions){
+      const margin=.067,x0=left+margin,z0=front+margin,x1=right-margin,z1=back-margin;
+      const centerX=(x0+x1)/2,centerZ=(z0+z1)/2;
+      automationParts.push({center:[centerX,2.591,centerZ],size:[x1-x0,.042,z1-z0],color:[.88,.87,.83],group:"ceiling-detail",mountedRoom:room.id});
+      for(let x=x0+.6;x<x1-.035;x+=.6){
+        automationParts.push({center:[x,2.565,centerZ],size:[.012,.012,z1-z0],color:[.67,.68,.64],group:"ceiling-detail",mountedRoom:room.id});
+      }
+      for(let z=z0+.6;z<z1-.035;z+=.6){
+        automationParts.push({center:[centerX,2.565,z],size:[x1-x0,.012,.012],color:[.67,.68,.64],group:"ceiling-detail",mountedRoom:room.id});
+      }
+    }
+  }
+}
+
+const electricalToggle=document.querySelector("#electrical-toggle");
+const electricalCanvas=document.querySelector("#electrical-canvas");
+const electricalPanel=document.querySelector("#electrical-panel");
+const electricalResult=document.querySelector("#electrical-result");
+let electricalOpen=false,previousElectricalView="orbit", electricalSelected=null;
+const visibleElectricalGroups=new Set(Object.keys(electricalColors));
+let electricalHits=[];
+for(const [group,color] of Object.entries(electricalColors)){
+  const button=document.createElement("button");
+  button.type="button";
+  button.setAttribute("aria-pressed","true");
+  button.textContent=group;
+  button.style.setProperty("--point-color",color);
+  button.addEventListener("click",()=>{
+    if(visibleElectricalGroups.has(group))visibleElectricalGroups.delete(group);else visibleElectricalGroups.add(group);
+    button.setAttribute("aria-pressed",String(visibleElectricalGroups.has(group)));
+    if(electricalSelected?.group===group)showElectricalSelection(null);
+    redraw();
+  });
+  document.querySelector("#electrical-groups").append(button);
+}
+function setElectricalOpen(enabled){
+  electricalOpen=enabled;
+  electricalCanvas.hidden=electricalPanel.hidden=!enabled;
+  electricalToggle.setAttribute("aria-pressed",String(enabled));
+  if(!enabled)showElectricalSelection(null);
+  redraw();
+}
+electricalToggle.addEventListener("click",()=>{
+  optionsMenu.open=false;
+  if(electricalOpen){setElectricalOpen(false);selectView(previousElectricalView);return;}
+  previousElectricalView=camera.view;
+  if(subject){subjectSelect.value="";setSubject("");}
+  if(ceilingShown)ceilingButton.click();
+  setAutoRotate(false);
+  selectView("top");
+  setElectricalOpen(true);
+});
+document.querySelector("#electrical-close").addEventListener("click",()=>electricalToggle.click());
+function showElectricalSelection(point){
+  electricalSelected=point;
+  electricalResult.textContent=point?(point.label+(point.group==="Switchboards"?" · 1,350 mm above floor":"")):"Select a point on the plan.";
+}
+function pickElectrical(event){
+  if(!electricalOpen)return;
+  const rect=canvas.getBoundingClientRect();
+  const x=event.clientX-rect.left,y=event.clientY-rect.top;
+  let choice,distance=21;
+  for(const hit of electricalHits){
+    const delta=Math.hypot(x-hit.x,y-hit.y);
+    if(delta<distance){distance=delta;choice=hit.point;}
+  }
+  showElectricalSelection(choice||null);
+  redraw();
+}
+function drawElectricalPlan(right,up,verticalScale){
+  if(!electricalOpen)return;
+  const width=canvas.clientWidth,height=canvas.clientHeight;
+  if(!width||!height)return;
+  const ratio=Math.min(devicePixelRatio,1.5);
+  const pixelWidth=Math.round(width*ratio),pixelHeight=Math.round(height*ratio);
+  if(electricalCanvas.width!==pixelWidth||electricalCanvas.height!==pixelHeight){
+    electricalCanvas.width=pixelWidth;electricalCanvas.height=pixelHeight;
+  }
+  const ctx=electricalCanvas.getContext("2d");
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.clearRect(0,0,width,height);
+  const project=position=>{
+    const offset=subtract(position,camera.target);
+    return [(1+dot(right,offset)*verticalScale/aspect())*width/2,(1-dot(up,offset)*verticalScale)*height/2];
+  };
+  if(visibleElectricalGroups.has("Fire service")){
+    ctx.strokeStyle=electricalColors["Fire service"];
+    ctx.lineWidth=2.4;ctx.setLineDash([7,3]);
+    for(const path of [sheetFireRoute,...sheetFireBranches]){
+      ctx.beginPath();
+      path.forEach(([u,v],index)=>{const point=project(sheetAt(u,v,2.60));if(index)ctx.lineTo(...point);else ctx.moveTo(...point);});
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  electricalHits=[];
+  for(const point of electricalPoints){
+    if(!visibleElectricalGroups.has(point.group))continue;
+    const [x,y]=project(point.position);
+    if(x<2||x>width-2||y<2||y>height-2)continue;
+    const selected=point===electricalSelected;
+    ctx.beginPath();
+    ctx.arc(x,y,selected?7:point.group==="Switchboards"?5.4:4,0,Math.PI*2);
+    ctx.fillStyle=electricalColors[point.group];ctx.fill();
+    ctx.strokeStyle="#fffdf2";ctx.lineWidth=selected?2.4:1.2;ctx.stroke();
+    electricalHits.push({x,y,point});
+  }
+}
+
 const swingPivot=[1.0492,-.75];
 let swingAngle=0,swingFrom=0,swingGoal=0,swingStart=0;
 const fanPivots=new Map();
 const automationParts=[];
 let worldInteractions=[];
 function setupAutomation(model){
-  for(const board of switchboards){
-    const {room,zone,at,normal:[nx,nz],fan}=board;
+  for(const board of sheetBoards){
+    const {room,zone,fan}=board;
     const circuits=model.circuits.filter(circuit=>circuit.zone===zone);
+    const wallName=zone==="Utility"?"Utility wall light":"Wall light";
+    circuits.push(addSheetFixture(model,board,board.wall,board.height||2.30,wallName));
+    if(board.mirror)circuits.push(addSheetFixture(model,board,board.mirror,2.05,"Mirror light"));
+    for(const extra of extraWallLights.filter(point=>point.zone===zone)){
+      if(extra.displayOnly){
+        electricalPoint("Lighting",extra.name,sheetAt(...extra.mark,extra.height));
+        continue;
+      }
+      circuits.push(addSheetFixture(model,board,extra.mark,extra.height,extra.name,extra.normal));
+    }
     if(fan){
-      const id="fan-"+board.zone.toLowerCase().replace(/[^a-z]+/g,"-");
-      const [x,y,z]=fan;
+      const id="fan-"+zone.toLowerCase().replace(/[^a-z]+/g,"-");
+      const [x,y,z]=sheetAt(...fan,2.53);
+      electricalPoint("Fans",zone+" · 1,200 mm ceiling fan",[x,y,z]);
       circuits.push({id,name:"Ceiling fan"});
       fanPivots.set(id,{room,pivot:[x,z]});
       automationParts.push(
-        {center:[x,y+.068,z],size:[.033,.18,.033],color:[.25,.30,.28],group:"ceiling",circular:true},
+        {center:[x,y+.113,z],size:[.033,.21,.033],color:[.25,.30,.28],group:"ceiling",circular:true},
         {center:[x,y,z],size:[.22,.084,.22],color:[.27,.31,.29],group:"ceiling",circular:true});
       for(let i=0;i<3;i++){
         const yaw=i*Math.PI*2/3;
-        automationParts.push({center:[x+Math.sin(yaw)*.31,y-.014,z+Math.cos(yaw)*.31],
-          size:[.107,.019,.49],color:[.46,.39,.31],yaw,group:"fan",control:id,rounding:[.017,.017,.017,.017],roundingPlane:"xz"});
+        automationParts.push({center:[x+Math.sin(yaw)*.335,y-.014,z+Math.cos(yaw)*.335],
+          size:[.107,.019,.53],color:[.46,.39,.31],yaw,group:"fan",control:id,rounding:[.017,.017,.017,.017],roundingPlane:"xz"});
       }
     }
+    const mount=sheetMount(model,board.mark,1.35,board.normal);
+    if(!mount){
+      electricalPoint("Switchboards",zone+" · plan location",sheetAt(...board.mark,1.35));
+      continue;
+    }
+    const {at,normal:[nx,nz]}=mount;
+    electricalPoint("Switchboards",zone+" · lighting and fan controls",at);
     const count=Math.min(4,circuits.length),rows=Math.ceil(circuits.length/count);
     const span=count*.058+.021,height=rows*.077+.020;
     const size=(width,height,depth)=>nx?[depth,height,width]:[width,height,depth];
@@ -3575,6 +3828,8 @@ function setupAutomation(model){
       worldInteractions.push({id:"switch-"+id,room,label:zone+" · "+name,type:"switch",key:id,position:center,hit:size(.050,.067,.040),normal:[nx,0,nz]});
     });
   }
+  for(const entry of sheetReferences)electricalPoint(entry[0],entry[3],sheetAt(entry[1],entry[2],entry[4]));
+  addSheetCeilings(model);
   for(const point of model.interactions){
     if(["furniture","platform","light","lights"].includes(point.type))continue;
     if(point.type==="door"&&(point.key==="kids"||point.key==="guest-main")){
@@ -3873,6 +4128,7 @@ function fit() {
 }
 
 function selectView(view) {
+  if(view!=="top"&&electricalOpen)setElectricalOpen(false);
   if (view !== "orbit" && autoRotate) setAutoRotate(false);
   camera.view = view;
   const selected = joinery.find(item => item.id === subject);
@@ -4371,12 +4627,13 @@ themeButton.addEventListener("click", () => {
 });
 subjectSelect.addEventListener("change", () => setSubject(subjectSelect.value));
 ceilingButton.addEventListener("click", () => {
+  if(electricalOpen)setElectricalOpen(false);
   ceilingShown = !ceilingShown;
   ceilingButton.setAttribute("aria-pressed", String(ceilingShown));
   if (ceilingShown) {
     viewBeforeCeiling = camera.view;
     selectView("top");
-    sourceNote.textContent = "Fixture positions and ceiling drops are estimated from the sketches.";
+    sourceNote.textContent = "Ceiling fixtures use the W-07 electrical sheet and interior lighting sketches. Ceiling drops are modeled estimates.";
   } else {
     selectView(viewBeforeCeiling);
     sourceNote.textContent = focusedRoom ? "Room cutaway · Lighting and finishes are illustrative."
@@ -4503,7 +4760,7 @@ const walkTap=new Map();
 canvas.addEventListener("pointerdown", event => {
   canvas.setPointerCapture(event.pointerId);
   pointers.set(event.pointerId, [event.clientX, event.clientY]);
-  if(walk.active&&event.button===0&&pointers.size===1)walkTap.set(event.pointerId,[event.clientX,event.clientY]);
+  if((walk.active||electricalOpen)&&event.button===0&&pointers.size===1)walkTap.set(event.pointerId,[event.clientX,event.clientY]);
   if(pointers.size>1)walkTap.clear();
 });
 canvas.addEventListener("pointermove", event => {
@@ -4537,7 +4794,9 @@ for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
     pointers.delete(event.pointerId);
     const tap=walkTap.get(event.pointerId);
     walkTap.delete(event.pointerId);
-    if(type==="pointerup"&&tap&&Math.hypot(event.clientX-tap[0],event.clientY-tap[1])<=7)clickWalkScene(event);
+    if(type==="pointerup"&&tap&&Math.hypot(event.clientX-tap[0],event.clientY-tap[1])<=7){
+      if(electricalOpen)pickElectrical(event);else clickWalkScene(event);
+    }
   });
 }
 canvas.addEventListener("contextmenu", event => event.preventDefault());
