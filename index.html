@@ -219,6 +219,10 @@
   }
   .scene-action:focus-visible, .walk-hud button:focus-visible, .scene-sheet button:focus-visible { outline: 2px solid #2e6a52; outline-offset: 2px; }
   .scene-action { position: absolute; z-index: 2; }
+  .automation-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(116px,1fr)); gap:7px; margin:4px 0 10px; }
+  .automation-controls button { min-height:44px; border-radius:11px; border:1px solid #63847572; text-align:left; padding:7px 10px; }
+  .automation-controls button[aria-pressed="true"] { background:#dcefe2; color:#224439; border-color:#6b9c85; }
+
   #walk-entry { right: calc(12px + var(--right-inset)); bottom: calc(12px + var(--bottom-inset)); background: #e9f2e6ef; font-weight: 700; }
   body.walk-screen > header { height: 0; padding: 0; visibility: hidden; }
   .walk-hud { position: absolute; inset: 0; pointer-events: none; z-index: 3; color: #21372c; }
@@ -3417,20 +3421,28 @@ function w07Map(value,points){
 }
 const sheetAt=(u,v,height)=>[w07Map(5.71-(v-103)*.0297,w07ReferenceGrid.x),height,w07Map((u-801.5)*.02945,w07ReferenceGrid.z)];
 const sheetBoards=[
-  {room:"room-drawing",zone:"Drawing room",mark:[1010,322],normal:[0,-1],fan:[945,320]},
-  {room:"room-living-dining",zone:"Living room",mark:[829,242],normal:[0,-1],fan:[774,213]},
-  {room:"room-living-dining",zone:"Dining",mark:[723,321],normal:[0,1],fan:[774,320]},
-  {room:"room-kids-bedroom",zone:"Kids’ bedroom",mark:[708,225],normal:[0,-1],fan:[650,171]},
-  {room:"room-main-bedroom",zone:"Main bedroom",mark:[726,383],normal:[-1,0],fan:[669,452]},
-  {room:"room-guest-bedroom",zone:"Guest bedroom",mark:[888,254],normal:[1,0],fan:[961,183]},
-  {room:"room-puja-room",zone:"Puja room",mark:[815,391],normal:[-1,0]},
-  {room:"room-balcony",zone:"Balcony",mark:[828,142],normal:[1,0]},
-  {room:"room-kitchen",zone:"Kitchen",mark:[882,386],normal:[-1,0],fan:[893,448]},
-  {room:"room-pantry",zone:"Store",mark:[835,431],normal:[0,-1]},
-  {room:"room-utility",zone:"Utility",mark:[951,410],normal:[0,1]},
-  {room:"room-kids-bath",zone:"Toilet 3",mark:[637,256],normal:[-1,0]},
-  {room:"room-main-bath",zone:"Toilet 1",mark:[668,343],normal:[0,-1]},
-  {room:"room-guest-bath",zone:"Toilet 2",mark:[892,142],normal:[0,-1]}
+  {"id":"drawing-entry","room":"room-drawing","zone":"Drawing room","mark":[1010,322],"normal":[0,-1],"fan":[945,320]},
+  {"id":"living-entry","room":"room-living-dining","zone":"Living room","mark":[829,242],"normal":[0,-1],"fan":[774,213],"mountMark":[829,150]},
+  {"id":"dining-divider","room":"room-living-dining","zone":"Dining","mark":[723,321],"normal":[0,1],"fan":[774,320]},
+  {"id":"kids-entry","room":"room-kids-bedroom","zone":"Kids’ bedroom","mark":[708,225],"normal":[0,-1],"fan":[650,171]},
+  {"id":"main-entry","room":"room-main-bedroom","zone":"Main bedroom","mark":[726,383],"normal":[-1,0],"fan":[669,452]},
+  {"id":"guest-entry","room":"room-guest-bedroom","zone":"Guest bedroom","mark":[888,254],"normal":[1,0],"fan":[961,183]},
+  {"id":"puja-entry","room":"room-puja-room","zone":"Puja room","mark":[815,391],"normal":[-1,0]},
+  {"id":"balcony","room":"room-balcony","zone":"Balcony","mark":[828,142],"normal":[1,0]},
+  {"id":"kitchen-entry","room":"room-kitchen","zone":"Kitchen","mark":[882,386],"normal":[-1,0],"fan":[893,448]},
+  {"id":"pantry-entry","room":"room-pantry","zone":"Store","mark":[835,431],"normal":[0,-1]},
+  {"id":"utility-entry","room":"room-utility","zone":"Utility","mark":[951,410],"normal":[0,1]},
+  {"id":"kids-bath","room":"room-kids-bath","zone":"Toilet 3","mark":[657,303],"normal":[0,-1]},
+  {"id":"main-bath","room":"room-main-bath","zone":"Toilet 1","mark":[660,337],"normal":[0,-1]},
+  {"id":"guest-bath","room":"room-guest-bath","zone":"Toilet 2","mark":[893,141],"normal":[0,-1]},
+  {"id":"kids-bedside","room":"room-kids-bedroom","zone":"Kids’ bedroom","mark":[593,144],"normal":[0,1],"height":0.45},
+  {"id":"main-bedside","room":"room-main-bedroom","zone":"Main bedroom","mark":[633,503],"normal":[1,0],"height":0.45},
+  {"id":"main-bedside-other","room":"room-main-bedroom","zone":"Main bedroom","mark":[714,503],"normal":[1,0],"height":0.45},
+  {"id":"guest-bedside","room":"room-guest-bedroom","zone":"Guest bedroom","mark":[1011,151],"normal":[0,-1],"height":0.45},
+  {"id":"drawing-secondary","room":"room-drawing","zone":"Drawing room","mark":[942,374],"normal":[1,0]},
+  {"id":"living-secondary","room":"room-living-dining","zone":"Living room","mark":[718,175],"normal":[0,1]},
+  {"id":"kitchen-counter","room":"room-kitchen","zone":"Kitchen","mark":[859,503],"normal":[1,0]},
+  {"id":"utility-secondary","room":"room-utility","zone":"Utility","mark":[953,424],"normal":[0,1],"mountMark":[953,440]}
 ];
 const sheetReferences=[
   ["Power",1014,349,"Distribution board",1.50],
@@ -3464,14 +3476,24 @@ const sheetReferences=[
   ["Services",947,414,"Kitchen gas detector vicinity",1.35],
   ["Services",663,291,"Toilet 3 exhaust point",2.25],
   ["Services",660,336,"Toilet 1 exhaust point",2.25],
-  ["Services",882,114,"Toilet 2 exhaust point",2.25]
+  ["Services",882,114,"Toilet 2 exhaust point",2.25],
+  ["Services",570,370,"ODU-1 · Main-bedroom outdoor AC position",.45],
+  ["Services",567,279,"ODU-2 · Bedroom 3 outdoor AC position",.45],
+  ["Services",720,121,"ODU-3 · Living-room outdoor AC position",.45],
+  ["Services",856,79,"ODU-4 · Bedroom 2 outdoor AC position",.45],
+  ["Services",1046,276,"ODU-5 · Drawing-room outdoor AC provision",.45],
+  ["Services",945,320,"Drawing-room ceiling AC provision · confirm coordination with fan",2.71],
+  ["Lighting",775,132,"Balcony builder lighting point",2.30],
+  ["Power",879,500,"Kitchen mixer / appliance points",1.05],
+  ["Power",947,451,"Kitchen hob and chimney provision",1.05]
 ];
 const sheetFireRoute=[[716,202],[716,373],[1008,373],[1008,266],[833,266],[833,203]];
 const sheetFireBranches=[[[716,373],[681,373],[681,390]],[[833,373],[833,429],[802,429]],[[1008,324],[1032,324]]];
 const electricalPoints=[];
 const electricalColors={"Switchboards":"#386b56","Lighting":"#a36522","Fans":"#456ba8","Power":"#7564a4","Entry and data":"#187f87","Services":"#5f7477","Fire service":"#bc5552"};
 const mountNormals=[[1,0],[-1,0],[0,1],[0,-1]];
-function sheetMount(model,mark,height,normal){
+function sheetMount(model,mark,height,normal,roomId){
+  const regions=model.roomViews.find(room=>room.id===roomId)?.regions||[];
   const [x,,z]=sheetAt(...mark,height);
   let match,cost=Infinity;
   for(const wall of model.boxes){
@@ -3480,11 +3502,13 @@ function sheetMount(model,mark,height,normal){
     if(height<cy-h/2+.025||height>cy+h/2-.025||Math.min(w,d)>.25)continue;
     const rotated=Math.abs(Math.sin(wall.yaw||0))>.9;
     const wx=rotated?d:w,wz=rotated?w:d;
-    for(const [nx,nz] of normal?[normal]:mountNormals){
+    for(const [nx,nz] of mountNormals){
       if((nx?wx:wz)>.25||(nx?wz:wx)<.32)continue;
       const px=nx?cx+nx*(wx/2+.012):clamp(x,cx-wx/2+.145,cx+wx/2-.145);
       const pz=nz?cz+nz*(wz/2+.012):clamp(z,cz-wz/2+.145,cz+wz/2-.145);
-      const delta=Math.hypot(px-x,pz-z);
+      const faceX=px+nx*.13,faceZ=pz+nz*.13;
+      if(!regions.some(([x0,z0,x1,z1])=>faceX>=x0-.12&&faceX<=x1+.12&&faceZ>=z0-.12&&faceZ<=z1+.12))continue;
+      const delta=Math.hypot(px-x,pz-z)+(normal&&normal[0]===nx&&normal[1]===nz?0:.28);
       if(delta<cost){cost=delta;match={at:[px,height,pz],normal:[nx,nz]};}
     }
   }
@@ -3615,51 +3639,161 @@ function swingBackrestOffset(){
 const fanPivots=new Map();
 const automationParts=[];
 let worldInteractions=[];
+
+function addServiceLighting(model,ceiling){
+  // Ceiling-mounted study positions; W-07 identifies service lighting but the interior ceiling routes are pending.
+  const lights=[
+    ["service-kitchen","Kitchen","room-kitchen",-4.02,3.04],
+    ["service-pantry","Store","room-pantry",-5.18,.30],
+    ["service-utility","Utility","room-utility",-4.57,5.50],
+    ["service-puja","Puja room","room-puja-room",-3.33,.09],
+    ["service-main-bath","Toilet 1","room-main-bath",-1.72,-4.98],
+    ["service-kids-bath","Toilet 3","room-kids-bath",.06,-5.06],
+    ["service-guest-bath","Toilet 2","room-guest-bath",4.42,2.02]
+  ];
+  for(const [id,zone,room,x,z] of lights){
+    model.circuits.push({id,zone,name:"Ceiling light",kelvin:5000});
+    model.fixtures.push({room,position:[x,ceiling-.015,z],intensity:.56,circuit:id});
+    model.boxes.push(
+      {center:[x,ceiling+.005,z],size:[.073,.014,.073],color:[.85,.84,.8],group:"light-housing",circular:true,mountedRoom:room},
+      {center:[x,ceiling-.005,z],size:[.052,.006,.052],color:[.9,.9,.87],group:"light-lens",circuit:id,emissive:"down",circular:true,mountedRoom:room});
+  }
+  const balcony="room-balcony", circuit="balcony-downlight";
+  const [,,z]=sheetAt(775,132,2.30);
+  model.circuits.push({id:circuit,zone:"Balcony",name:"Balcony light",kelvin:5000});
+  model.fixtures.push({room:balcony,position:[4.61,2.22,z],intensity:.55,circuit});
+  model.boxes.push(
+    {center:[4.57,2.30,z],size:[.105,.10,.096],color:[.23,.27,.25],group:"light-housing",mountedRoom:balcony},
+    {center:[4.59,2.246,z],size:[.058,.007,.058],color:[.91,.90,.86],group:"light-lens",circuit,emissive:"down",circular:true,mountedRoom:balcony});
+}
+const climateControls=new Map();
+const exhaustControls=new Map();
+function addExhaustPoints(ceiling){
+  const outlets=new Map();
+  for(const [zone,x,z] of [["Toilet 1",-1.24,-4.27],["Toilet 2",4.54,2.37],["Toilet 3",-.23,-4.27]]){
+    const id="exhaust-"+zone.at(-1);
+    exhaustControls.set(id,{on:false});
+    outlets.set(zone,{id,name:"Exhaust fan"});
+    automationParts.push(
+      {center:[x,ceiling-.006,z],size:[.206,.018,.206],color:[.87,.87,.84],group:"ceiling"},
+      {center:[x,ceiling-.018,z],size:[.151,.011,.151],color:[.54,.58,.53],group:"ceiling",circular:true},
+      {center:[x+.073,ceiling-.016,z+.076],size:[.018,.007,.013],color:[.35,.78,.49],group:"ceiling",control:id,powered:true});
+  }
+  return outlets;
+}
+function addIndoorAcUnits(){
+  const units=new Map();
+  const points=[
+    ["ac-living","Living room","room-living-dining",[4.23,2.464,-.78],-Math.PI/2],
+    ["ac-kids","Kids’ bedroom","room-kids-bedroom",[1.22,2.464,-4.74],Math.PI/2],
+    ["ac-main","Main bedroom","room-main-bedroom",[-2.87,2.464,-4.81],-Math.PI/2],
+    ["ac-guest","Guest bedroom","room-guest-bedroom",[4.13,2.464,3.035],0]
+  ];
+  for(const [id,zone,room,center,yaw] of points){
+    const [x,y,z]=center;
+    const face=(rise,depth)=>[x+Math.sin(yaw)*depth,y+rise,z+Math.cos(yaw)*depth];
+    climateControls.set(id,{on:false});
+    units.set(zone,{id,name:"Air conditioner"});
+    electricalPoint("Services",zone+" · Indoor split AC (IDU)",center);
+    automationParts.push(
+      {center,size:[.95,.255,.205],yaw,color:[.88,.89,.85],group:"upper",furniture:"indoor-ac"},
+      {center:face(-.077,.102),size:[.827,.039,.012],yaw,color:[.29,.33,.31],group:"upper",furniture:"indoor-ac"},
+      {center:face(.034,.104),size:[.027,.009,.007],yaw,color:[.35,.78,.49],group:"upper",control:id,powered:true,furniture:"indoor-ac"});
+  }
+  return units;
+}
+function addSofas(model){
+  const drawing={x:-1.99,z:4.24,yaw:Math.PI/2,id:"drawing-recliner",color:[.70,.60,.48]};
+  const living={x:3.09,z:.375,yaw:Math.PI,id:"living-sectional",color:[.72,.70,.61]};
+  const recliner="drawing-recliner-footrests";
+  const round=[.035,.035,.035,.035];
+  function sofaPart(sofa,x,y,z,w,h,d,part={}){
+    const sin=Math.sin(sofa.yaw),cos=Math.cos(sofa.yaw);
+    model.boxes.push({center:[sofa.x+x*cos+z*sin,y,sofa.z+z*cos-x*sin],size:[w,h,d],yaw:sofa.yaw,
+      color:sofa.color,group:"interior",furniture:sofa.id,finish:[3,.92],rounding:round,...part});
+  }
+  function base(sofa,length){
+    sofaPart(sofa,0,.252,0,length,.199,.91);
+    for(const x of [-length/2+.065,length/2-.065]){
+      sofaPart(sofa,x,.082,.33,.092,.164,.089,{finish:[0,1],color:[.43,.33,.25]});
+      sofaPart(sofa,x,.082,-.33,.092,.164,.089,{finish:[0,1],color:[.43,.33,.25]});
+      sofaPart(sofa,x,.465,.019,.154,.30,.85);
+    }
+  }
+  base(drawing,2.25);
+  for(const x of [-.647,0,.647]){
+    sofaPart(drawing,x,.398,.097,.618,.144,.668);
+    const movable=x!==0;
+    const closed=movable?{cabinetDoor:recliner,cabinetPose:"closed"}:{};
+    sofaPart(drawing,x,.708,-.33,.617,.553,.234,{tilt:-.09,...closed});
+    if(movable){
+      sofaPart(drawing,x,.733,-.344,.617,.553,.234,{tilt:-.28,cabinetDoor:recliner,cabinetPose:"open"});
+      sofaPart(drawing,x,.321,.604,.569,.118,.37,{cabinetDoor:recliner,cabinetPose:"open"});
+    }
+  }
+  base(living,2.35);
+  for(const x of [-.705,0,.705]){
+    sofaPart(living,x,.392,.031,.677,.137,.761);
+    sofaPart(living,x,.654,-.341,.686,.488,.198,{tilt:-.075});
+  }
+  // Dining-side chaise extension leaves the balcony end of the sectional clear.
+  sofaPart(living,.705,.252,.697,.733,.199,.494);
+  sofaPart(living,.705,.392,.678,.711,.139,.540);
+  sofaPart(living,.94,.082,.884,.09,.164,.09,{finish:[0,1],color:[.43,.33,.25]});
+  sofaPart(living,.47,.082,.884,.09,.164,.09,{finish:[0,1],color:[.43,.33,.25]});
+  worldInteractions.push({id:recliner,room:"room-drawing",label:"Three-seat recliner",type:"recliner",key:recliner,
+    position:[drawing.x+.43,.59,drawing.z],hit:[.22,.45,2.25],normal:[1,0,0]});
+}
+
 function setupAutomation(model){
+  const ceiling=model.confirmedDimensions.finishedCeiling/1000;
+  addServiceLighting(model,ceiling);
+  const fans=new Map();
+  for(const {room,zone,fan} of sheetBoards){
+    if(!fan)continue;
+    const id="fan-"+zone.toLowerCase().replace(/[^a-z]+/g,"-");
+    fans.set(zone,{id,name:"Ceiling fan"});
+    const [x,y,z]=sheetAt(...fan,ceiling-.18);
+    electricalPoint("Fans",zone+" · 1,200 mm ceiling fan",[x,y,z]);
+    fanPivots.set(id,{room,pivot:[x,z],on:false});
+    automationParts.push(
+      {center:[x,y+.10,z],size:[.033,.20,.033],color:[.25,.30,.28],group:"ceiling",circular:true},
+      {center:[x,y,z],size:[.22,.084,.22],color:[.27,.31,.29],group:"ceiling",circular:true});
+    for(let i=0;i<3;i++){
+      const yaw=i*Math.PI*2/3;
+      automationParts.push({center:[x+Math.sin(yaw)*.335,y-.014,z+Math.cos(yaw)*.335],
+        size:[.107,.019,.53],color:[.46,.39,.31],yaw,group:"fan",control:id,rounding:[.017,.017,.017,.017],roundingPlane:"xz"});
+    }
+  }
+  const units=addIndoorAcUnits();
+  const exhausts=addExhaustPoints(ceiling);
   for(const board of sheetBoards){
-    const {room,zone,fan}=board;
+    const {id,room,zone,mark,normal,mountMark,height=1.35}=board;
     const circuits=model.circuits.filter(circuit=>circuit.zone===zone);
-    if(fan){
-      const id="fan-"+zone.toLowerCase().replace(/[^a-z]+/g,"-");
-      const [x,y,z]=sheetAt(...fan,2.53);
-      electricalPoint("Fans",zone+" · 1,200 mm ceiling fan",[x,y,z]);
-      circuits.push({id,name:"Ceiling fan"});
-      fanPivots.set(id,{room,pivot:[x,z]});
-      automationParts.push(
-        {center:[x,y+.113,z],size:[.033,.21,.033],color:[.25,.30,.28],group:"ceiling",circular:true},
-        {center:[x,y,z],size:[.22,.084,.22],color:[.27,.31,.29],group:"ceiling",circular:true});
-      for(let i=0;i<3;i++){
-        const yaw=i*Math.PI*2/3;
-        automationParts.push({center:[x+Math.sin(yaw)*.335,y-.014,z+Math.cos(yaw)*.335],
-          size:[.107,.019,.53],color:[.46,.39,.31],yaw,group:"fan",control:id,rounding:[.017,.017,.017,.017],roundingPlane:"xz"});
-      }
-    }
-    const mount=sheetMount(model,board.mark,1.35,board.normal);
-    if(!mount){
-      electricalPoint("Switchboards",zone+" · plan location",sheetAt(...board.mark,1.35));
-      continue;
-    }
+    if(fans.has(zone))circuits.push(fans.get(zone));
+    if(units.has(zone))circuits.push(units.get(zone));
+    if(exhausts.has(zone))circuits.push(exhausts.get(zone));
+    const mount=sheetMount(model,mountMark||mark,height,normal,room);
+    if(mountMark||!mount)electricalPoint("Switchboards",zone+" · W-07 reference point",sheetAt(...mark,height));
+    if(!mount)continue;
     const {at,normal:[nx,nz]}=mount;
-    electricalPoint("Switchboards",zone+" · plan location",at);
-    const count=Math.max(1,Math.min(4,circuits.length));
-    const rows=Math.max(1,Math.ceil(circuits.length/count));
-    const span=count*.058+.021,height=rows*.077+.020;
+    const label=zone+" · "+(id.includes("bedside")?"Bedside automation":id.includes("secondary")||id.includes("counter")?"Secondary automation":"Automation panel");
+    electricalPoint("Switchboards",label,at);
+    const wide=.19,tall=.17;
     const size=(width,height,depth)=>nx?[depth,height,width]:[width,height,depth];
     const atPoint=(across,up,depth)=>[at[0]+nz*across+nx*depth,at[1]+up,at[2]-nx*across+nz*depth];
-    automationParts.push({center:atPoint(0,0,0),size:size(span,height,.022),color:[.29,.36,.33],group:"switchboard"});
-    circuits.forEach(({id,name},index)=>{
-      const row=Math.floor(index/4), columns=Math.min(4,circuits.length-row*4);
-      const across=(index%4-(columns-1)/2)*.058;
-      const up=((rows-1)/2-row)*.077;
-      const center=atPoint(across,up,.021);
-      automationParts.push({center:atPoint(across,up,.013),size:size(.050,.067,.012),color:[.18,.23,.21],group:"switchboard"});
+    automationParts.push(
+      {center:at,size:size(wide,tall,.021),color:[.16,.20,.19],group:"switchboard"},
+      {center:atPoint(0,.013,.012),size:size(.162,.109,.005),color:[.20,.30,.29],group:"switchboard"},
+      {center:atPoint(-.055,-.058,.013),size:size(.021,.005,.005),color:[.54,.77,.59],group:"switchboard"});
+    circuits.slice(0,8).forEach(({id},index)=>{
+      const column=index%4,row=Math.floor(index/4);
+      const center=atPoint((column-1.5)*.036,.036-row*.047,.017);
       for(const powered of [false,true]){
-        automationParts.push({center,size:size(.044,.058,.016),color:powered?[.82,.88,.78]:[.46,.49,.46],group:"switchboard",control:id,powered});
-        automationParts.push({center:atPoint(across,up+(powered?.019:-.018),.031),size:size(.017,.009,.005),
-          color:powered?[.25,.69,.44]:[.27,.31,.29],group:"switchboard",control:id,powered});
+        automationParts.push({center,size:size(.028,.032,.005),color:powered?[.35,.72,.55]:[.29,.38,.35],group:"switchboard",control:id,powered});
       }
-      worldInteractions.push({id:"switch-"+id,room,label:zone+" · "+name,type:"switch",key:id,position:center,hit:size(.050,.067,.040),normal:[nx,0,nz]});
     });
+    worldInteractions.push({id:"panel-"+id,room,label,type:"automation",circuits,position:atPoint(0,0,.024),hit:size(wide,tall,.026),normal:[nx,0,nz]});
   }
   const fixtureNames=new Map(model.circuits.map(circuit=>[circuit.id,circuit]));
   for(const fixture of model.fixtures){
@@ -3700,22 +3834,25 @@ function setupAutomation(model){
   worldInteractions.push({id:"swing-backrest",room:"room-living-dining",label:"Swing backrest",type:"swing",position:[swingPivot[0]-swingReach,.81,swingPivot[2]],hit:[.17,.47,1.70]});
 }
 function switchIsOn(id){
-  return circuitSettings.get(id)?.on ?? fanPivots.get(id)?.on ?? false;
+  return circuitSettings.get(id)?.on ?? fanPivots.get(id)?.on ?? climateControls.get(id)?.on ?? exhaustControls.get(id)?.on ?? false;
+}
+function updateDevice(id,on){
+  const device=circuitSettings.get(id)||fanPivots.get(id)||climateControls.get(id)||exhaustControls.get(id);
+  if(device)device.on=on;
+}
+function updateAutomation(){
+  renderLightingSwitches();
+  refreshLighting();
 }
 function activateWorld(point){
   if(!point)return;
   const {type,key}=point;
-  if(type==="switch"||type==="light"){
-    const circuit=circuitSettings.get(key);
-    const fan=fanPivots.get(key);
-    if(circuit){
-      circuit.on=!circuit.on;
-      renderLightingSwitches();
-      refreshLighting();
-    }else if(fan){
-      fan.on=!fan.on;redraw();
-    }
-  }else if(type==="cabinet"){
+  if(type==="automation"){
+    openInteraction(point);
+  }else if(type==="switch"||type==="light"){
+    updateDevice(key,!switchIsOn(key));
+    updateAutomation();
+  }else if(type==="cabinet"||type==="recliner"){
     if(openCabinetDoors.has(key))openCabinetDoors.delete(key);else openCabinetDoors.add(key);
     updateCollision();redraw();
   }else if(type==="door"){
@@ -3777,7 +3914,8 @@ function pickWorld(eye,ray,reach=2.8){
   return picked;
 }
 function useLabel(point){
-  if(point.type==="switch")return (switchIsOn(point.key)?"Turn off · ":"Turn on · ")+point.label.split(" · ").at(-1);
+  if(point.type==="automation")return "Open "+point.label.split(" · ").at(-1).toLowerCase();
+  if(point.type==="recliner")return cabinetPose(point.key)==="open"?"Return recliner upright":"Recline outer seats";
   if(point.type==="door")return doorsFor(point.key)==="closed"?point.label+(point.side?" · "+point.side+" side":""):"Adjust "+point.label;
   if(point.type==="swing")return "Flip swing backrest";
   if(point.type==="cabinet")return (cabinetPose(point.id)==="closed"?"Open · ":"Close · ")+point.label;
@@ -3829,7 +3967,38 @@ function openInteraction(point){
   sceneSheet.hidden=false;
   if(walk.active&&wasClosed)document.querySelector("#close-scene-sheet").focus({preventScroll:true});
   const {type,key}=point;
-  if(type==="door"){
+  if(type==="automation"){
+    const controls=document.createElement("div");
+    controls.className="automation-controls";
+    const devices=point.circuits;
+    for(const {id,name} of devices){
+      const on=switchIsOn(id);
+      const button=action(name+" · "+(on?"On":"Off"),()=>{
+        updateDevice(id,!on);
+        updateAutomation();
+        openInteraction(point);
+        sheetBody.querySelector("[data-device='"+id+"']")?.focus({preventScroll:true});
+      },controls);
+      button.dataset.device=id;
+      button.setAttribute("aria-pressed",String(on));
+    }
+    if(devices.length){
+      sheetBody.append(controls);
+      const scenes=document.createElement("div");
+      scenes.className="action-row";
+      sheetBody.append(scenes);
+      action("Lights on",()=>{
+        for(const {id} of devices)if(circuitSettings.has(id))updateDevice(id,true);
+        updateAutomation();openInteraction(point);
+      },scenes);
+      action("All off",()=>{
+        for(const {id} of devices)updateDevice(id,false);
+        updateAutomation();openInteraction(point);
+      },scenes);
+    }else{
+      statusText("Builder lighting point shown in the electrical plan.");
+    }
+  }else if(type==="door"){
     const sliding=key==="kids"||key==="guest-main";
     const options=sliding?[["closed","Closed"],["open-left","Open left bay"],["open-right","Open right bay"]]:[["closed","Closed"],["open-left","Open"]];
     const current=doorsFor(key);
@@ -3939,7 +4108,7 @@ function redraw() {
     const cleaning=robotRunning&&!robot.paused&&!robot.complete;
     const moving=walk.active&&(walk.route.length||walk.keys.size||Math.hypot(...walk.stick)>.02||Math.hypot(walk.vx,walk.vz)>.025);
     const swinging=swingAngle!==swingGoal;
-    const fans=walk.active&&[...fanPivots.values()].some(fan=>fan.on&&fan.room===walk.room?.id);
+    const fans=[...fanPivots.values()].some(fan=>fan.on&&(walk.active?fan.room===walk.room?.id:ceilingShown));
     const animated=autoRotate||cleaning||moving||swinging||fans;
     if (animated && !moving && !pointers.size && lastFrameTime && time-lastFrameTime<1000/30) {
       redraw();
@@ -4726,6 +4895,7 @@ try {
     roomViews = model.roomViews || [];
     loadSharedDesign();
     setupAutomation(model);
+    addSofas(model);
     activeSceneBoxes=sceneBoxes(model.boxes);
     renderer = createRenderer(activeSceneBoxes);
     roomLabels = (model.rooms || []).map(({ name, position }) => {

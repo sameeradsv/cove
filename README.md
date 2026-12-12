@@ -60,3 +60,9 @@ The loft bottom meets the W‑2 window heads at 2,100 mm. The 609.6 mm lofts fin
 The dimensioned shell and furniture sizes are reviewed separately from items without a written dimension. Current offsets for site joinery, sink positions, and the unconfirmed profile-light lines still need setting-out dimensions before they can be treated as exact.
 
 The 101.6 mm false ceiling covers the interior, including dressing areas, washrooms, kitchen, store, utility and Puja. Service grid lines sit on the common ceiling plane. The ceiling-plan view hides the solid mesh so fixtures remain visible. The bedroom joinery has continuous cabinet-to-loft closures over the closed storage bays while keeping the separate window recesses.
+
+## Home automation and seating
+
+In the walkthrough, click a wall automation panel or aim at it and press E. Panel tiles control lighting, ceiling and exhaust fans, and modeled split ACs. Secondary panels for the same zone share states. The master and guest controls remain independent. The AC state is visual and does not simulate cooling. The Electrical view distinguishes the W-07 reference marks from panels moved to retained walls beside an opening. Service-area ceiling lights are study locations while their final setting-out remains to be confirmed. The drawing-room central AC provision is mapped, pending coordination with the fan point.
+
+Click the drawing-room three-seater in the walkthrough to extend or retract the two outside footrests. The living sectional is a 2.35 m fit study with a dining-end chaise.
