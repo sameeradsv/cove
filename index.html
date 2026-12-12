@@ -228,6 +228,88 @@
   .walk-hud { position: absolute; inset: 0; pointer-events: none; z-index: 3; color: #21372c; }
   .walk-top, .walk-tip { position: absolute; }
   .walk-top { top: calc(8px + var(--top-inset)); inset-inline: 9px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+  .design-stats {
+    --stats-top: 9px;
+    --stats-bg: rgb(244 249 241 / .70);
+    --stats-ink: #142e22;
+    --stats-border: rgb(53 94 72 / .40);
+    --stats-track: rgb(35 77 57 / .19);
+    --stats-fill: #427459;
+    position: absolute;
+    inset: var(--stats-top) calc(10px + var(--right-inset)) calc(8px + var(--bottom-inset)) auto;
+    z-index: 3;
+    width: min(190px, 52vw);
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    pointer-events: none;
+    color: var(--stats-ink);
+    font: 600 12px/1.35 system-ui, sans-serif;
+  }
+  :root[data-theme="dark"] .design-stats {
+    --stats-bg: rgb(22 37 29 / .76);
+    --stats-ink: #f0f6ed;
+    --stats-border: rgb(179 209 184 / .40);
+    --stats-track: rgb(196 223 204 / .24);
+    --stats-fill: #aacfb6;
+  }
+  body.toolbar-hidden:not(.walk-screen) .design-stats { --stats-top: calc(50px + var(--top-inset)); }
+  body.walk-screen .design-stats { --stats-top: calc(var(--walk-top-bottom, 58px) + 6px); }
+  main:has(#electrical-panel:not([hidden])) .design-stats { display: none; }
+  .design-stats details {
+    width: max-content;
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--stats-border);
+    border-radius: 11px;
+    background: var(--stats-bg);
+  }
+  .design-stats details[open] { width: 100%; }
+  .design-stats summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    flex: none;
+    padding: 6px 9px;
+    pointer-events: auto;
+    cursor: pointer;
+    list-style: none;
+  }
+  .design-stats summary::-webkit-details-marker { display: none; }
+  .design-stats summary:focus-visible { outline-offset: -3px; }
+  .design-stats summary::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    margin-inline: 1px 2px;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+  }
+  .design-stats [open] > summary::after { transform: rotate(225deg); }
+  .stats-overall { margin-inline-start: auto; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .stats-overall small { font-size: 10px; margin-inline-start: 1px; }
+  .stats-body { min-height: 0; padding: 0 8px 8px; overflow: auto; overscroll-behavior: contain; }
+  .stats-body p { margin: 0 0 5px; font-size: 10px; font-weight: 550; }
+  .stats-body dl { margin: 0; }
+  .stats-body dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; padding-block: 1px; }
+  .stats-body dt { min-width: 0; }
+  .stats-body dd { margin: 0; display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+  .stats-body meter { appearance: none; width: 24px; height: 4px; border: 0; background: var(--stats-track); border-radius: 4px; }
+  .stats-body meter::-webkit-meter-bar { height: 4px; background: var(--stats-track); border: 0; border-radius: 4px; }
+  .stats-body meter::-webkit-meter-optimum-value { background: var(--stats-fill); border-radius: 4px; }
+  .stats-body meter::-moz-meter-bar { background: var(--stats-fill); border-radius: 4px; }
+  @media (max-height: 530px) {
+    .design-stats [open] > .stats-body { pointer-events: auto; }
+    main:has(#scene-sheet:not([hidden])) .design-stats { display: none; }
+  }
+
   .walk-top > * { pointer-events: auto; }
   .walk-location { border-radius: 9px; background: #edf5e9ef; padding: 6px 10px; font-weight: 650; }
   .walk-tools { margin-inline-start: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
@@ -463,6 +545,25 @@
     <button type="button" id="walk-stick" aria-label="Movement joystick. Drag in the direction you want to walk."></button>
     <span class="walk-tip">WASD or arrows · Click an object to use it · Click the floor to walk</span>
   </div>
+  <aside class="design-stats" aria-label="Whole-house design ratings">
+    <details id="design-stats">
+      <summary><span>Design stats</span><span class="stats-overall" aria-label="3.4 out of 5">3.4<small>/5</small></span></summary>
+      <div class="stats-body">
+        <p>Preliminary · Whole house</p>
+        <dl>
+          <div><dt>Daily use</dt><dd><meter min="0" max="5" value="4" aria-hidden="true"></meter><span aria-label="4 out of 5">4.0</span></dd></div>
+          <div><dt>Storage</dt><dd><meter min="0" max="5" value="4" aria-hidden="true"></meter><span aria-label="4 out of 5">4.0</span></dd></div>
+          <div><dt>Cleaning</dt><dd><meter min="0" max="5" value="3" aria-hidden="true"></meter><span aria-label="3 out of 5">3.0</span></dd></div>
+          <div><dt>Material care</dt><dd><meter min="0" max="5" value="3" aria-hidden="true"></meter><span aria-label="3 out of 5">3.0</span></dd></div>
+          <div><dt>Japandi layout</dt><dd><meter min="0" max="5" value="3.5" aria-hidden="true"></meter><span aria-label="3.5 out of 5">3.5</span></dd></div>
+          <div><dt>Japandi finishes</dt><dd><meter min="0" max="5" value="3.5" aria-hidden="true"></meter><span aria-label="3.5 out of 5">3.5</span></dd></div>
+          <div><dt>Light &amp; comfort</dt><dd><meter min="0" max="5" value="3.5" aria-hidden="true"></meter><span aria-label="3.5 out of 5">3.5</span></dd></div>
+          <div><dt>Service access</dt><dd><meter min="0" max="5" value="3" aria-hidden="true"></meter><span aria-label="3 out of 5">3.0</span></dd></div>
+          <div><dt>Cost &amp; buildability</dt><dd><meter min="0" max="5" value="3" aria-hidden="true"></meter><span aria-label="3 out of 5">3.0</span></dd></div>
+        </dl>
+      </div>
+    </details>
+  </aside>
   <section class="scene-sheet" id="scene-sheet" aria-labelledby="scene-sheet-title" hidden>
     <header><h2 id="scene-sheet-title"></h2><button type="button" id="close-scene-sheet" aria-label="Close interaction">×</button></header>
     <div id="scene-sheet-body" class="scene-sheet-body"></div>
@@ -4982,7 +5083,17 @@ document.addEventListener("visibilitychange", () => {
 });
 updateToolbarLayout();
 
+const walkTop = document.querySelector(".walk-top");
+const statsDisclosure = document.querySelector("#design-stats");
+const statsDesktop = matchMedia("(min-width: 1024px) and (min-height: 620px)");
+function setStatsDefault() { statsDisclosure.open = statsDesktop.matches; }
+setStatsDefault();
+statsDesktop.addEventListener("change", setStatsDefault);
+
 const viewportObserver = new ResizeObserver(entries => {
+  if (entries.some(entry => entry.target === walkTop) && walkTop.offsetHeight) {
+    walkTop.closest("main").style.setProperty("--walk-top-bottom", (walkTop.offsetTop + walkTop.offsetHeight) + "px");
+  }
   if (entries.some(entry => entry.target === toolbar)) {
     document.documentElement.style.setProperty("--toolbar-height", toolbar.offsetHeight + "px");
   }
@@ -4996,6 +5107,7 @@ const viewportObserver = new ResizeObserver(entries => {
   redraw();
 });
 viewportObserver.observe(toolbar);
+viewportObserver.observe(walkTop);
 viewportObserver.observe(canvas);
 
 try {

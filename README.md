@@ -72,3 +72,7 @@ Click the drawing-room three-seater in the walkthrough to extend or retract the 
 The guest bench follows the 6 ft by 2 ft drawing with five 14 in front panels, 16 in to the top of the case including wheels, and a separate 1 in cushion lip. The store has joinery on its left and opposite walls with a shared 24 in open corner. Its W-07 ventilator remains 700 × 900 mm.
 
 The kitchen retains the W-07 horizontal setting-out for the 1,200 × 900 mm window. The head is 2,100 mm and the sill is 1,200 mm, so the 600 mm window-wall loft finishes at the 2,700 mm false ceiling. The two kitchen elevations use their written cabinet widths and depths. The wall lengths do not include the perpendicular corner allowance. Upper glass-shelf widths and filler positions were fitted around the builder window. Door hardware, finishes and appliance models are illustrative.
+
+## Design stats
+
+The translucent Design stats panel shows the preliminary whole-house ratings discussed for T11 2707. It sits below the top controls in both the overview and walkthrough. On smaller screens it starts collapsed; select Design stats to toggle it. The overall value is the unweighted average of the nine ratings.
