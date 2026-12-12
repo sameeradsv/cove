@@ -53,13 +53,13 @@ Fixture positions, avatars, and dimensions are illustrative.
 
 ## Dimension verification
 
-The W‑07 builder plan governs the shell, named room sizes, and scheduled openings. Cove uses the printed metric dimensions where a joinery drawing gives both units. The retained opening centre locations follow the plan drawing where no setting-out offset is labeled.
+The W‑07 builder plan governs the shell, named room sizes, and scheduled openings. Cove uses printed metric dimensions as written. Inch-only sketch dimensions use the project convention of 25 mm per inch. The retained opening centre locations follow the plan drawing where no setting-out offset is labeled.
 
-The loft bottom meets the W‑2 window heads at 2,100 mm. The 609.6 mm lofts finish at the false ceiling at 2,709.6 mm. A 101.6 mm ceiling drop gives a derived slab underside of 2,811.2 mm. Cove uses plain hinged loft doors, with no top gap. The guest window wardrobe uses the kids’ layout without the pull-out mirror.
+The loft bottom meets the W‑2 window heads at 2,100 mm. The 600 mm lofts finish at the false ceiling at 2,700 mm. A 100 mm ceiling drop gives a derived slab underside of 2,800 mm. Cove uses plain hinged loft doors, with no top gap. The guest window wardrobe uses the kids’ layout without the pull-out mirror.
 
 The dimensioned shell and furniture sizes are reviewed separately from items without a written dimension. Current offsets for site joinery, sink positions, and the unconfirmed profile-light lines still need setting-out dimensions before they can be treated as exact.
 
-The 101.6 mm false ceiling covers the interior, including dressing areas, washrooms, kitchen, store, utility and Puja. Service grid lines sit on the common ceiling plane. The ceiling-plan view hides the solid mesh so fixtures remain visible. The bedroom joinery has continuous cabinet-to-loft closures over the closed storage bays while keeping the separate window recesses.
+The 100 mm false ceiling covers the interior, including dressing areas, washrooms, kitchen, store, utility and Puja. Service grid lines sit on the common ceiling plane. The ceiling-plan view hides the solid mesh so fixtures remain visible. The bedroom joinery has continuous cabinet-to-loft closures over the closed storage bays while keeping the separate window recesses.
 
 ## Home automation and seating
 
@@ -71,4 +71,4 @@ Click the drawing-room three-seater in the walkthrough to extend or retract the 
 
 The guest bench follows the 6 ft by 2 ft drawing with five 14 in front panels, 16 in to the top of the case including wheels, and a separate 1 in cushion lip. The store has joinery on its left and opposite walls with a shared 24 in open corner. Its W-07 ventilator remains 700 × 900 mm.
 
-The kitchen retains the W-07 horizontal setting-out for the 1,200 × 900 mm window. The head is 2,109.6 mm and the sill is 1,209.6 mm, so the 600 mm window-wall loft finishes at the 2,709.6 mm false ceiling. The two kitchen elevations use their written cabinet widths and depths. The wall lengths do not include the perpendicular corner allowance. Upper glass-shelf widths and filler positions were fitted around the builder window. Door hardware, finishes and appliance models are illustrative.
+The kitchen retains the W-07 horizontal setting-out for the 1,200 × 900 mm window. The head is 2,100 mm and the sill is 1,200 mm, so the 600 mm window-wall loft finishes at the 2,700 mm false ceiling. The two kitchen elevations use their written cabinet widths and depths. The wall lengths do not include the perpendicular corner allowance. Upper glass-shelf widths and filler positions were fitted around the builder window. Door hardware, finishes and appliance models are illustrative.
