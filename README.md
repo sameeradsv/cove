@@ -7,7 +7,7 @@ Cove is an interactive 3D home and interior design viewer for T11 2707.
 ## Overview and walkthrough
 
 - The overview keeps the room picker, orbit, pan, zoom, and **Fit** controls. **View options** holds alternate cameras, the ceiling plan, the robot preview, and narrow-screen tools.
-- Use **Enter house** and choose one of six avatars. Drag the preview or use its rotation buttons to inspect the avatar. Start near the main entrance, walk with WASD or arrows, and drag to look or enable **Mouse look**. On touchscreens, use the joystick and swipe the scene. **Rooms** jumps directly to a room. Click or tap visible floor to walk there while the camera stays at the avatar’s eye height.
+- Use **Enter house** and choose a woman or man eye height. Start near the main entrance, walk with WASD or arrows, and drag to look or enable **Mouse look**. On touchscreens, use the joystick and swipe the scene. **Rooms** jumps directly to a room. Click or tap visible floor to walk there while the camera stays at the selected eye height. The walkthrough time control switches between Daylight, Sunset, and Night while keeping individual switch states. **Rooms → Balcony** starts facing an illustrative skyline from the 27th floor.
 - Click or tap fixtures, furniture, wardrobe panels, or individual rockers on the wall switchboards. With keyboard controls, aim the crosshair at the object and press **E**. Different wardrobe panels open their respective sliding bays. The swing backrest rotates to the opposite side when used. **Design** contains finish, material, and layout choices.
 - In-room switchboards are modeled at 1,350 mm above the floor and ceiling fan points use the W-07 electrical sheet. The home’s earlier custom lighting groups remain available alongside the wall and mirror fixtures from the builder drawing. Switches and fan states only affect the current session.
 - Open **View options → Electrical plan** to see selectable layers for switchboards, lamps, fans, power, entry and data, services, and the visible fire-pipe route. The ceiling view also shows the modeled 600 × 600 service grids. Locations transferred from the photographed sheet and grid drop heights are approximate.
@@ -18,7 +18,7 @@ Cove is an interactive 3D home and interior design viewer for T11 2707.
 
 The public GitHub Pages preview has visitor access to the walkthrough, room interactions, and private design previews. GitHub Pages serves only static files.
 
-The separate Cove server offers two roles. Visitors enter a username and select an avatar. The admin signs in as **admin** with a configured password. Only an authenticated admin can publish changes for everyone.
+The separate Cove server offers two roles. Visitors enter a username and select an eye height. The admin signs in as **admin** with a configured password. Only an authenticated admin can publish changes for everyone.
 
 Visitors and admins can try room schemes and colors, wardrobe door patterns, granite and quartz platform finishes, cabinet edge shapes, and selected furniture positions. Visitor previews reset when the page reloads. **Publish design** saves the shared design on the Cove server, where visitors see it when they open or refresh the viewer. A stale draft must be reloaded before it can overwrite a newer publication.
 
@@ -44,3 +44,9 @@ For family access over the internet, deploy this same server behind HTTPS with p
 5. Add visitor screenshot export with a companion configuration spec. Include the published revision, room, camera, temporary lighting and furniture states, and the selected finishes, materials, and patterns. Keep export separate from shared publication.
 
 Fixture positions, avatars, and dimensions are illustrative.
+
+## Balcony backdrop
+
+[balcony-skyline.jpg](balcony-skyline.jpg) was generated with the built-in ImageGen tool.
+
+> Edit the skyline backdrop for a 27th-floor residential balcony in a 40-storey Indian tower. Keep the level camera, natural daylight, haze, distant skyline, and wide landscape framing. Add ONE clearly visible opposite residential tower of roughly 40 storeys around a sixth of the image width, just right of center, at a believable distance across the development. The viewer is at its 27th-floor eye line so roughly thirteen floors of that opposite building rise visibly above the camera horizon. Keep an open gap to the city skyline around it. Push any very close edge towers farther back so the scene reads as open, with a road and trees far below. No balcony railing, interior, text, people, branding, or watermark.

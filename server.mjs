@@ -21,8 +21,8 @@ const salt = randomBytes(32);
 const passwordHash = scryptSync(password,salt,64);
 delete process.env.COVE_ADMIN_PASSWORD;
 const viewer = await readFile(new URL("./index.html",import.meta.url),"utf8");
-const avatarScript = await readFile(new URL("./avatars.js",import.meta.url),"utf8");
-const avatarIds = new Set(["woman","man","nina","dev","leela","sam"]);
+const balconyImage = await readFile(new URL("./balcony-skyline.jpg",import.meta.url));
+const avatarIds = new Set(["woman","man"]);
 const file = join(dataDir,"design.json");
 const sessions = new Map();
 const attempts = new Map();
@@ -106,18 +106,32 @@ async function body(request) {
 }
 function loginPage(message=""){
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cove · Enter T11 2707</title><script defer src="./avatars.js"></script><style>
+<title>Cove · Enter T11 2707</title><style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;font:16px/1.45 system-ui,sans-serif;color:#243932;background:radial-gradient(at 68% 25%,#f4f0e4,#c5d6cd 75%)}
 main{width:min(100%,420px);padding:22px 24px;border:1px solid #59766540;border-radius:16px;background:#f9fbf4e6;box-shadow:0 12px 40px #31534920}h1{font-size:26px;margin:0 0 16px}h2{font-size:16px;margin:0}form{display:grid;gap:8px;margin:12px 0 18px}label,input,select,button{font:inherit}input,select,button{min-height:44px;width:100%;padding:6px 12px;border:1px solid #68867877;border-radius:8px;color:inherit;background:#fff}button{background:#305846;color:#fff;border:0;cursor:pointer}summary{padding:8px 0;cursor:pointer}.error{color:#8f3028}p{margin:6px 0}
+
+  .eye-height {min-width:0;margin:0;padding:0;border:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .eye-height legend {font-weight:650;margin-bottom:5px;}
+  .eye-height label {position:relative;display:grid;grid-template-columns:1fr;place-content:center;min-height:44px;gap:0;border:1px solid #64816f85;border-radius:9px;padding:6px 12px;cursor:pointer;background:#f9fcf6;}
+  .eye-height label:has(input:checked) {background:#315941;color:white;border-color:#315941;}
+  .eye-height label:has(input:focus-visible) {outline:2px solid #628362;outline-offset:2px;}
+  .eye-height input[type=radio] {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;}
+  .eye-height small {font-size:11px;}
 </style><main><h1>T11 2707</h1>${message?`<p class="error" role="alert">${htmlSafe(message)}</p>`:""}
 <h2>Enter as a visitor</h2><form method="post" action="/sign-in"><input name="role" type="hidden" value="visitor">
 <label for="visitor">Username</label><input id="visitor" name="name" maxlength="32" autocomplete="username" required>
-<cove-avatar-picker><input type="hidden" name="avatar" value="woman"></cove-avatar-picker>
+<fieldset class="eye-height"><legend>Eye height</legend>
+      <label><input type="radio" name="avatar" value="woman" checked>Woman<small>1.55 m</small></label>
+      <label><input type="radio" name="avatar" value="man">Man<small>1.66 m</small></label>
+</fieldset>
 <button>Open Cove</button></form>
 <details${message?" open":""}><summary>Admin sign-in</summary><form method="post" action="/sign-in">
 <input name="role" type="hidden" value="admin"><label for="admin">Username</label><input id="admin" name="name" value="admin" autocomplete="username" required>
 <label for="password">Password</label><input id="password" type="password" name="password" maxlength="256" autocomplete="current-password" required>
-<cove-avatar-picker><input type="hidden" name="avatar" value="woman"></cove-avatar-picker><button>Sign in as admin</button>
+<fieldset class="eye-height"><legend>Eye height</legend>
+      <label><input type="radio" name="avatar" value="woman" checked>Woman<small>1.55 m</small></label>
+      <label><input type="radio" name="avatar" value="man">Man<small>1.66 m</small></label>
+</fieldset><button>Sign in as admin</button>
 </form></details></main></html>`;
 }
 
@@ -128,8 +142,8 @@ const application = createServer(async (request,response)=>{
     const {pathname}=new URL(request.url,origin);
     const method=request.method;
     const current=session(request);
-    if(method==="GET" && pathname==="/avatars.js"){
-      send(response,200,"text/javascript; charset=utf-8",avatarScript);return;
+    if(method==="GET" && pathname==="/balcony-skyline.jpg"){
+      send(response,200,"image/jpeg",balconyImage);return;
     }
     if(method==="GET" && (pathname==="/"||pathname==="/index.html")){
       if(!current){send(response,200,"text/html; charset=utf-8",loginPage());return;}
