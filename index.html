@@ -3971,7 +3971,7 @@ function addRoomDoors(model){
   // Each hinge uses the builder opening and the swing direction already drawn in W-07.
   const specs={
     181:["Main entrance",184,-1,-1],
-    218:["Kids’ bedroom door",219,1,-1],
+    218:["Kids’ bedroom door",219,-1,-1],
     224:["Kids’ washroom door",227,1,-1],
     232:["Main washroom door",233,-1,-1],
     248:["Main bedroom door",251,1,-1],
@@ -4210,6 +4210,30 @@ function addMediaSensors(model){
     const ceiling=model.confirmedDimensions.finishedCeiling/1000;
     addSensorStrip(model,{id:"drawing-media-sensor-"+index,room,center:[.56,ceiling-.04,pane.center[2]],
       length:pane.size[2]-.035,yaw:Math.PI/2,kelvin:3000,visible:()=>openCabinetDoors.has(key)});
+  }
+}
+
+
+function updateBedroomDetails(model){
+  const besideKidsBed=model.boxes.findIndex(box=>box.center[0]===1.6772953&&box.center[2]===-6.0275822&&box.size[1]===.61);
+  const blockTop=model.boxes[besideKidsBed+1];
+  if(besideKidsBed>=0&&blockTop?.center[0]===1.6772953&&blockTop.center[2]===-6.0275822){
+    model.boxes.splice(besideKidsBed,2);
+  }
+
+  const master=model.roomViews.find(room=>room.id==="room-main-bedroom");
+  const [windowWall,,,leftWall]=master.regions[0];
+  const window=model.confirmedDimensions.openings.find(opening=>opening.name==="Master south window");
+  const sill=window.sill/1000,upperLength=1.50,lowerLength=.90,overlap=.30,drop=.15;
+  const projection=.10,edge=.025;
+  // Viewed from the room, the lower ledge extends left from the upper one's entrance-side end.
+  const ledges=[
+    {name:"master-left-upper-ledge",start:windowWall,length:upperLength,top:sill},
+    {name:"master-left-lower-ledge",start:windowWall+upperLength-overlap,length:lowerLength,top:sill-drop}
+  ];
+  for(const {name,start,length,top} of ledges){
+    model.boxes.push({center:[start+length/2,top-edge/2,leftWall-projection/2],size:[length,edge,projection],
+      color:[.59,.409,.256],group:"interior",finish:[2,1],furniture:name});
   }
 }
 
@@ -5729,6 +5753,7 @@ try {
     extendDrawingDisplay(model);
     addRoundedEntrances(model);
     addRoomDoors(model);
+    updateBedroomDetails(model);
     extendWardrobeFronts(model);
     extendGuestWindowJoinery(model);
     removeWiringOnlyFixtures(model);

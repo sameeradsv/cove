@@ -94,3 +94,5 @@ The dining and drawing-room display cases now meet the 2,700 mm finished ceiling
 ## Wardrobe joins and door sensors
 
 Wardrobe doors extend up to the underside of the loft with a 3 mm operating seam. The guest window seat and its overhead cabinetry run to the right wall, while the scheduled window stays in place. TV and wardrobe wiring feeds are shown in the Electrical view. The interior strips switch with their cabinet doors and are excluded from wall panels and lighting controls. Wardrobe strips are cool and TV cabinet strips are warm.
+
+The kids’ bedroom door is hinged on the opposite jamb and still opens into the bedroom. The standalone block across from its entrance was removed. The master left wall has two floating ledges with top heights of 900 and 750 mm, spans of 1,500 and 900 mm, and a 300 mm overlap. The upper ledge starts at the window-wall corner.
