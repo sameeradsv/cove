@@ -65,7 +65,7 @@ The 100 mm false ceiling covers the interior, including dressing areas, washroom
 
 In the walkthrough, tap a symbol directly on the wall panel, or aim at it and press E. The panel controls lighting, ceiling and exhaust fans, and modeled split ACs. Secondary panels for the same zone share states. The master and guest controls remain independent. The AC state is visual and does not simulate cooling. The Electrical view distinguishes the W-07 reference marks from panels moved to retained walls beside an opening. Service-area ceiling lights are study locations while their final setting-out remains to be confirmed. The drawing-room central AC provision is mapped, pending coordination with the fan point.
 
-The balcony-side living area has the three-seater. Tap each outside seat to extend or retract its footrest independently. The entrance-side drawing room has a 2.35 m sectional fit study with the chaise at the interior end.
+The balcony-side living area has the three-seater. Tap each outside seat to extend or retract its footrest independently. The entrance-side sectional is fitted to the drawing-room wall between the kitchen approach and the main entry. The return sits toward the kitchen side.
 
 ## Kitchen, store and guest bench elevations
 
@@ -84,3 +84,5 @@ The kitchen fridge is shown with separate upper freezer and lower fridge fronts 
 ## Walkthrough doors and controls
 
 Click or tap a room door to switch between closed and open at 90 degrees. The doors start open and their positions affect walking and cleaning routes. The balcony slider opens one bay. Aim with Mouse look and press E to interact from the centre reticle. The reticle appears while Mouse look is active.
+
+The crockery cabinet follows the dining wall to the hand-wash jamb. Both corners of its right end are rounded in plan. The common-area electrical overlay shows W-07 source locations. In the walkthrough, a common-area panel mounts only to the face indicated in the drawing where that wall exists in Cove. Unmounted marks remain visible in the Electrical view. The dining panel provides access to the living and Puja circuits in the simulation.

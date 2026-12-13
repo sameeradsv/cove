@@ -3535,15 +3535,14 @@ function w07Map(value,points){
 }
 const sheetAt=(u,v,height)=>[w07Map(5.71-(v-103)*.0297,w07ReferenceGrid.x),height,w07Map((u-801.5)*.02945,w07ReferenceGrid.z)];
 const sheetBoards=[
-  {"id":"drawing-entry","room":"room-drawing","zone":"Drawing room","mark":[1010,322],"normal":[0,-1],"fan":[945,320]},
-  {"id":"living-entry","room":"room-living-dining","zone":"Living room","mark":[829,242],"normal":[0,-1],"fan":[774,213],"mountMark":[829,150]},
-  {"id":"dining-divider","room":"room-living-dining","zone":"Dining","mark":[723,321],"normal":[0,1],"fan":[774,320]},
+  {"id":"drawing-entry","room":"room-drawing","zone":"Drawing room","mark":[1009,327],"normal":[0,-1],"fan":[945,320],"planFace":true},
+  {"id":"living-entry","room":"room-living-dining","zone":"Living room","mark":[830,245],"normal":[0,-1],"fan":[774,213],"planFace":true},
+  {"id":"dining-divider","room":"room-living-dining","zone":"Dining","mark":[822,376],"normal":[1,0],"fan":[774,320],"planFace":true,"additionalZones":["Living room","Puja room"]},
   {"id":"kids-entry","room":"room-kids-bedroom","zone":"Kids’ bedroom","mark":[708,225],"normal":[0,-1],"fan":[650,171]},
   {"id":"main-entry","room":"room-main-bedroom","zone":"Main bedroom","mark":[726,383],"normal":[-1,0],"fan":[669,452]},
   {"id":"guest-entry","room":"room-guest-bedroom","zone":"Guest bedroom","mark":[888,254],"normal":[1,0],"fan":[961,183]},
-  {"id":"puja-entry","room":"room-puja-room","zone":"Puja room","mark":[815,391],"normal":[-1,0]},
-  {"id":"balcony","room":"room-balcony","zone":"Balcony","mark":[828,142],"normal":[1,0]},
-  {"id":"kitchen-entry","room":"room-kitchen","zone":"Kitchen","mark":[882,386],"normal":[-1,0],"fan":[893,448]},
+  {"id":"balcony","room":"room-balcony","zone":"Balcony","mark":[822,142],"normal":[1,0],"planFace":true},
+  {"id":"kitchen-entry","room":"room-kitchen","zone":"Kitchen","mark":[882,386],"normal":[-1,0],"fan":[893,448],"planFace":true},
   {"id":"pantry-entry","room":"room-pantry","zone":"Store","mark":[835,431],"normal":[0,-1]},
   {"id":"utility-entry","room":"room-utility","zone":"Utility","mark":[951,410],"normal":[0,1]},
   {"id":"kids-bath","room":"room-kids-bath","zone":"Toilet 3","mark":[657,303],"normal":[0,-1]},
@@ -3553,8 +3552,6 @@ const sheetBoards=[
   {"id":"main-bedside","room":"room-main-bedroom","zone":"Main bedroom","mark":[633,503],"normal":[1,0],"height":0.45},
   {"id":"main-bedside-other","room":"room-main-bedroom","zone":"Main bedroom","mark":[714,503],"normal":[1,0],"height":0.45},
   {"id":"guest-bedside","room":"room-guest-bedroom","zone":"Guest bedroom","mark":[1011,151],"normal":[0,-1],"height":0.45},
-  {"id":"drawing-secondary","room":"room-drawing","zone":"Drawing room","mark":[942,374],"normal":[1,0]},
-  {"id":"living-secondary","room":"room-living-dining","zone":"Living room","mark":[718,175],"normal":[0,1]},
   {"id":"kitchen-counter","room":"room-kitchen","zone":"Kitchen","mark":[859,503],"normal":[1,0]},
   {"id":"utility-secondary","room":"room-utility","zone":"Utility","mark":[953,424],"normal":[0,1],"mountMark":[953,440]}
 ];
@@ -3606,7 +3603,7 @@ const sheetFireBranches=[[[716,373],[681,373],[681,390]],[[833,373],[833,429],[8
 const electricalPoints=[];
 const electricalColors={"Switchboards":"#386b56","Lighting":"#a36522","Fans":"#456ba8","Power":"#7564a4","Entry and data":"#187f87","Services":"#5f7477","Fire service":"#bc5552"};
 const mountNormals=[[1,0],[-1,0],[0,1],[0,-1]];
-function sheetMount(model,mark,height,normal,roomId){
+function sheetMount(model,mark,height,normal,roomId,planFace=false){
   const regions=model.roomViews.find(room=>room.id===roomId)?.regions||[];
   const [x,,z]=sheetAt(...mark,height);
   let match,cost=Infinity;
@@ -3616,7 +3613,7 @@ function sheetMount(model,mark,height,normal,roomId){
     if(height<cy-h/2+.025||height>cy+h/2-.025||Math.min(w,d)>.25)continue;
     const rotated=Math.abs(Math.sin(wall.yaw||0))>.9;
     const wx=rotated?d:w,wz=rotated?w:d;
-    for(const [nx,nz] of mountNormals){
+    for(const [nx,nz] of planFace?[normal]:mountNormals){
       if((nx?wx:wz)>.25||(nx?wz:wx)<.32)continue;
       const px=nx?cx+nx*(wx/2+.012):clamp(x,cx-wx/2+.145,cx+wx/2-.145);
       const pz=nz?cz+nz*(wz/2+.012):clamp(z,cz-wz/2+.145,cz+wz/2-.145);
@@ -3626,7 +3623,7 @@ function sheetMount(model,mark,height,normal,roomId){
       if(delta<cost){cost=delta;match={at:[px,height,pz],normal:[nx,nz]};}
     }
   }
-  return cost<.95?match:null;
+  return cost<(planFace?.32:.95)?match:null;
 }
 function electricalPoint(group,label,position){
   electricalPoints.push({group,label,position});
@@ -3690,7 +3687,7 @@ electricalToggle.addEventListener("click",()=>{
 document.querySelector("#electrical-close").addEventListener("click",()=>electricalToggle.click());
 function showElectricalSelection(point){
   electricalSelected=point;
-  electricalResult.textContent=point?(point.label+(point.group==="Switchboards"?" · 1,350 mm above floor":"")):"Select a point on the plan.";
+  electricalResult.textContent=point?(point.label+(point.group==="Switchboards"?" · "+Math.round(point.position[1]*1000).toLocaleString("en")+" mm above floor":"")):"Select a point on the plan.";
 }
 function pickElectrical(event){
   if(!electricalOpen)return;
@@ -3819,9 +3816,13 @@ function addIndoorAcUnits(){
 
 function addCrockery(model){
   const index=model.boxes.findIndex(box=>box.furniture==="arched-crockery");
-  const original=model.boxes[index];
-  const [x]=original.center,[width]=original.size;
-  const wall=-2.5095,depth=.375,floorClearance=.15,cabinetTop=.75;
+  const dining=model.roomViews.find(room=>room.id==="room-living-dining").regions[0];
+  const handwashHeader=model.boxes.find(box=>box.entrance==="Hand wash"&&Math.abs(box.size[0]-.9)<.001);
+  const start=dining[0]+.010;
+  const end=handwashHeader.center[0]-handwashHeader.size[0]/2-.010;
+  const width=end-start,x=(start+end)/2;
+  const wall=dining[1],face=wall+.010,depth=.375,floorClearance=.15,cabinetTop=.75;
+  const roundedEnd=[0,depth/2,depth/2,0];
   const trim=[.63,.47,.30],facade=[.88,.846,.778];
   function part(name,center,size,style={}){
     model.boxes.push({furniture:name,designer:"crockery",group:"interior",center,size,color:facade,finish:[2,1],...style});
@@ -3830,15 +3831,15 @@ function addCrockery(model){
   for(let row=0;row<3;row++){
     const height=(cabinetTop-floorClearance)/3;
     const low=floorClearance+row*height,high=row===2?cabinetTop-.018:low+height-.003;
-    part("arched-crockery",[x,(low+high)/2,wall+depth/2],[width,high-low,depth],{
-      roundingPlane:"xz",rounding:[0,depth/2,depth/2,0]
+    part("arched-crockery",[x,(low+high)/2,face+depth/2],[width,high-low,depth],{
+      roundingPlane:"xz",rounding:roundedEnd
     });
     // Two shallow seams stop before the curved right end.
-    for(const offset of [-.515,.327])part("crockery-front-seam",[x+offset,(low+high)/2,wall+depth+.0008],
+    for(const fraction of [.25,.70])part("crockery-front-seam",[start+width*fraction,(low+high)/2,face+depth+.0008],
       [.003,high-low-.002,.0015],{color:trim,finish:[0,1]});
   }
-  part("arched-crockery",[x,cabinetTop-.009,wall+depth/2],[width,.018,depth],{
-    roundingPlane:"xz",rounding:[0,depth/2,depth/2,0]
+  part("arched-crockery",[x,cabinetTop-.009,face+depth/2],[width,.018,depth],{
+    roundingPlane:"xz",rounding:roundedEnd
   });
 
   // The drawing specifies the display's width and projection; its height and gap are fitted to the wall.
@@ -4036,7 +4037,13 @@ function detailKitchenFridge(model){
 
 function addSofas(model){
   const recliner={x:3.09,z:.375,yaw:Math.PI,id:"living-recliner",color:[.70,.60,.48]};
-  const sectional={x:-1.99,z:4.36,yaw:Math.PI/2,id:"drawing-sectional",color:[.72,.70,.61]};
+  const [drawingBack,, ,entryWall]=model.roomViews.find(room=>room.id==="room-drawing").regions[0];
+  const drawingWall=model.boxes.find(box=>box.group==="fixed"&&Math.abs(box.center[0]+2.6755)<.001&&box.size[2]>4);
+  const kitchenJamb=drawingWall.center[2]-drawingWall.size[2]/2;
+  const sectionalStart=kitchenJamb+.15;
+  const sectionalEnd=entryWall-.85;
+  const sectionalLength=sectionalEnd-sectionalStart;
+  const sectional={x:drawingBack+.485,z:(sectionalStart+sectionalEnd)/2,yaw:Math.PI/2,id:"drawing-sectional",color:[.72,.70,.61]};
   const round=[.035,.035,.035,.035];
   function sofaPart(sofa,x,y,z,w,h,d,part={}){
     const sin=Math.sin(sofa.yaw),cos=Math.cos(sofa.yaw);
@@ -4048,7 +4055,7 @@ function addSofas(model){
     for(const x of [-length/2+.065,length/2-.065]){
       sofaPart(sofa,x,.082,.33,.092,.164,.089,{finish:[0,1],color:[.43,.33,.25]});
       sofaPart(sofa,x,.082,-.33,.092,.164,.089,{finish:[0,1],color:[.43,.33,.25]});
-      sofaPart(sofa,x,.465,.019,.154,.30,.85);
+      sofaPart(sofa,Math.sign(x)*(length/2-.154/2),.465,.019,.154,.30,.85);
     }
   }
   base(recliner,2.25);
@@ -4066,16 +4073,23 @@ function addSofas(model){
       closed:{center:position},open:{center:[position[0],.44,recliner.z-.737]},
       hit:[.58,.48,.18],normal:[0,0,-1]});
   }
-  base(sectional,2.35);
-  for(const offset of [-.705,0,.705]){
-    sofaPart(sectional,offset,.392,.031,.677,.137,.761);
-    sofaPart(sectional,offset,.654,-.341,.686,.488,.198,{tilt:-.075});
+  base(sectional,sectionalLength);
+  const seatCount=Math.round(sectionalLength/.76);
+  const seatWidth=(sectionalLength-.32)/seatCount;
+  for(let i=0;i<seatCount;i++){
+    const offset=(i-(seatCount-1)/2)*seatWidth;
+    sofaPart(sectional,offset,.392,.031,seatWidth-.024,.137,.761);
+    sofaPart(sectional,offset,.654,-.341,seatWidth-.020,.488,.198,{tilt:-.075});
   }
-  // The chaise sits at the interior end, leaving the entrance side free.
-  sofaPart(sectional,.705,.252,.697,.733,.199,.494);
-  sofaPart(sectional,.705,.392,.678,.711,.139,.540);
-  sofaPart(sectional,.94,.082,.884,.09,.164,.09,{finish:[0,1],color:[.43,.33,.25]});
-  sofaPart(sectional,.47,.082,.884,.09,.164,.09,{finish:[0,1],color:[.43,.33,.25]});
+  // The return faces the screen and stays on the kitchen-side segment.
+  const chaiseX=(seatCount-1)*seatWidth/2;
+  const returnWidth=seatWidth+.12,returnDepth=.64,returnStart=.435;
+  const returnCenter=returnStart+returnDepth/2;
+  sofaPart(sectional,chaiseX,.252,returnCenter,returnWidth,.199,returnDepth);
+  sofaPart(sectional,chaiseX,.392,returnCenter-.013,returnWidth-.026,.139,returnDepth+.015);
+  for(const offset of [-.25,.25]){
+    sofaPart(sectional,chaiseX+offset,.082,returnStart+returnDepth-.055,.09,.164,.09,{finish:[0,1],color:[.43,.33,.25]});
+  }
 }
 
 
@@ -4303,17 +4317,22 @@ function setupAutomation(model){
   const units=addIndoorAcUnits();
   const exhausts=addExhaustPoints(ceiling);
   for(const board of sheetBoards){
-    const {id,room,zone,mark,normal,mountMark,height=1.35}=board;
-    const circuits=model.circuits.filter(circuit=>circuit.zone===zone);
-    if(fans.has(zone))circuits.push(fans.get(zone));
-    if(units.has(zone))circuits.push(units.get(zone));
-    if(exhausts.has(zone))circuits.push(exhausts.get(zone));
-    const mount=sheetMount(model,mountMark||mark,height,normal,room);
-    if(mountMark||!mount)electricalPoint("Switchboards",zone+" · W-07 reference point",sheetAt(...mark,height));
+    const {id,room,zone,mark,normal,mountMark,height=1.35,planFace,additionalZones=[]}=board;
+    const zones=[zone,...additionalZones];
+    const circuits=model.circuits.filter(circuit=>zones.includes(circuit.zone))
+      .map(circuit=>additionalZones.length?{...circuit,name:circuit.zone+" "+circuit.name.toLowerCase()}:circuit);
+    for(const name of zones){
+      for(const devices of [fans,units,exhausts]){
+        const device=devices.get(name);
+        if(device)circuits.push(additionalZones.length?{...device,name:name+" "+device.name.toLowerCase()}:device);
+      }
+    }
+    const mount=sheetMount(model,mountMark||mark,height,normal,room,planFace);
+    if(planFace||mountMark||!mount)electricalPoint("Switchboards",zone+(mount?" · W-07 reference point":" · W-07 location to confirm"),sheetAt(...mark,height));
     if(!mount)continue;
     const {at,normal:[nx,nz]}=mount;
     const label=zone+" · "+(id.includes("bedside")?"Bedside automation":id.includes("secondary")||id.includes("counter")?"Secondary automation":"Automation panel");
-    electricalPoint("Switchboards",label,at);
+    if(!planFace)electricalPoint("Switchboards",label,at);
 
     const circuitIds=circuits.map(circuit=>circuit.id);
     const controls=[...circuits,{id:"panel-lights",name:"All lights on"},{id:"panel-off",name:"All off"}];
@@ -5443,11 +5462,11 @@ try {
   if (model?.boxes?.length) {
     roomViews = model.roomViews || [];
     loadSharedDesign();
+    addRoundedEntrances(model);
     setupAutomation(model);
     addRoomDoors(model);
     addSofas(model);
     addCrockery(model);
-    addRoundedEntrances(model);
     renderServiceJoinery(model);
     detailKitchenFridge(model);
     activeSceneBoxes=sceneBoxes(model.boxes);
