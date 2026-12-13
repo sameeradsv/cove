@@ -2457,6 +2457,115 @@ function axes() {
   return { right, up: cross(back, right), back };
 }
 
+let artworkAtlas;
+function residenceArtwork(){
+  if(artworkAtlas)return artworkAtlas;
+  const atlas=document.createElement("canvas");
+  atlas.width=atlas.height=1024;
+  const context=atlas.getContext("2d");
+  const tile=512;
+  let seed=18311;
+  function random(){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  }
+  function ellipse(x,y,width,height,angle,fill){
+    context.beginPath();
+    context.ellipse(x,y,width,height,angle,0,Math.PI*2);
+    context.fillStyle=fill;
+    context.fill();
+  }
+  function grain(){
+    for(let i=0;i<8500;i++){
+      context.fillStyle=i%2?"rgba(255,250,234,.055)":"rgba(87,80,62,.045)";
+      context.fillRect(random()*tile,random()*tile,1+random()*2,.55+random());
+    }
+  }
+  function landscape(){
+    const sky=context.createLinearGradient(0,0,0,tile);
+    sky.addColorStop(0,"#efe8d7");
+    sky.addColorStop(.57,"#d9ddc9");
+    sky.addColorStop(1,"#b5c3aa");
+    context.fillStyle=sky;
+    context.fillRect(0,0,tile,tile);
+    ellipse(348,139,49,56,0,"#d9ae80");
+    const washes=[
+      ["#afbcab",[256,221,223,178,175,222,199,229,208,224,197]],
+      ["#8f9e8b",[298,281,249,258,269,223,252,268,255,255,283]],
+      ["#788b79",[313,306,318,322,289,273,282,305,321,300,296]],
+      ["#9eac94",[364,353,347,330,325,334,352,338,342,367,351]],
+      ["#596f60",[399,373,381,398,411,425,422,397,394,400,369]]
+    ];
+    washes.forEach(([color,heights])=>{
+      context.beginPath();
+      context.moveTo(0,tile);
+      context.lineTo(0,heights[0]);
+      heights.slice(0,-1).forEach((height,i)=>{
+        const next=heights[i+1],x=(i+1)*tile/(heights.length-1);
+        context.quadraticCurveTo(x-tile/(heights.length-1)/2,height,x,(height+next)/2);
+      });
+      context.lineTo(tile,tile);
+      context.fillStyle=color;
+      context.fill();
+    });
+    context.lineWidth=1;
+    context.strokeStyle="rgba(73,87,69,.43)";
+    for(const [x,base,h] of [[72,485,101],[100,488,70],[424,491,87],[445,491,131],[471,496,73]]){
+      context.beginPath();
+      context.moveTo(x,base);
+      context.quadraticCurveTo(x-3,base-h*.63,x+7,base-h);
+      context.stroke();
+      for(let i=0;i<6;i++){
+        const dy=i*11+20;
+        if(dy>=h)break;
+        const side=i%2?1:-1;
+        ellipse(x+side*8,base-dy,13-i*.6,2.2,side*.48,"rgba(64,82,64,.65)");
+      }
+    }
+  }
+  function wallpaper(background,shades,canopy){
+    context.fillStyle=background;
+    context.fillRect(0,0,tile,tile);
+    for(let index=0;index<17;index++){
+      const rootX=(index%6)*95+random()*58-28;
+      const rootY=canopy?random()*100-22:286+Math.floor(index/6)*144+random()*113;
+      const height=116+random()*212;
+      const sway=(random()-.5)*130;
+      const direction=canopy?1:-1;
+      context.strokeStyle=shades[index%shades.length];
+      context.lineWidth=1+random()*1.4;
+      context.beginPath();
+      context.moveTo(rootX,rootY);
+      context.quadraticCurveTo(rootX-sway*.5,rootY+height*.44*direction,rootX+sway,rootY+height*direction);
+      context.stroke();
+      for(let j=0;j<9;j++){
+        const t=(j+1)/10;
+        const stemX=rootX+sway*(2*t*t-t),stemY=rootY+height*t*direction;
+        const length=9+(1-t)*19+random()*7;
+        for(const side of [-1,1]){
+          const dy=direction*(4+random()*9);
+          const rotation=Math.atan2(dy,side*length);
+          ellipse(stemX+length*.73*side,stemY+dy,length,length*.23,rotation,shades[(index+j)%shades.length]);
+        }
+      }
+    }
+  }
+  landscape();
+  grain();
+  context.save();
+  context.translate(tile,0);
+  wallpaper("#c2c9ac",["#768b6f85","#9eac8498","#596e5682","#e8ead092"],false);
+  grain();
+  context.restore();
+  context.save();
+  context.translate(0,tile);
+  wallpaper("#e0e2d1",["#8c9b7e5e","#a8b39670","#71866754","#f5f2dfab"],true);
+  grain();
+  context.restore();
+  artworkAtlas=atlas;
+  return artworkAtlas;
+}
+
 function createRenderer(boxes) {
   const gl = canvas.getContext("webgl", { alpha: true, powerPreference: "low-power" });
   const buffers=[],textures=[],shaders=[];
@@ -2509,14 +2618,16 @@ function createRenderer(boxes) {
       panelPattern = doorTexture;
     }
   `));
+  const derivatives=gl.getExtension("OES_standard_derivatives");
   gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
-    precision mediump float;
+    ${derivatives?"#extension GL_OES_standard_derivatives : enable":""}
+    precision ${gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT).precision?"highp":"mediump"} float;
     varying vec3 faceColour;
     varying vec3 worldPosition, worldNormal;
     varying float emission;
     varying vec2 surfaceFinish;
     varying vec3 panelPattern;
-    uniform sampler2D materialPalette, roomMap, reflectionMap;
+    uniform sampler2D materialPalette, roomMap, reflectionMap, artworkMap;
     uniform vec4 reflectionClip;
     uniform vec2 reflectionPixels;
     uniform bool showReflection;
@@ -2606,7 +2717,17 @@ function createRenderer(boxes) {
         }
         material = mix(material, swatch.rgb * surfaceFinish.y * textureShade, roomFacing ? swatch.a : 0.0);
       }
-      if (panelPattern.z > .5) {
+      if (panelPattern.z > 6.5) {
+        vec2 edge = abs(fract((worldPosition.xz + vec2(6.3755,6.2095)) / .60 + .5) - .5) * .60;
+        vec2 filterWidth = ${derivatives?"clamp(fwidth(worldPosition.xz), vec2(.0005), vec2(.031))":"vec2(.006)"};
+        vec2 grout = 1.0 - smoothstep(vec2(.0015), vec2(.0015) + filterWidth, edge);
+        material = mix(material, vec3(.73,.74,.71), max(grout.x,grout.y) * .70);
+      } else if (panelPattern.z >= 4.0) {
+        float tile = floor(panelPattern.z - 3.5);
+        vec2 tileOrigin = vec2(mod(tile, 2.0), floor(tile / 2.0));
+        vec2 uv = (tileOrigin + mix(vec2(.0078125), vec2(.9921875), panelPattern.xy)) * .5;
+        material = texture2D(artworkMap, uv).rgb * .96;
+      } else if (panelPattern.z > .5) {
         vec2 panel = panelPattern.xy;
         float xReed = sin(panel.x * 114.0);
         float yReed = sin(panel.y * 122.0);
@@ -2657,16 +2778,19 @@ function createRenderer(boxes) {
   ];
   const cubeEdges = [0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
 
-  function surfaceMesh(size, radii, plane, circular, archCorner) {
+  function surfaceMesh(size, radii, plane, circular, archCorner, profileOutline) {
     const planProfile = plane === "xz" || circular;
     const [width,height,depth] = planProfile ? [size[0],size[2],size[1]] : size;
-    if (!radii && !circular && !archCorner) return {
+    if (!radii && !circular && !archCorner && !profileOutline) return {
       points: cubeCorners.map(corner => corner.map((sign,axis) => sign * size[axis]/2)),
       faces: cubeFaces, edges: cubeEdges
     };
     const outline = [];
     const transitions = [];
-    if(archCorner){
+    if(profileOutline){
+      outline.push(...profileOutline);
+      transitions.push(...outline.keys());
+    }else if(archCorner){
       const corner=[[-width/2,height/2]];
       for(let step=0;step<12;step++){
         const angle=Math.PI-step*Math.PI/24;
@@ -2722,7 +2846,7 @@ function createRenderer(boxes) {
   const boundsBySubject = new Map();
   for (const box of boxes) {
     if(box.group==="replaced-door")continue;
-    const key = [["upper","ceiling","robot","false-ceiling","swing-back","swing-arm","fan","switchboard","ceiling-detail","light-housing","light-lens","room-door","desk-lift","swivel-chair"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || "", box.interactiveBed || "",box.control||"",box.powered===undefined?"":String(box.powered),box.cabinetDoor||"",box.cabinetPose||"",box.reflector||""].join("|");
+    const key = [["upper","ceiling","robot","false-ceiling","swing-back","swing-arm","fan","switchboard","ceiling-detail","light-housing","light-lens","room-door","desk-lift","swivel-chair","corridor"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || "", box.interactiveBed || "",box.control||"",box.powered===undefined?"":String(box.powered),box.cabinetDoor||"",box.cabinetPose||"",box.reflector||""].join("|");
     if (!batches.has(key)) batches.set(key, []);
     batches.get(key).push(box);
   }
@@ -2734,11 +2858,11 @@ function createRenderer(boxes) {
     const opacity = Number(alpha);
     const start = positions.length / 3;
     const edges = [];
-    for (const { center, size, color = [0.88, 0.84, 0.75], yaw = 0, tilt = 0, emissive = false, finish = [0,1], rounding, roundingPlane, circular, glassFace, doorPattern = 0, mirrorNormal, archCorner } of parts) {
+    for (const { center, size, color = [0.88, 0.84, 0.75], yaw = 0, tilt = 0, emissive = false, finish = [0,1], rounding, roundingPlane, circular, glassFace, doorPattern = 0, mirrorNormal, archCorner, profileOutline, artwork, tiledFloor, artworkSpan=[0,1] } of parts) {
       const cosine = Math.cos(yaw);
       const sine = Math.sin(yaw);
       const tiltCos = Math.cos(tilt), tiltSin = Math.sin(tilt);
-      const mesh = surfaceMesh(size, rounding, roundingPlane, circular, archCorner);
+      const mesh = surfaceMesh(size, rounding, roundingPlane, circular, archCorner, profileOutline);
       const vertices = mesh.points.map(([x,y,z]) => {
         const depth = z * tiltCos - y * tiltSin;
         const height = y * tiltCos + z * tiltSin;
@@ -2746,7 +2870,7 @@ function createRenderer(boxes) {
       });
       if (Math.min(...size) >= .007) for (const index of mesh.edges) edges.push(vertices[index]);
       for (const vertex of vertices) {
-        if (!["robot","false-ceiling"].includes(layer)) extendBounds("", vertex);
+        if (!["robot","false-ceiling","corridor"].includes(layer)) extendBounds("", vertex);
         if (item) extendBounds(item, vertex);
       }
       for (const [points, shade, [nx, ny, nz]] of mesh.faces) {
@@ -2761,7 +2885,11 @@ function createRenderer(boxes) {
             surfaces.push(...normal,emissive==="down"?2:Number(emissive));
             finishes.push(finish[0], finish[1] * shade);
             const [x,y] = mesh.points[index];
-            doorTextures.push(x,y,nz > .5 ? doorPattern : 0);
+            if(tiledFloor&&ny>.5)doorTextures.push(0,0,7);
+            else if(artwork&&nz>.5){
+              const [top,bottom]=artworkSpan;
+              doorTextures.push(x/size[0]+.5,top+(bottom-top)*(.5-y/size[1]),artwork+3);
+            }else doorTextures.push(x,y,nz > .5 ? doorPattern : 0);
           }
         }
       }
@@ -2805,7 +2933,7 @@ function createRenderer(boxes) {
   bindAttribute("finish", finishes, 2);
   bindAttribute("doorTexture", doorTextures);
   const uniforms = Object.fromEntries(
-    ["eye", "right", "up", "back", "projection", "orthographic", "skyLight", "sunLight", "sunDirection", "lamps[0]", "windows[0]", "lampStrength", "windowStrength", "roomRegions[0]", "roomRegionCount", "showWireframe", "showCeilingSymbols", "wireColor", "lampColors[0]", "lampCount", "emitterOn", "emitterColor", "materialPalette", "roomMap", "finishMapBounds", "paletteRows", "paletteRoom", "paletteColumns", "poseOffset", "poseRotation", "poseLift", "poseRoll", "materialOpacity","reflectionMap","reflectionClip","reflectionPixels","showReflection"].map(name => [name, gl.getUniformLocation(program, name)])
+    ["eye", "right", "up", "back", "projection", "orthographic", "skyLight", "sunLight", "sunDirection", "lamps[0]", "windows[0]", "lampStrength", "windowStrength", "roomRegions[0]", "roomRegionCount", "showWireframe", "showCeilingSymbols", "wireColor", "lampColors[0]", "lampCount", "emitterOn", "emitterColor", "materialPalette", "roomMap", "artworkMap", "finishMapBounds", "paletteRows", "paletteRoom", "paletteColumns", "poseOffset", "poseRotation", "poseLift", "poseRoll", "materialOpacity","reflectionMap","reflectionClip","reflectionPixels","showReflection"].map(name => [name, gl.getUniformLocation(program, name)])
   );
   gl.enable(gl.DEPTH_TEST);
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -2840,6 +2968,11 @@ function createRenderer(boxes) {
   }
   createLookup(1, uniforms.roomMap);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, resolution, resolution, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, roomPixels);
+  createLookup(3, uniforms.artworkMap);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,residenceArtwork());
+  gl.generateMipmap(gl.TEXTURE_2D);
   const texture = createLookup(0, uniforms.materialPalette);
   const sceneAreas = ["", ...roomViews.map(room => room.id)];
   gl.uniform4f(uniforms.finishMapBounds, minX, minZ, mapWidth, mapDepth);
@@ -2951,7 +3084,7 @@ function createRenderer(boxes) {
     for (const { layer, item, state, bed, circuit, mountedRoom, mirror, rack, opacity, movableBed, control, powered, cabinetDoor, cabinetState, reflector, start, count } of wireframe ? edgeRanges : drawRanges) {
       if (((layer==="upper"||layer==="room-door")&&!fullWalls&&!walk.active)||(layer==="ceiling"&&!ceilingShown&&!walk.active)||
           (layer==="false-ceiling"&&!walk.active&&(!ceilingShown||ceilingSymbols))||(layer==="robot"&&!robotRunning)||
-          (layer==="fan"&&!walk.active&&!ceilingShown)||
+          (layer==="fan"&&!walk.active&&!ceilingShown)||(layer==="corridor"&&(!walk.active||walk.room?.id!=="room-utility"))||
           (layer==="ceiling-detail"&&!walk.active&&!ceilingShown)||
           ((layer==="light-housing"||layer==="light-lens")&&!walk.active&&!ceilingShown)||
           (layer==="light-housing"&&ceilingSymbols)||
@@ -3974,7 +4107,7 @@ function stepRoomDoors(time){
 function addRoomDoors(model){
   // Each hinge uses the builder opening and the swing direction already drawn in W-07.
   const specs={
-    181:["Main entrance",184,-1,-1],
+    181:["Main entrance",184,1,-1],
     218:["Kids’ bedroom door",219,-1,-1],
     224:["Kids’ washroom door",227,1,-1],
     232:["Main washroom door",233,-1,-1],
@@ -4212,9 +4345,9 @@ function rebuildDrawingDiningCeiling(model){
   const deep=fraction=>far+(join-far)*fraction;
 
   const drawingSpots=circuit("draw-spots","Drawing room","Downlights",5000);
-  for(const position of [.60,.72,.84])downlight(drawingSpots,drawing,x(.12),near(position));
+  for(const position of [.56,.68,.80])downlight(drawingSpots,drawing,x(.12),near(position));
   const diningSpots=circuit("dining-spots","Dining","Downlights",5000);
-  for(const position of [.19,.32,.44])downlight(diningSpots,dining,x(.85),deep(position));
+  for(const position of [.15,.28,.41])downlight(diningSpots,dining,x(.85),deep(position));
   corner(circuit("draw-profile","Drawing room","Corner profile",5000),drawing,x(.86),near(.80),x(.73),near(.49));
   corner(circuit("dining-profiles","Dining","Corner profile",5000),dining,x(.12),deep(.15),x(.29),deep(.48));
   const middle=circuit("draw-accent","Drawing room","Middle profiles",3000);
@@ -4246,21 +4379,23 @@ function rebuildLivingAndMasterCeilings(model){
   const z=fraction=>tvWall+(oppositeWall-tvWall)*fraction;
   // The TV wall is above the drawing on paper; the balcony slider is to the right.
   for(const [id,points] of [
-    ["living-spots-a",[[.13,.15],[.36,.15],[.13,.38]]],
+    ["living-spots-a",[[.13,.14],[.36,.14],[.13,.38]]],
     ["living-spots-b",[[.85,.47],[.85,.83],[.59,.83]]]
   ]){
     for(const [across,depth] of points)downlight(id,living,x(across),z(depth),.43);
   }
-  corner("living-profiles",living,x(.87),z(.14),x(.70),z(.27));
-  corner("living-profiles",living,x(.12),z(.89),x(.28),z(.73));
+  corner("living-profiles",living,x(.85),z(.14),x(.70),z(.27));
+  corner("living-profiles",living,x(.13),z(.83),x(.28),z(.67));
 
   // Master sketch left is the window/wardrobe side. Its four strips run
   // parallel to those walls; the V-shaped marks only group the controls.
+  const cornerRows=[...new Set(model.boxes.filter(box=>box.circular&&box.group==="light-lens"&&
+    ["master-spots-a","master-spots-b"].includes(box.circuit)).map(box=>box.center[2]))].sort((a,b)=>a-b);
   for(const [start,end,depth] of [
-    [-3.78,-5.32,-5.17],
-    [-4.22,-4.81,-4.69],
-    [-3.50,-5.06,-2.10],
-    [-4.02,-4.64,-2.62]
+    [-3.78,-5.32,cornerRows[0]],
+    [-4.02,-4.64,cornerRows[0]+.53],
+    [-3.78,-5.32,cornerRows[1]],
+    [-4.02,-4.64,cornerRows[1]-.53]
   ])strip("master-profile",master,start,depth,end,depth);
 }
 function addWardrobeSensors(model){
@@ -4402,16 +4537,19 @@ function refineBedroomMirrors(model){
   const [corner,,,wall]=guest.regions[0];
   const murphy=model.boxes.find(box=>box.size[0]===1.63&&box.center[0]>3&&box.center[0]<3.5&&box.center[2]>6);
   const bedside=murphy.center[0]-murphy.size[0]/2;
-  const ledgeTop=.52,ledgeDepth=.10;
-  model.boxes.push({center:[(corner+bedside)/2,ledgeTop-.0125,wall-ledgeDepth/2],size:[bedside-corner,.025,ledgeDepth],
-    color:[.59,.409,.256],group:"interior",finish:[2,1],furniture:"guest-murphy-ledge"});
+  const ledgeTop=.52;
+  const reference=model.boxes.find(box=>box.furniture==="guest-bedroom-tv-provision-ledge");
+  const [,thickness,projection]=reference.size;
+  model.boxes.push({...reference,center:[(corner+bedside)/2,ledgeTop-thickness/2,wall-projection/2],
+    size:[bedside-corner,thickness,projection],furniture:"guest-murphy-ledge"});
 
   const master=model.boxes.find(box=>box.reflector==="main-wash-mirror");
   const mirrorTop=2.1;
   master.center[1]=mirrorTop/2;
   master.size[1]=mirrorTop;
   const width=.60;
-  model.boxes.push({...master,center:[corner+width/2,(ledgeTop+mirrorTop)/2,wall-.014],
+  model.boxes.push({...master,center:[corner+.30+width/2,(ledgeTop+mirrorTop)/2,wall-.014],
+    mountedRoom:guest.id,
     size:[width,mirrorTop-ledgeTop,.012],rounding:[0,0,width/2,width/2],roundingPlane:"xy",
     reflector:"guest-murphy-mirror",furniture:"guest-murphy-arched-mirror"});
 }
@@ -4609,22 +4747,59 @@ function addDiningExtension(model){
       model.boxes.push({...box,center:[box.center[0],box.center[1],poseZ],cabinetDoor:diningExtension,cabinetPose:pose});
     }
   }
-  for(const side of [-1,1]){
-    const split={...tabletop,furniture:"dining-table-half",size:[width,thickness,half-gap]};
-    tablePose(split,z+side*half/2,z+side*(half/2+insert/2));
+  const under=.021;
+  function taperedEdge(box){
+    const [w,depth,length]=box.size;
+    return {...box,center:[x,y-thickness/2+under/2,z],size:[w-.037,under,length],color:[.48,.345,.235],finish:[2,.91]};
   }
-  model.boxes.push({...tabletop,furniture:"dining-extension-leaf",size:[width,thickness,insert-gap],
-    cabinetDoor:diningExtension,cabinetPose:"open"});
+  for(const side of [-1,1]){
+    const radii=side<0?[.116,.116,0,0]:[0,0,.116,.116];
+    const split={...tabletop,center:[x,y+under/2,z],furniture:"dining-table-half",size:[width,thickness-under,half-gap],
+      roundingPlane:"xz",rounding:radii,finish:[2,1],color:[.71,.52,.33]};
+    const closedZ=z+side*half/2,openZ=z+side*(half/2+insert/2);
+    tablePose(split,closedZ,openZ);
+    tablePose(taperedEdge(split),closedZ,openZ);
+  }
+  const leaf={...tabletop,center:[x,y+under/2,z],furniture:"dining-extension-leaf",size:[width,thickness-under,insert-gap],
+    finish:[2,1],color:[.71,.52,.33],cabinetDoor:diningExtension,cabinetPose:"open"};
+  model.boxes.push(leaf,taperedEdge(leaf));
   for(const side of [-1,1]){
     model.boxes.push({...tabletop,furniture:"dining-extension-rail",center:[x+side*.26,y-.067,z],
       size:[.035,.048,.92],color:[.37,.40,.36],finish:[0,1],cabinetDoor:diningExtension,cabinetPose:"open"});
   }
   for(const part of keep){
-    const delta=part.center[2]-z;
+    const [px,py,pz]=part.center,[w,h,d]=part.size;
+    const delta=pz-z;
     if(Math.abs(delta)<.19)continue;
-    const leg=part.size[1]>.6;
-    const closedShift=Math.sign(delta)*(leg?insert/2:.18);
-    tablePose(part,part.center[2]-closedShift,part.center[2]);
+    const tableLeg=h>.6,closedShift=Math.sign(delta)*(tableLeg?insert/2:.18);
+    const pieces=[];
+    function piece(name,center,size,style={}){
+      pieces.push({...part,furniture:name,center,size,...style});
+    }
+    if(tableLeg){
+      const low=py-h/2;
+      piece("dining-turned-table-leg",[px,low+h*.34,pz],[w*.76,h*.68,d*.76],{circular:true,color:[.46,.32,.23],finish:[2,.87]});
+      piece("dining-turned-table-leg",[px,low+h*.81,pz],[w,h*.38,d],{circular:true,color:[.57,.40,.26],finish:[2,.95]});
+    }else if(py<.30){
+      const low=py-h/2;
+      for(const across of [-1,1])for(const along of [-1,1]){
+        piece("dining-chair-leg",[px+across*(w/2-.015),py,pz+along*(d/2-.015)],[.03,h,.03],
+          {circular:true,color:[.55,.39,.28],finish:[2,.93]});
+      }
+      piece("dining-chair-frame",[px,low+h-.024,pz],[w,.048,d],
+        {roundingPlane:"xz",rounding:[.041,.041,.041,.041],finish:[2,.90]});
+    }else if(py<.55){
+      piece("dining-chair-cushion",part.center,part.size,
+        {roundingPlane:"xz",rounding:[.067,.067,.067,.067],color:[.80,.76,.67]});
+    }else {
+      for(const edge of [-1,1]){
+        piece("dining-chair-back-stile",[px,py,pz+edge*(d/2-.014)],[w,h,.028],
+          {roundingPlane:"xz",rounding:[.010,.010,.010,.010],finish:[2,.95]});
+      }
+      piece("dining-chair-curved-back",[px,py+h*.23,pz],[w,h*.54,d],
+        {roundingPlane:"xz",rounding:[.018,.018,.018,.018],finish:[2,1.08]});
+    }
+    for(const detail of pieces)tablePose(detail,pz-closedShift+(detail.center[2]-pz),detail.center[2]);
   }
   const closed={center:[x,y+.035,z],size:[width,.12,length-insert],yaw:0};
   const open={...closed,size:[width,.12,length]};
@@ -4645,17 +4820,46 @@ const fixedMirrorLights=[];
 function addFixedMirrorLights(model){
   for(const [id,room] of [["main-wash-mirror","room-main-bedroom"],["guest-murphy-mirror","room-guest-bedroom"]]){
     const mirror=model.boxes.find(box=>box.reflector===id);
-    const [x,y,z]=mirror.center,[width,height]=mirror.size;
+    const [x,y,z]=mirror.center,[width,height,depth]=mirror.size;
+    const trim=.012,arched=Boolean(mirror.rounding);
+    const frame={center:[x,y,z+.004],size:[width,height,depth+.004],color:[.57,.42,.285],
+      furniture:id+"-wood-frame",group:"interior",rounding:mirror.rounding,roundingPlane:mirror.roundingPlane,
+      finish:[2,1],mountedRoom:room};
+    model.boxes.push(frame);
+    mirror.size=[width-2*trim,height-2*trim,depth];
+    if(arched)mirror.rounding=[0,0,mirror.size[0]/2,mirror.size[0]/2];
     const circuit=id+"-presence";
     const motion={mirror,on:false};
     fixedMirrorLights.push(motion);
     sensorLights.set(circuit,{kelvin:3000,isOpen:()=>motion.on});
-    for(const side of [-1,1]){
-      const stripX=x+side*(width/2-.012);
-      model.boxes.push({center:[stripX,y-.08,z+.004],size:[.012,height-.34,.016],color:[.93,.87,.77],group:"interior",
-        emissive:true,circuit,control:circuit,powered:true,furniture:"fixed-mirror-sensor-strip"});
-      model.fixtures.push({room,position:[stripX,y,z-.045],intensity:.22,spread:.52,circuit,sensor:true});
+
+    const inset=.025,line=.006;
+    const half=mirror.size[0]/2-inset,bottom=-mirror.size[1]/2+inset,top=mirror.size[1]/2-inset;
+    const spring=arched?top-half:top;
+    const outline=[[-half,spring],[-half,bottom],[half,bottom],[half,spring]];
+    if(arched){
+      for(let i=1;i<32;i++){
+        const angle=Math.PI*i/32;
+        outline.push([half*Math.cos(angle),spring+half*Math.sin(angle)]);
+      }
     }
+    for(const [index,[ax,ay]] of outline.entries()){
+      const [bx,by]=outline[(index+1)%outline.length];
+      const length=Math.hypot(bx-ax,by-ay);
+      const dx=(bx-ax)/length,dy=(by-ay)/length;
+      const mx=(ax+bx)/2,my=(ay+by)/2;
+      const tangent=(length+.001)/2;
+      const profileOutline=[
+        [-dx*tangent+dy*line/2,-dy*tangent-dx*line/2],
+        [dx*tangent+dy*line/2,dy*tangent-dx*line/2],
+        [dx*tangent-dy*line/2,dy*tangent+dx*line/2],
+        [-dx*tangent-dy*line/2,-dy*tangent+dx*line/2]
+      ];
+      model.boxes.push({center:[x+mx,y+my,z-depth/2-.003],size:[Math.abs(bx-ax)+line,Math.abs(by-ay)+line,.002],
+        profileOutline,color:[.66,.65,.60],group:"interior",mountedRoom:room,emissive:true,circuit,
+        furniture:id+"-inset-led"});
+    }
+    for(const side of [-1,1])model.fixtures.push({room,position:[x+side*half,y,z-.045],intensity:.22,spread:.52,circuit,sensor:true});
   }
 }
 function updateFixedMirrorLights(){
@@ -4675,7 +4879,7 @@ function addSofas(model){
   const drawingWall=model.boxes.find(box=>box.group==="fixed"&&Math.abs(box.center[0]+2.6755)<.001&&box.size[2]>4);
   const kitchenJamb=drawingWall.center[2]-drawingWall.size[2]/2;
   const sectionalStart=kitchenJamb+.15;
-  const sectionalEnd=entryWall-.85;
+  const sectionalEnd=entryWall-.30;
   const sectionalLength=sectionalEnd-sectionalStart;
   const sectional={x:drawingBack+.485,z:(sectionalStart+sectionalEnd)/2,yaw:Math.PI/2,id:"drawing-sectional",color:[.72,.70,.61]};
   const round=[.035,.035,.035,.035];
@@ -4685,18 +4889,24 @@ function addSofas(model){
       color:sofa.color,group:"interior",furniture:sofa.id,finish:[3,.92],rounding:round,...part});
   }
   function base(sofa,length){
-    sofaPart(sofa,0,.252,0,length,.199,.91);
+    sofaPart(sofa,0,.262,0,length,.179,.91,{roundingPlane:"xz",rounding:[.054,.054,.054,.054]});
+    sofaPart(sofa,0,.162,0,length-.048,.021,.86,{roundingPlane:"xz",rounding:[.038,.038,.038,.038],
+      finish:[2,.93],color:[.48,.34,.24]});
     for(const x of [-length/2+.065,length/2-.065]){
-      sofaPart(sofa,x,.082,.33,.092,.164,.089,{finish:[0,1],color:[.43,.33,.25]});
-      sofaPart(sofa,x,.082,-.33,.092,.164,.089,{finish:[0,1],color:[.43,.33,.25]});
-      sofaPart(sofa,Math.sign(x)*(length/2-.154/2),.465,.019,.154,.30,.85);
+      for(const depth of [-.33,.33]){
+        sofaPart(sofa,x,.082,depth,.092,.164,.089,{circular:true,finish:[2,.86],color:[.47,.33,.23]});
+      }
+      sofaPart(sofa,Math.sign(x)*(length/2-.154/2),.465,.019,.154,.30,.85,
+        {roundingPlane:"xz",rounding:[.047,.047,.047,.047]});
+      sofaPart(sofa,Math.sign(x)*(length/2-.154/2),.596,.028,.145,.033,.78,
+        {roundingPlane:"xz",rounding:[.058,.058,.058,.058],finish:[3,.97]});
     }
   }
   const backHeight=.553,backPivotHeight=.4315,backPivotDepth=-.33;
   const recline=Math.PI/15;
   base(recliner,2.25);
   for(const offset of [-.647,0,.647]){
-    sofaPart(recliner,offset,.398,.097,.618,.144,.668);
+    sofaPart(recliner,offset,.398,.097,.618,.144,.668,{roundingPlane:"xz",rounding:[.077,.077,.074,.074]});
     const side=offset<0?"right":"left";
     const key="living-recliner-"+side;
     const closed=offset?{cabinetDoor:key,cabinetPose:"closed"}:{};
@@ -4712,24 +4922,173 @@ function addSofas(model){
       hit:[.58,.48,.18],normal:[0,0,-1]});
   }
   base(sectional,sectionalLength);
-  const seatCount=Math.round(sectionalLength/.76);
-  const seatWidth=(sectionalLength-.32)/seatCount;
-  for(let i=0;i<seatCount;i++){
-    const offset=(i-(seatCount-1)/2)*seatWidth;
-    sofaPart(sectional,offset,.392,.031,seatWidth-.024,.137,.761);
-    sofaPart(sectional,offset,.654,-.341,seatWidth-.020,.488,.198);
-  }
-  // The return faces the screen and stays on the kitchen-side segment.
-  const chaiseX=(seatCount-1)*seatWidth/2;
-  const returnWidth=seatWidth+.12,returnDepth=.64,returnStart=.435;
+  const seatWidth=sectionalLength-.32;
+  const returnWidth=.82,returnDepth=.64,returnStart=.435;
+  const chaiseX=(seatWidth-returnWidth)/2;
   const returnCenter=returnStart+returnDepth/2;
   sofaPart(sectional,chaiseX,.252,returnCenter,returnWidth,.199,returnDepth);
-  sofaPart(sectional,chaiseX,.392,returnCenter-.013,returnWidth-.026,.139,returnDepth+.015);
+  // The outline starts at the inside corner so the top triangulates as one L.
+  const side=seatWidth/2,inner=side-returnWidth,front=.3805;
+  const tip=returnStart+returnDepth-.031;
+  const seatOutline=[[inner,front],[-side,front],[-side,-front],[side,-front],[side,tip],[inner,tip]];
+  sofaPart(sectional,0,.392,.031,seatWidth,.137,.761,{profileOutline:seatOutline,roundingPlane:"xz",furniture:"drawing-sectional-seat"});
+  sofaPart(sectional,0,.654,-.341,seatWidth,.488,.198,{rounding:[.033,.033,.079,.079]});
+  for(const [along,color] of [[-side+.28,[.57,.63,.48]],[-side+.62,[.75,.54,.39]],[side-.27,[.81,.77,.67]]]){
+    sofaPart(sectional,along,.586,-.235,.30,.258,.112,{finish:[0,1],color,tilt:.21,furniture:"drawing-sofa-pillow"});
+  }
   for(const offset of [-.25,.25]){
     sofaPart(sectional,chaiseX+offset,.082,returnStart+returnDepth-.055,.09,.164,.09,{finish:[0,1],color:[.43,.33,.25]});
   }
 }
 
+
+function openUtilityCorridor(model){
+  const utility=model.roomViews.find(room=>room.id==="room-utility");
+  const [wall,near,,far]=utility.regions[0];
+  const shellX=wall-.10;
+  const sill=model.boxes.find(box=>box.group==="fixed"&&box.finish?.[0]===1&&
+    Math.abs(box.center[0]-shellX)<.001&&box.center[2]>near&&box.size[2]>1.5);
+  const openingStart=sill.center[2]-sill.size[2]/2,openingEnd=sill.center[2]+sill.size[2]/2;
+  model.boxes=model.boxes.filter(box=>!(["fixed","upper"].includes(box.group)&&!box.finish&&
+    Math.abs(box.center[0]-shellX)<.001&&box.center[2]>=openingStart-.003&&box.center[2]<=openingEnd+.003));
+  const edgeHeight=sill.center[1]+sill.size[1]/2;
+  const ceiling=model.confirmedDimensions.finishedCeiling/1000;
+  model.boxes.push({center:[shellX,edgeHeight+.01,sill.center[2]],size:[sill.size[0],.02,sill.size[2]],
+    color:[.79,.77,.71],group:"fixed",furniture:"utility-open-sill"});
+  // A short corridor backdrop supplies the view through the unglazed opening.
+  const passageDepth=1.45,start=wall-.20,centerX=start-passageDepth/2;
+  const centerZ=(near+far)/2,span=far-near+2.5;
+  for(const [name,center,size,color] of [
+    ["utility-corridor-floor",[centerX,-.021,centerZ],[passageDepth,.040,span],[.76,.73,.67]],
+    ["utility-corridor-ceiling",[centerX,ceiling+.018,centerZ],[passageDepth,.04,span],[.82,.79,.73]],
+    ["utility-corridor-wall",[start-passageDepth-.04,ceiling/2,centerZ],[.08,ceiling,span],[.78,.75,.68]],
+    ["utility-corridor-baseboard",[start-passageDepth+.012,.052,centerZ],[.025,.10,span],[.53,.49,.43]]
+  ]){
+    model.boxes.push({furniture:name,center,size,color,group:"corridor"});
+  }
+}
+function furnishResidence(model){
+  const walnut=[.54,.39,.28],chalk=[.82,.79,.69],clay=[.67,.44,.32];
+  const fern=[.43,.56,.37],olive=[.34,.44,.30],sage=[.57,.64,.48];
+  function part(furniture,center,size,color,style={}){
+    model.boxes.push({furniture,center,size,color,group:"interior",...style});
+  }
+  function disk(name,x,y,z,w,h,d,color){
+    part(name,[x,y,z],[w,h,d],color,{circular:true});
+  }
+  function vase(name,x,y,z,diameter,height,color){
+    disk(name,x,y+height*.09,z,diameter*.70,height*.18,diameter*.70,color);
+    disk(name,x,y+height*.41,z,diameter,height*.53,diameter,color);
+    disk(name,x,y+height*.72,z,diameter*.76,height*.15,diameter*.76,color);
+    disk(name,x,y+height*.86,z,diameter*.44,height*.25,diameter*.44,color);
+    disk(name,x,y+height*.99,z,diameter*.30,.003,diameter*.30,[.27,.26,.20]);
+  }
+  function bowl(name,x,y,z,w,color){
+    disk(name,x,y+.010,z,w*.61,.02,w*.61,color);
+    disk(name,x,y+.024,z,w*.87,.023,w*.87,color);
+    disk(name,x,y+.044,z,w,.020,w,color);
+    disk(name,x,y+.055,z,w*.79,.002,w*.79,[.60,.57,.48]);
+  }
+  function books(name,x,y,z,scale=1){
+    for(const [index,color] of [walnut,sage,chalk].entries()){
+      const height=.013*scale;
+      part(name,[x,y+(index+.5)*height,z],[.15*scale,height,.105*scale],color,{yaw:index*.10-.08});
+      part(name,[x,y+(index+.5)*height,z+.052*scale],[.12*scale,height*.65,.002],[.87,.83,.73],{yaw:index*.10-.08});
+    }
+  }
+  function plant(name,x,y,z,scale,pot){
+    const diameter=.24*scale,height=.23*scale;
+    disk(name,x,y+height*.19,z,diameter*.75,height*.38,diameter*.75,pot);
+    disk(name,x,y+height*.65,z,diameter*.92,height*.65,diameter*.92,pot);
+    disk(name,x,y+height*.95,z,diameter,height*.12,diameter,pot);
+    disk(name,x,y+height,z,diameter*.84,.006,diameter*.84,[.26,.21,.15]);
+    for(let index=0;index<7;index++){
+      const yaw=index*2.3999;
+      const reach=(.09+(index%3)*.051)*scale, rise=(.33+(index%4)*.09)*scale;
+      const endX=x+Math.sin(yaw)*reach,endZ=z+Math.cos(yaw)*reach;
+      const lean=Math.atan2(reach,rise);
+      part(name,[(x+endX)/2,y+height+rise/2,(z+endZ)/2],[.009*scale,Math.hypot(reach,rise),.008*scale],
+        [ .33,.42,.27],{yaw,tilt:lean});
+      for(let leaf=0;leaf<3;leaf++){
+        const fraction=.57+leaf*.16,angle=yaw+(leaf===1?-.68:.55);
+        const size=(.14-leaf*.025)*scale,tip=(.048-leaf*.009)*scale;
+        part(name,[x+(endX-x)*fraction+Math.sin(angle)*tip,y+height+rise*fraction,z+(endZ-z)*fraction+Math.cos(angle)*tip],
+          [size*.49,size,.012*scale],[fern,olive,sage][(index+leaf)%3],{yaw:angle,tilt:1.10,rounding:Array(4).fill(size*.24)});
+      }
+    }
+  }
+  function coffeeTable(name,x,z,width,depth,height,color){
+    const top=.039;
+    part(name,[x,height-top/2,z],[width,top,depth],color,
+      {finish:[2,1],roundingPlane:"xz",rounding:Array(4).fill(depth*.46)});
+    for(const side of [-1,1]){
+      part(name,[x+side*width*.235,(height-top)/2,z],[.032,height-top,depth*.64],walnut,{roundingPlane:"xz",rounding:Array(4).fill(.014)});
+    }
+  }
+  const livingTable=[3.10,-1.13,.38],drawingTable=[-.92,4.19,.40],nest=[-.76,4.68,.33];
+  coffeeTable("living-coffee-table",...livingTable.slice(0,2),.88,.46,livingTable[2],walnut);
+  coffeeTable("drawing-coffee-table",...drawingTable.slice(0,2),.69,.62,drawingTable[2],walnut);
+  coffeeTable("drawing-nesting-table",...nest.slice(0,2),.36,.34,nest[2],chalk);
+  books("living-teapoy-books",2.90,livingTable[2],-1.15);
+  bowl("living-teapoy-bowl",3.32,livingTable[2],-1.10,.137,chalk);
+  vase("drawing-teapoy-vase",-.96,drawingTable[2],4.10,.11,.135,clay);
+  books("drawing-teapoy-books",-.85,drawingTable[2],4.35,.84);
+  plant("entry-potted-plant",-1.43,0,6.16,.78,clay);
+  plant("balcony-potted-plant",5.89,0,-2.24,1.16,walnut);
+  plant("balcony-small-potted-plant",5.98,0,-1.91,.63,chalk);
+
+  const drawingShelves=model.boxes.filter(box=>box.furniture==="drawing-tv-display-shelf");
+  const crockeryShelves=model.boxes.filter(box=>box.furniture==="crockery-display-shelf");
+  const kitchenShelves=model.boxes.filter(box=>/^kitchen-(side-glass|chimney-end-glass)-shelf$/.test(box.furniture));
+  drawingShelves.forEach(({center:[x,y,z],size},index)=>{
+    if(index===4)return;
+    const top=y+size[1]/2;
+    if(index===1||index===3)books("drawing-display-books",x-.02,top,z+.10,1);
+    if(index===2)plant("drawing-display-plant",x-.02,top,z-.09,.29,chalk);
+    else vase("drawing-display-ceramics",x-.01,top,z-.11,.10,.145,index===0?clay:sage);
+  });
+  crockeryShelves.forEach(({center:[x,y,z],size},index)=>{
+    const top=y+size[1]/2;
+    if(index%2===0)bowl("crockery-display-ceramics",x,top,z+.01,.135,index===2?chalk:sage);
+    else{
+      vase("crockery-display-ceramics",x-.054,top,z-.01,.071,.126,clay);
+      vase("crockery-display-ceramics",x+.054,top,z+.028,.069,.105,chalk);
+    }
+  });
+  kitchenShelves.forEach(({center:[x,y,z],size})=>{
+    for(const [level,color] of [[y-.282,chalk],[y+size[1]/2,sage]]){
+      bowl("kitchen-display-stoneware",x-.055,level,z,.133,color);
+      vase("kitchen-display-stoneware",x+.064,level,z+.012,.084,.125,clay);
+      if(size[0]>.53)for(const offset of [-.19,.19]){
+        vase("kitchen-display-canister",x+offset,level,z+.016,.084,.145,chalk);
+      }
+    }
+  });
+
+  const [cabinet]=model.boxes.filter(box=>box.furniture==="arched-crockery"&&box.size[1]===.018);
+  const [cabinetX,cabinetY,cabinetZ]=cabinet.center,[cabinetWidth,,cabinetDepth]=cabinet.size;
+  const wall=cabinetZ-cabinetDepth/2;
+  const ceiling=model.confirmedDimensions.finishedCeiling/1000;
+  function accentWall(name,x,z,width,yaw,artwork){
+    const base=.10,split=.92,span=ceiling-base;
+    for(const [low,high,group] of [[base,split,"fixed"],[split,ceiling,"upper"]]){
+      part(name,[x,(low+high)/2,z],[width,high-low,.004],sage,
+        {yaw,group,artwork,artworkSpan:[(ceiling-high)/span,(ceiling-low)/span]});
+    }
+  }
+  accentWall("crockery-botanical-wallpaper",cabinetX,wall+.0035,cabinetWidth,0,2);
+  const [sofaWall]=model.roomViews.find(room=>room.id==="room-drawing").regions[0];
+  const drawingWall=model.boxes.find(box=>box.group==="fixed"&&Math.abs(box.center[0]+2.6755)<.001&&box.size[2]>4);
+  accentWall("drawing-botanical-wallpaper",sofaWall+.0035,drawingWall.center[2],drawingWall.size[2]-.014,Math.PI/2,3);
+  const pictureWidth=Math.min(1.22,cabinetWidth-.47);
+  const pictureX=cabinetX+.16,pictureY=1.72;
+  part("crockery-art-frame",[pictureX,pictureY,wall+.016],[pictureWidth,.74,.026],walnut);
+  part("crockery-art-mat",[pictureX,pictureY,wall+.030],[pictureWidth-.039,.701,.004],[.88,.84,.74]);
+  part("crockery-landscape-art",[pictureX,pictureY,wall+.039],[pictureWidth-.111,.627,.004],chalk,{artwork:1});
+  const top=cabinetY+cabinet.size[1]/2;
+  plant("crockery-counter-plant",cabinetX+cabinetWidth*.34,top,cabinetZ,.46,chalk);
+  bowl("crockery-counter-bowl",cabinetX+.02,top,cabinetZ+.018,.171,clay);
+}
 
 const stockJoineryColor=[.67,.58,.465];
 const worktopColor=[.797,.791,.734];
@@ -4789,7 +5148,7 @@ function renderServiceJoinery(model){
     }
     function upper(id,label,a,b,bottom,top,depth,{glass=false,pair=false}={}){
       openBox(a,b,bottom,top,depth);
-      if(glass)span(a+.018,b-.018,(bottom+top)/2-.008,(bottom+top)/2+.008,depth-.027,.018,{color:[.65,.76,.71],opacity:.7});
+      if(glass)span(a+.018,b-.018,(bottom+top)/2-.008,(bottom+top)/2+.008,depth-.027,.018,{color:[.65,.76,.71],opacity:.7,furniture:id+"-shelf"});
       if(pair){
         const m=(a+b)/2;
         leaf(id+"-1",label+" · left",a,m,bottom,top,depth,{glass});
@@ -4979,7 +5338,7 @@ function renderServiceJoinery(model){
   // Fixed corner returns bridge the different run offsets without changing the dimensioned cupboard widths.
   const cornerFront={finish:publicFinish,color:frontColor};
   utilityWall.span(utilityEnd,utilityEnd+baseDepth-loftDepth,windowHead,ceiling,loftDepth,0,cornerFront);
-  utilityWall.upper("kitchen-chimney-end-glass","Chimney-side display",utilityEnd,utilityEnd+baseDepth-upperDepth,upperLow,windowHead,upperDepth,{glass:true});
+  utilityWall.upper("kitchen-chimney-end-glass","Chimney-side display",utilityEnd,utilityEnd+baseDepth,upperLow,windowHead,upperDepth,{glass:true,pair:true});
   // Sink and hob locations follow the two working bays shown in the elevation.
   utilityWall.part(inch(12),counter+.009,.30,.452,.018,.398,{color:metal,furniture:"kitchen-sink",finish:[0,1]});
   utilityWall.part(inch(12),counter+.021,.30,.341,.012,.274,{color:[.49,.61,.59],furniture:"kitchen-sink",finish:[0,1]});
@@ -5605,7 +5964,7 @@ function makeRobotGrid(boxes,{height=robotHeight,radius=robotRadius,pathStep=.09
 
   for (const source of boxes) {
     const layer=source.group;
-    if(["upper","ceiling","false-ceiling","robot","replaced-door"].includes(layer)||robotFloor(source))continue;
+    if(["upper","ceiling","false-ceiling","robot","replaced-door","corridor"].includes(layer)||robotFloor(source))continue;
     if(layer==="room-door"&&!source.doorCollider)continue;
     const door=layer==="room-door"?roomDoors.get(source.control):workstationPose(layer);
     const box=door?roomDoorPart(door,source,door.motion?0:door.progress):source;
@@ -6257,6 +6616,9 @@ try {
     addCrockery(model);
     renderServiceJoinery(model);
     detailKitchenFridge(model);
+    furnishResidence(model);
+    openUtilityCorridor(model);
+    for(const floor of model.boxes.filter(robotFloor))floor.tiledFloor=true;
     activeSceneBoxes=sceneBoxes(model.boxes);
     renderer = createRenderer(activeSceneBoxes);
     roomLabels = (model.rooms || []).map(({ name, position }) => {
