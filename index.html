@@ -3416,7 +3416,7 @@ function sceneBoxes(boxes){
       const editableEdge=box.furniture==="arched-crockery"||box.furniture==="living-arched-tv";
       if(placement.shape==="square"&&editableEdge)delete result.rounding;
       if(placement.shape==="rounded"&&editableEdge){
-        result.rounding=box.designer==="living-tv"?[0,0,0,.20]:[0,.1875,.1875,0];
+        result.rounding=box.designer==="living-tv"?[0,0,0,.20]:[0,0,.1875,0];
         result.roundingPlane="xz";
       }
     }
@@ -3537,7 +3537,7 @@ const sheetAt=(u,v,height)=>[w07Map(5.71-(v-103)*.0297,w07ReferenceGrid.x),heigh
 const sheetBoards=[
   {"id":"drawing-entry","room":"room-drawing","zone":"Drawing room","mark":[1009,327],"normal":[0,-1],"fan":[945,320],"planFace":true},
   {"id":"living-entry","room":"room-living-dining","zone":"Living room","mark":[830,245],"normal":[0,-1],"fan":[774,213],"planFace":true},
-  {"id":"dining-divider","room":"room-living-dining","zone":"Dining","mark":[822,376],"normal":[1,0],"fan":[774,320],"planFace":true,"additionalZones":["Living room","Puja room"]},
+  {"id":"dining-divider","room":"room-living-dining","zone":"Dining","mark":[822,376],"normal":[1,0],"fan":[774,320],"planFace":true,"additionalZones":["Puja room"]},
   {"id":"kids-entry","room":"room-kids-bedroom","zone":"Kids’ bedroom","mark":[708,225],"normal":[0,-1],"fan":[650,171]},
   {"id":"main-entry","room":"room-main-bedroom","zone":"Main bedroom","mark":[726,383],"normal":[-1,0],"fan":[669,452]},
   {"id":"guest-entry","room":"room-guest-bedroom","zone":"Guest bedroom","mark":[888,254],"normal":[1,0],"fan":[961,183]},
@@ -3814,6 +3814,53 @@ function addIndoorAcUnits(){
   return units;
 }
 
+
+function restoreGuestPartition(model){
+  const wallEnd=5.8245,livingJunction=4.3245,entryJunction=1.1245;
+  const slabs=[[entryJunction,livingJunction],[livingJunction,wallEnd]];
+  // Extend the two existing W-07 masonry stubs into the full wall behind the guest suite.
+  for(const [segment,[bottomIndex,upperIndex]] of [[254,255],[201,202]].entries()){
+    const [a,b]=slabs[segment];
+    for(const index of [bottomIndex,upperIndex]){
+      const wall=model.boxes[index];
+      wall.center[0]=(a+b)/2;
+      wall.size[2]=b-a;
+    }
+  }
+}
+function fitDiningSet(model){
+  const xOffset=-.08,zOffset=.30;
+  // Include the chair backs so moving the table never leaves parts of the chairs behind.
+  for(const box of model.boxes){
+    const [x,y,z]=box.center;
+    const diningChairBack=Math.abs(y-.7)<.0001&&Math.abs(box.size[1]-.38)<.0001&&
+      (Math.abs(x+.00443294)<.0001||Math.abs(x+1.57843294)<.0001)&&z> -1.30&&z<-.24;
+    if(box.designer!=="dining-set"&&!diningChairBack)continue;
+    box.designer="dining-set";
+    box.center=[x+xOffset,y,z+zOffset];
+  }
+  const dining=model.interactions.find(point=>point.key==="dining-set");
+  dining.position[0]+=xOffset;
+  dining.position[2]+=zOffset;
+}
+function extendDrawingDisplay(model){
+  const ceiling=model.confirmedDimensions.finishedCeiling/1000;
+  for(const box of model.boxes){
+    const furniture=box.furniture;
+    if(["drawing-tv-display-back","drawing-tv-display-side","display-door-stile","closed-display-glass"].includes(furniture)){
+      const from=box.center[1]-box.size[1]/2;
+      const top=furniture==="closed-display-glass"?ceiling-.025:ceiling;
+      box.center[1]=(from+top)/2;
+      box.size[1]=top-from;
+    }
+    if(furniture==="display-door-rail"&&box.center[1]>2){
+      box.center[1]=ceiling-box.size[1]/2;
+    }
+  }
+  const shelf=model.boxes.find(box=>box.furniture==="drawing-tv-display-shelf");
+  model.boxes.push({...shelf,furniture:"drawing-tv-display-top",center:[shelf.center[0],ceiling-shelf.size[1]/2,shelf.center[2]]});
+}
+
 function addCrockery(model){
   const index=model.boxes.findIndex(box=>box.furniture==="arched-crockery");
   const dining=model.roomViews.find(room=>room.id==="room-living-dining").regions[0];
@@ -3821,8 +3868,8 @@ function addCrockery(model){
   const start=dining[0]+.010;
   const end=handwashHeader.center[0]-handwashHeader.size[0]/2-.010;
   const width=end-start,x=(start+end)/2;
-  const wall=dining[1],face=wall+.010,depth=.375,floorClearance=.15,cabinetTop=.75;
-  const roundedEnd=[0,depth/2,depth/2,0];
+  const wall=dining[1],face=wall,depth=.375,floorClearance=.15,cabinetTop=.75;
+  const roundedEnd=[0,0,depth/2,0];
   const trim=[.63,.47,.30],facade=[.88,.846,.778];
   function part(name,center,size,style={}){
     model.boxes.push({furniture:name,designer:"crockery",group:"interior",center,size,color:facade,finish:[2,1],...style});
@@ -3843,7 +3890,7 @@ function addCrockery(model){
   });
 
   // The drawing specifies the display's width and projection; its height and gap are fitted to the wall.
-  const displayX=x-width/2+.15,displayWidth=.30,displayDepth=.30,bottom=.91,top=2.30;
+  const displayX=x-width/2+.15,displayWidth=.30,displayDepth=.30,bottom=.91,top=model.confirmedDimensions.finishedCeiling/1000;
   const backColor=[.72,.58,.40],rail=.017,frontZ=wall+displayDepth;
   part("crockery-display-back",[displayX,(bottom+top)/2,wall+.009],[displayWidth,top-bottom,.018],{
     color:backColor,rounding:[.15,.15,.015,.015],roundingPlane:"xy"
@@ -3851,7 +3898,7 @@ function addCrockery(model){
   for(const side of [-1,1])part("crockery-display-jamb",[displayX+side*(.15-rail/2),(bottom+.15+top)/2,wall+displayDepth/2],
     [rail,top-bottom-.15,displayDepth],{color:trim});
   part("crockery-display-cap",[displayX,top-rail/2,wall+displayDepth/2],[displayWidth,rail,displayDepth],{color:trim});
-  for(const y of [1.15,1.43,1.72,2.00])part("crockery-display-shelf",[displayX,y,wall+displayDepth/2],
+  for(const y of [1.15,1.43,1.72,2.00,2.33])part("crockery-display-shelf",[displayX,y,wall+displayDepth/2],
     [displayWidth-2*rail,.014,displayDepth-.036],{color:backColor});
   for(let segment=0;segment<16;segment++){
     const angle=Math.PI+(segment+.5)*Math.PI/16;
@@ -4015,7 +4062,6 @@ function detailKitchenFridge(model){
   const [x,y,z]=body.center,[width,height,depth]=body.size;
   const front=z+depth/2;
   const bottom=y-height/2;
-  const split=bottom+height*.71;
   const top=bottom+height;
   const doorDepth=.055;
   body.center[2]=z-doorDepth/2;
@@ -4025,13 +4071,15 @@ function detailKitchenFridge(model){
   function part(name,center,size,color,rounding){
     model.boxes.push({center,size,color,rounding,group:"interior",furniture:name});
   }
-  for(const [name,low,high,handleY] of [
-    ["fridge",bottom+.014,split-.006,split-.088],
-    ["freezer",split+.006,top-.008,split+.091]
-  ]){
-    const doorName="kitchen-fridge-"+name;
-    part(doorName,[x,(low+high)/2,front-doorDepth/2],[width-.025,high-low,doorDepth],[.64,.68,.68],[.017,.017,.017,.017]);
-    part(doorName+"-handle",[x+.278,handleY,front+.008],[.032,.124,.020],[.25,.29,.28],[.007,.007,.007,.007]);
+  const edge=.0125,gap=.012;
+  const doorWidth=(width-2*edge-gap)/2;
+  const doorHeight=top-bottom-.022,doorY=bottom+.014+doorHeight/2;
+  for(const side of [-1,1]){
+    const doorName=side===-1?"kitchen-fridge-left":"kitchen-fridge-right";
+    part(doorName,[x+side*(doorWidth+gap)/2,doorY,front-doorDepth/2],[doorWidth,doorHeight,doorDepth],
+      [.64,.68,.68],[.017,.017,.017,.017]);
+    part(doorName+"-handle",[x+side*.053,bottom+height*.54,front+.008],[.027,.39,.020],
+      [.25,.29,.28],[.007,.007,.007,.007]);
   }
 }
 
@@ -4189,7 +4237,9 @@ function renderServiceJoinery(model){
   bench.openBox(0,benchWidth,wheel,benchHeight,benchDepth);
   for(let i=0;i<5;i++){
     const a=lip+inch(14)*i,b=a+inch(14);
-    bench.span(a,b,wheel,benchHeight-.018,.018,benchDepth-.018,{finish:publicFinish,color:frontColor});
+    if(i)bench.span(a-.009,a+.009,wheel+.018,benchHeight-.018,benchDepth-.036,.018);
+    bench.leaf("guest-bench-storage-"+(i+1),"Guest bench storage "+(i+1),a,b,wheel,benchHeight-.018,
+      benchDepth,{right:i%2===1});
   }
   for(const a of [.078,benchWidth-.078]){
     for(const d of [.075,benchDepth-.075]){
@@ -5479,6 +5529,9 @@ try {
   if (model?.boxes?.length) {
     roomViews = model.roomViews || [];
     loadSharedDesign();
+    restoreGuestPartition(model);
+    fitDiningSet(model);
+    extendDrawingDisplay(model);
     addRoundedEntrances(model);
     setupAutomation(model);
     addRoomDoors(model);

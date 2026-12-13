@@ -79,12 +79,14 @@ The translucent Design stats panel shows the preliminary whole-house ratings dis
 
 The crockery wall has a detached 300 × 300 mm rounded-bottom glass display on the left and a right-rounded cabinet below. The cabinet finishes at 750 mm above the floor and has a 375 mm projection and 150 mm underclearance. Display height and offset are model fit dimensions. Kitchen, Puja and dining hand-wash entrances use a 900 mm clear width, 2,400 mm clear height and rounded upper corners with solid wall above.
 
-The kitchen fridge is shown with separate upper freezer and lower fridge fronts in the existing appliance position.
+The kitchen fridge uses full-height left and right doors in the existing appliance position.
 
 ## Walkthrough doors and controls
 
 Click or tap a room door to switch between closed and open at 90 degrees. The doors start open and their positions affect walking and cleaning routes. The balcony slider opens one bay. Aim with Mouse look and press E to interact from the centre reticle. The reticle appears while Mouse look is active.
 
-The crockery cabinet follows the dining wall to the hand-wash jamb. Both corners of its right end are rounded in plan. The common-area electrical overlay shows W-07 source locations. In the walkthrough, a common-area panel mounts only to the face indicated in the drawing where that wall exists in Cove. Unmounted marks remain visible in the Electrical view. The dining panel provides access to the living and Puja circuits in the simulation.
+The crockery cabinet follows the dining wall to the hand-wash jamb. Its right end curves on the room-facing side and stays square against the wall. The common-area electrical overlay shows W-07 source locations. In the walkthrough, a common-area panel mounts only to the face indicated in the drawing where that wall exists in Cove. Unmounted marks remain visible in the Electrical view. The restored guest-suite partition carries the living-room panel on its W-07 wall face. The dining panel also provides access to the Puja circuits in the simulation.
 
 The kitchen upper doors and appliance tower align at 1,500 mm and 2,100 mm, and fixed returns join the two upper runs at the corner. The 24 in appliance bays are modeled at 600 mm each, with a 75 mm filler under the mixer above the 825 mm counter. The indicated Tandem and basket heights are modeled as internal hardware heights. The visible drawer fronts span the base bays and align across matching drawer columns.
+
+The dining and drawing-room display cases now meet the 2,700 mm finished ceiling. The guest bench fronts open independently into five storage bays. The dining table moves with all six chairs, including their backs.
