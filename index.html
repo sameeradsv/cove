@@ -613,20 +613,10 @@
   </div>
   <aside class="design-stats" aria-label="Whole-house design ratings">
     <details id="design-stats">
-      <summary><span>Design stats</span><span class="stats-overall" aria-label="3.4 out of 5">3.4<small>/5</small></span></summary>
+      <summary><span>Design stats</span><span class="stats-overall"></span></summary>
       <div class="stats-body">
-        <p>Preliminary · Whole house</p>
-        <dl>
-          <div><dt>Daily use</dt><dd><meter min="0" max="5" value="4" aria-hidden="true"></meter><span aria-label="4 out of 5">4.0</span></dd></div>
-          <div><dt>Storage</dt><dd><meter min="0" max="5" value="4" aria-hidden="true"></meter><span aria-label="4 out of 5">4.0</span></dd></div>
-          <div><dt>Cleaning</dt><dd><meter min="0" max="5" value="3" aria-hidden="true"></meter><span aria-label="3 out of 5">3.0</span></dd></div>
-          <div><dt>Material care</dt><dd><meter min="0" max="5" value="3" aria-hidden="true"></meter><span aria-label="3 out of 5">3.0</span></dd></div>
-          <div><dt>Japandi layout</dt><dd><meter min="0" max="5" value="3.5" aria-hidden="true"></meter><span aria-label="3.5 out of 5">3.5</span></dd></div>
-          <div><dt>Japandi finishes</dt><dd><meter min="0" max="5" value="3.5" aria-hidden="true"></meter><span aria-label="3.5 out of 5">3.5</span></dd></div>
-          <div><dt>Light &amp; comfort</dt><dd><meter min="0" max="5" value="3.5" aria-hidden="true"></meter><span aria-label="3.5 out of 5">3.5</span></dd></div>
-          <div><dt>Service access</dt><dd><meter min="0" max="5" value="3" aria-hidden="true"></meter><span aria-label="3 out of 5">3.0</span></dd></div>
-          <div><dt>Cost &amp; buildability</dt><dd><meter min="0" max="5" value="3" aria-hidden="true"></meter><span aria-label="3 out of 5">3.0</span></dd></div>
-        </dl>
+        <p>Design review · Whole house</p>
+        <dl></dl>
       </div>
     </details>
   </aside>
@@ -2562,6 +2552,13 @@ function residenceArtwork(){
   wallpaper("#e0e2d1",["#8c9b7e5e","#a8b39670","#71866754","#f5f2dfab"],true);
   grain();
   context.restore();
+  context.fillStyle="#2d3231";
+  context.fillRect(tile,tile,tile,tile);
+  context.fillStyle="#e6e6db";
+  context.font="700 105px sans-serif";
+  context.textAlign="center";
+  context.textBaseline="middle";
+  context.fillText("CASIO",tile*1.5,tile*1.51);
   artworkAtlas=atlas;
   return artworkAtlas;
 }
@@ -2717,7 +2714,7 @@ function createRenderer(boxes) {
         }
         material = mix(material, swatch.rgb * surfaceFinish.y * textureShade, roomFacing ? swatch.a : 0.0);
       }
-      if (panelPattern.z > 6.5) {
+      if (panelPattern.z > 7.5) {
         vec2 edge = abs(fract((worldPosition.xz + vec2(6.3755,6.2095)) / .60 + .5) - .5) * .60;
         vec2 filterWidth = ${derivatives?"clamp(fwidth(worldPosition.xz), vec2(.0005), vec2(.031))":"vec2(.006)"};
         vec2 grout = 1.0 - smoothstep(vec2(.0015), vec2(.0015) + filterWidth, edge);
@@ -2858,7 +2855,7 @@ function createRenderer(boxes) {
     const opacity = Number(alpha);
     const start = positions.length / 3;
     const edges = [];
-    for (const { center, size, color = [0.88, 0.84, 0.75], yaw = 0, tilt = 0, emissive = false, finish = [0,1], rounding, roundingPlane, circular, glassFace, doorPattern = 0, mirrorNormal, archCorner, profileOutline, artwork, tiledFloor, artworkSpan=[0,1] } of parts) {
+    for (const { center, size, color = [0.88, 0.84, 0.75], yaw = 0, tilt = 0, emissive = false, finish = [0,1], rounding, roundingPlane, circular, glassFace, doorPattern = 0, mirrorNormal, archCorner, profileOutline, artwork, artworkTop, tiledFloor, artworkSpan=[0,1] } of parts) {
       const cosine = Math.cos(yaw);
       const sine = Math.sin(yaw);
       const tiltCos = Math.cos(tilt), tiltSin = Math.sin(tilt);
@@ -2885,10 +2882,12 @@ function createRenderer(boxes) {
             surfaces.push(...normal,emissive==="down"?2:Number(emissive));
             finishes.push(finish[0], finish[1] * shade);
             const [x,y] = mesh.points[index];
-            if(tiledFloor&&ny>.5)doorTextures.push(0,0,7);
-            else if(artwork&&nz>.5){
+            if(tiledFloor&&ny>.5)doorTextures.push(0,0,8);
+            else if(artwork&&(artworkTop?ny>.5:nz>.5)){
               const [top,bottom]=artworkSpan;
-              doorTextures.push(x/size[0]+.5,top+(bottom-top)*(.5-y/size[1]),artwork+3);
+              const vertical=artworkTop?.5-mesh.points[index][2]/size[2]:.5-y/size[1];
+              const horizontal=artworkTop?.5-x/size[0]:x/size[0]+.5;
+              doorTextures.push(horizontal,top+(bottom-top)*vertical,artwork+3);
             }else doorTextures.push(x,y,nz > .5 ? doorPattern : 0);
           }
         }
@@ -4565,7 +4564,9 @@ function updateBedroomDetails(model){
   const [windowWall,,,leftWall]=master.regions[0];
   const window=model.confirmedDimensions.openings.find(opening=>opening.name==="Master south window");
   const sill=window.sill/1000,upperLength=1.50,lowerLength=.90,overlap=.30,drop=.15;
-  const projection=.25,edge=.025;
+  const projection=.25;
+  const kidsLedge=model.boxes.find(box=>box.furniture==="kids-bedroom-tv-provision-ledge");
+  const edge=kidsLedge.size[1];
   // Viewed from the room, the lower ledge extends left from the upper one's entrance-side end.
   const ledges=[
     {name:"master-left-upper-ledge",start:windowWall,length:upperLength,top:sill},
@@ -4576,12 +4577,119 @@ function updateBedroomDetails(model){
       color:[.59,.409,.256],group:"interior",finish:[2,1],furniture:name});
   }
 
-  const kidsLedge=model.boxes.find(box=>box.furniture==="kids-bedroom-tv-provision-ledge");
   const seatDoor=cabinetDoors.find(door=>door.id==="master-seat-2").closed;
   const adjacentWall=master.regions[0][2];
   const start=seatDoor.center[2]+.06,length=kidsLedge.size[0];
   model.boxes.push({...kidsLedge,center:[adjacentWall-projection/2,kidsLedge.center[1],start+length/2],
     size:[projection,kidsLedge.size[1],length],furniture:"master-sitout-side-ledge"});
+}
+
+function furnishMusicLedges(model){
+  const upper=model.boxes.find(box=>box.furniture==="master-left-upper-ledge");
+  const lower=model.boxes.find(box=>box.furniture==="master-left-lower-ledge");
+  const shell=[.158,.176,.172],black=[.09,.098,.095],ivory=[.94,.928,.887],metal=[.69,.65,.55];
+  const [x,upperY,z]=upper.center,top=upperY+upper.size[1]/2;
+  const keyWidth=.0248,whiteCount=36,keysWidth=whiteCount*keyWidth;
+  function instrument(furniture,center,size,color,style={}){
+    model.boxes.push({furniture,center,size,color,group:"interior",mountedRoom:"room-main-bedroom",...style});
+  }
+  function keys(name,center,size,color,style={}){
+    instrument("master-casio-"+name,center,size,color,style);
+  }
+  keys("body",[x,top+.030,z],[.946,.060,.243],shell,
+    {roundingPlane:"xz",rounding:[.016,.016,.016,.016]});
+  const start=x+keysWidth/2;
+  for(let i=0;i<whiteCount;i++){
+    const keyX=start-(i+.5)*keyWidth;
+    keys("white-key",[keyX,top+.062,z-.049],[keyWidth-.0012,.013,.125],ivory);
+    if(i<35&&[0,1,3,4,5].includes(i%7))keys("black-key",
+      [keyX-keyWidth/2,top+.073,z-.026],[.014,.016,.075],black);
+  }
+  for(const side of [-1,1]){
+    const speakerX=x+side*.32;
+    keys("speaker",[speakerX,top+.061,z+.065],[.142,.004,.075],black,
+      {roundingPlane:"xz",rounding:[.015,.015,.015,.015]});
+    for(let index=-3;index<=3;index++){
+      keys("speaker-slot",[speakerX,top+.064,z+.065+index*.008],[.109,.002,.002],[.25,.27,.255]);
+    }
+  }
+  keys("brand",[x-.08,top+.062,z+.095],[.115,.003,.034],shell,{artwork:4,artworkTop:true});
+  keys("display",[x+.066,top+.061,z+.076],[.109,.003,.033],[.28,.49,.43]);
+  for(let index=0;index<4;index++){
+    keys("button",[x-.121+index*.033,top+.063,z+.052],[.022,.005,.013],index===0?[.65,.34,.28]:black,
+      {roundingPlane:"xz",rounding:[.004,.004,.004,.004]});
+  }
+
+  const violinEnd=lower.center[0]+lower.size[0]/2;
+  const violinX=violinEnd-.306,violinY=lower.center[1]+lower.size[1]/2,violinZ=lower.center[2]-.017;
+  const amber=[.66,.315,.143],sienna=[.47,.20,.091];
+  function violin(name,dx,h,dz,size,color,style={}){
+    instrument("master-violin-"+name,[violinX+dx,violinY+h,violinZ+dz],size,color,style);
+  }
+  for(const [dx,w,d] of [[-.151,.230,.203],[-.002,.147,.150],[.040,.158,.172]]){
+    violin("body-edge",dx,.025,0,[w,.050,d],sienna,{circular:true});
+    violin("soundboard",dx,.051,0,[w*.96,.010,d*.96],amber,{circular:true});
+  }
+  violin("neck",.177,.043,0,[.205,.029,.035],amber);
+  violin("fingerboard",.112,.061,0,[.265,.014,.037],black);
+  violin("scroll",.263,.042,0,[.050,.043,.041],sienna,{circular:true});
+  for(const side of [-1,1]){
+    for(const dx of [.217,.247])violin("tuning-peg",dx,.048,side*.027,[.014,.015,.031],black);
+    violin("sound-hole",-.080,.057,side*.054,[.058,.003,.007],black,
+      {yaw:side*.25,roundingPlane:"xz",rounding:[.003,.003,.003,.003]});
+  }
+  violin("bridge",-.108,.065,0,[.012,.030,.057],[.82,.63,.36]);
+  violin("tailpiece",-.210,.058,0,[.090,.010,.044],black,{roundingPlane:"xz",rounding:[.010,.010,.010,.010]});
+  for(let index=0;index<4;index++){
+    violin("string",.016,.079,(index-1.5)*.005,[.432,.0014,.0014],metal);
+  }
+  violin("bow",-.005,.011,.122,[.568,.008,.009],sienna);
+  violin("bow-hair",-.005,.007,.132,[.553,.002,.003],ivory);
+  violin("bow-grip",-.251,.011,.123,[.061,.015,.022],black);
+}
+
+function addKidsFoldingTable(model){
+  const room="room-kids-bedroom",key="kids-folding-table";
+  const [,wall]=model.roomViews.find(view=>view.id===room).regions[0];
+  const opening=model.confirmedDimensions.openings.find(item=>item.name==="Bedroom 3 side window");
+  const [x]=model.boxes[opening.index].center;
+  const deskHeight=.75,width=1.02,projection=.43,thickness=.031;
+  const back=wall+.049,hinge=deskHeight-thickness/2;
+  const wood=[.67,.51,.354],metal=[.30,.332,.308];
+  const closed={center:[x,hinge-projection/2,back],size:[width,projection,thickness],yaw:0};
+  const open={center:[x,hinge,back+projection/2],size:[width,thickness,projection],yaw:0};
+  function part(name,center,size,color,style={}){
+    model.boxes.push({furniture:"kids-table-"+name,center,size,color,group:"interior",mountedRoom:room,...style});
+  }
+  function pose(name,state,center,size,color,style={}){
+    part(name,center,size,color,{cabinetDoor:key,cabinetPose:state,...style});
+  }
+  part("wall-cleat",[x,hinge,wall+.015],[width+.026,.061,.03],wood,{finish:[2,1]});
+  for(const [state,panel] of [["closed",closed],["open",open]]){
+    pose("top",state,panel.center,panel.size,wood,{finish:[2,1],rounding:Array(4).fill(.015),roundingPlane:state==="open"?"xz":"xy"});
+  }
+  for(const side of [-1,1]){
+    const supportX=x+side*.35,height=.22,reach=.29,length=Math.hypot(height,reach);
+    part("bracket-mount",[supportX,hinge-height/2-.016,wall+.019],[.033,height+.028,.025],metal);
+    pose("bracket","open",[supportX,hinge-height/2-.016,back+reach/2],[.032,length,.018],metal,
+      {tilt:Math.atan2(reach,height)});
+    pose("bracket","closed",[supportX,hinge-height/2-.016,wall+.027],[.032,height,.013],metal);
+  }
+  pose("pull","closed",[x,hinge-projection+.051,back+.022],[.104,.020,.025],metal);
+  pose("pull","open",[x,hinge-.027,back+projection-.039],[.104,.022,.024],metal);
+  worldInteractions.push({id:key,key,type:"cabinet",room,label:"Folding table",closed,open,position:closed.center});
+}
+
+function correctDiningHandwash(model){
+  const tap=model.boxes.find(box=>box.group==="interior"&&box.center[0]===-.31243294&&box.center[2]===-3.13911884);
+  const basin=model.boxes.find(box=>box.group==="interior"&&box.center[2]===tap.center[2]&&box.size[0]===.451);
+  // The basin's wall-backed edge is on the negative-X side of the recess.
+  tap.center[0]=2*basin.center[0]-tap.center[0];
+  tap.furniture="dining-handwash-tap";
+  tap.circular=true;
+  const [x,y,z]=tap.center;
+  model.boxes.push({...tap,center:[x+.046,y+.039,z],size:[.094,.020,.026],circular:false},
+    {...tap,center:[x+.088,y+.021,z],size:[.022,.035,.026]});
 }
 
 function addRoundedEntrances(model){
@@ -5116,9 +5224,9 @@ function renderServiceJoinery(model){
       span(a+p,b-p,bottom,bottom+p,depth-p,offset+p);
       span(a+p,b-p,top-p,top,depth-p,offset+p);
     }
-    function leaf(id,label,a,b,bottom,top,depth,{right=false,slide=false,glass=false,hardwareHeight,travel=.28,swing=1.16}={}){
+    function leaf(id,label,a,b,bottom,top,depth,{right=false,slide=false,glass=false,hardwareHeight,travel=.28,swing=1.16,hingeInset=.002}={}){
       const width=b-a-.004,height=top-bottom-.004,panel=.018,y=(bottom+top)/2;
-      const center=(a+b)/2,hinge=right?b-.002:a+.002,delta=center-hinge;
+      const center=(a+b)/2,hinge=right?b-hingeInset:a+hingeInset,delta=center-hinge;
       const turn=right?swing:-swing;
       const closed={center:point(center,y,depth-panel/2),size:[width,height,panel],yaw};
       const open=slide?
@@ -5178,9 +5286,9 @@ function renderServiceJoinery(model){
     }
     function tandemPantry(id,a,b,bottom,top,depth){
       openBox(a,b,bottom,top,depth);
-      const {hinge,angle}=leaf(id,"Pantry cabinet",a,b,bottom,top,depth,{right:true,swing:Math.PI/2});
-      const doorWidth=b-a-.19,rearWidth=b-a-.085;
-      const doorCenter=(a+b)/2-.012,rearCenter=(a+b)/2;
+      const {hinge,angle}=leaf(id,"Pantry cabinet",a,b,bottom,top,depth,{swing:Math.PI/2,hingeInset:.017});
+      const doorWidth=b-a-.19,rearLeft=a+.160,rearRight=b-.045;
+      const rearWidth=rearRight-rearLeft,doorCenter=(a+b)/2+.012,rearCenter=(rearLeft+rearRight)/2;
       const rearDepth=.36,doorDepth=.115,rail=.013;
       const hardware={color:metal,finish:[0,1],cabinetDoor:id};
       function doorPart(a,h,d,w,height,depth){
@@ -5746,7 +5854,7 @@ function updateHotspots(right,up,back,eye,scale,orthographic){
     const x=(1+dot(right,relative)*factor/aspect())*w/2;
     const y=(1-dot(up,relative)*factor)*h/2;
     if(x<14||x>w-14||y<52||y>h-96)continue;
-    if(point.type==="dining-extension")button.textContent=useLabel(point);
+    if(point.type==="dining-extension"||point.id==="kids-folding-table")button.textContent=useLabel(point);
     button.hidden=false;
     const bw=button.offsetWidth,bh=button.offsetHeight;
     const l=clamp(x-bw/2,4,w-bw-4), t=clamp(y-bh/2,4,h-bh-4);
@@ -6563,6 +6671,80 @@ updateToolbarLayout();
 
 const walkTop = document.querySelector(".walk-top");
 const statsDisclosure = document.querySelector("#design-stats");
+const designReview=[
+  [
+    "Daily use",
+    4.25,
+    "The fold-down study table, extendable dining table and clear main entry support everyday use."
+  ],
+  [
+    "Storage",
+    4.25,
+    "Full-height wardrobes, the linked pantry shelves and individual bench compartments give frequently used items dedicated storage."
+  ],
+  [
+    "Cleaning",
+    3.25,
+    "White tile and clearances under floating furniture help floor cleaning. Display shelves, plants and instruments still need dusting."
+  ],
+  [
+    "Material care",
+    3,
+    "Stone, textiles and metals are still finish choices. Their cleaning needs depend on the final materials."
+  ],
+  [
+    "Japandi layout",
+    4,
+    "Low furniture, simple continuous profiles and a folding workstation keep the rooms visually open."
+  ],
+  [
+    "Japandi finishes",
+    3.75,
+    "Timber, ceramics and botanical accents form a coordinated palette. The final finishes are still open."
+  ],
+  [
+    "Light & comfort",
+    4,
+    "Aligned fixtures, separate lighting groups and inset mirror lighting support different tasks and times of day."
+  ],
+  [
+    "Service access",
+    3.5,
+    "The utility, wall-side basin tap and revised cabinet access improve the layout. Final hardware and service clearances need site confirmation."
+  ],
+  [
+    "Cost & buildability",
+    3,
+    "The custom joinery, folding hardware and lighting details still need supplier quotes and shop drawings."
+  ]
+];
+function renderDesignReview(){
+  const formatter=new Intl.NumberFormat("en",{minimumFractionDigits:1,maximumFractionDigits:2});
+  const average=(designReview.reduce((sum,[,score])=>sum+score,0)/designReview.length).toFixed(1);
+  const headline=statsDisclosure.querySelector(".stats-overall");
+  const scale=document.createElement("small");
+  scale.textContent="/5";
+  headline.setAttribute("aria-label",average+" out of 5");
+  headline.replaceChildren(average,scale);
+  const ratings=designReview.map(([label,score,rationale])=>{
+    const row=document.createElement("div");
+    const term=document.createElement("dt");
+    const value=document.createElement("dd");
+    const meter=document.createElement("meter");
+    const text=document.createElement("span");
+    term.textContent=label;
+    row.title=rationale;
+    meter.min=0;meter.max=5;meter.value=score;
+    meter.setAttribute("aria-hidden","true");
+    text.textContent=formatter.format(score);
+    text.setAttribute("aria-label",text.textContent+" out of 5. "+rationale);
+    value.append(meter,text);
+    row.append(term,value);
+    return row;
+  });
+  statsDisclosure.querySelector("dl").replaceChildren(...ratings);
+}
+renderDesignReview();
 const statsDesktop = matchMedia("(min-width: 1024px) and (min-height: 620px)");
 function setStatsDefault() { statsDisclosure.open = statsDesktop.matches; }
 setStatsDefault();
@@ -6600,6 +6782,9 @@ try {
     addRoundedEntrances(model);
     addRoomDoors(model);
     updateBedroomDetails(model);
+    furnishMusicLedges(model);
+    addKidsFoldingTable(model);
+    correctDiningHandwash(model);
     addMasterWorkstation(model);
     extendWardrobeFronts(model);
     extendGuestWindowJoinery(model);

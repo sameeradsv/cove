@@ -75,7 +75,19 @@ The kitchen retains the W-07 horizontal setting-out for the 1,200 × 900 mm wind
 
 ## Design stats
 
-The translucent Design stats panel shows the preliminary whole-house ratings discussed for T11 2707. It sits below the top controls in both the overview and walkthrough. On smaller screens it starts collapsed; select Design stats to toggle it. The overall value is the unweighted average of the nine ratings.
+The translucent Design stats panel shows the current whole-house design review in the overview and walkthrough. The panel starts collapsed on smaller screens. The **3.7/5** overall score is the unweighted average of the nine ratings. The scores assess the current model and design choices.
+
+| Factor | Score out of 5 | Rationale |
+| --- | ---: | --- |
+| Daily use | 4.25 | The fold-down study table, extendable dining table and clear main entry support everyday use. |
+| Storage | 4.25 | Full-height wardrobes, the linked pantry shelves and individual bench compartments give frequently used items dedicated storage. |
+| Cleaning | 3.25 | White tile and clearances under floating furniture help floor cleaning. Display shelves, plants and instruments still need dusting. |
+| Material care | 3.00 | Stone, textiles and metals are still finish choices. Their cleaning needs depend on the final materials. |
+| Japandi layout | 4.00 | Low furniture, simple continuous profiles and a folding workstation keep the rooms visually open. |
+| Japandi finishes | 3.75 | Timber, ceramics and botanical accents form a coordinated palette. The final finishes are still open. |
+| Light & comfort | 4.00 | Aligned fixtures, separate lighting groups and inset mirror lighting support different tasks and times of day. |
+| Service access | 3.50 | The utility, wall-side basin tap and revised cabinet access improve the layout. Final hardware and service clearances need site confirmation. |
+| Cost & buildability | 3.00 | The custom joinery, folding hardware and lighting details still need supplier quotes and shop drawings. |
 
 The crockery wall has a detached 300 × 300 mm rounded-bottom glass display on the left and a right-rounded cabinet below. The cabinet finishes at 750 mm above the floor and has a 375 mm projection and 150 mm underclearance. Display height and offset are model fit dimensions. Kitchen, Puja and dining hand-wash entrances use a 900 mm clear width, 2,400 mm clear height and rounded upper corners with solid wall above.
 
@@ -112,3 +124,5 @@ The drawing room uses a single continuous L-shaped sofa cushion. The chimney-sid
 White floor tiles are shown with 600 mm square modules, using the project’s 25 mm per inch convention. The dining table retains its 600 mm extension and four chairs, and the upholstered sofa profiles keep their original placement and mechanisms. The utility’s left side has an unglazed corridor opening. The glimpse of the corridor is illustrative.
 
 The main entrance swings away from the drawing-room sofa. The sofa stops 300 mm before the entrance wall. The two fixed mirrors have timber frames and presence-controlled LED traces inset by 25 mm on the glass. The guest mirror frame starts 300 mm from the corner. The ledge below matches the projection and thickness of the room’s TV ledge.
+
+The main bedroom uses matching 100 mm-thick ledges for the modeled Casio keyboard and violin. The kids’ folding desk starts stowed below the side window. Click the folded desk in the walkthrough or use its room-view marker to open it. The dining hand-wash tap is at the wall-side edge, and the tall pantry cabinet opens from the opposite hinge with its linked interior shelves.
