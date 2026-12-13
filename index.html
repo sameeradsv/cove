@@ -2331,7 +2331,7 @@ function buildSceneLighting(model){
     byCircuit.get(box.circuit).push(box);
   }
   return (model.fixtures||[]).flatMap(fixture=>{
-    if(fixture.sensor)return [fixture];
+    if(fixture.sensor||fixture.beam==="ambient")return [fixture];
     if(fixture.position[1]<2){
       return fixture.circuit==="master-bed"?[{...fixture,beam:"strip"}]:[fixture];
     }
@@ -3918,6 +3918,7 @@ function addCrockery(model){
   part("crockery-display-glass",[displayX,(bottom+top)/2,frontZ-.006],[displayWidth-.028,top-bottom-.025,.010],{
     color:[.79,.88,.84],finish:[0,1],opacity:.22,rounding:[.135,.135,.006,.006],roundingPlane:"xy"
   });
+  electricalPoint("Services","Crockery display wiring point",[displayX,top-.09,frontZ-.04]);
 }
 
 
@@ -4144,6 +4145,85 @@ function removeWiringOnlyFixtures(model){
   const sliding=model.circuits.find(c=>c.id==="living-tv-profile");
   if(sliding)sliding.name="Sliding-door ceiling profile";
   model.interactions=model.interactions.filter(p=>!feeds.has(p.key));
+}
+function rebuildDrawingDiningCeiling(model){
+  const oldCircuits=new Set(["draw-spots","draw-profile","draw-accent","dining-spots","dining-profiles"]);
+  const legacyParts=new Set();
+  model.boxes.forEach((box,index)=>{
+    if(!oldCircuits.has(box.circuit))return;
+    legacyParts.add(box);
+    if(box.group==="light-lens"&&model.boxes[index-1]?.group==="light-housing"){
+      legacyParts.add(model.boxes[index-1]);
+    }
+  });
+  model.boxes=model.boxes.filter(box=>!legacyParts.has(box));
+  model.fixtures=model.fixtures.filter(fixture=>!oldCircuits.has(fixture.circuit));
+  model.circuits=model.circuits.filter(circuit=>!oldCircuits.has(circuit.id));
+
+  const ceiling=model.confirmedDimensions.finishedCeiling/1000;
+  const drawing="room-drawing",dining="room-living-dining";
+  const [left,join,right,entrance]=model.roomViews.find(room=>room.id===drawing).regions[0];
+  const far=model.roomViews.find(room=>room.id===dining).regions[0][1];
+  // Sketch coordinates run left to right across the drawing-room width, with
+  // the main entrance at the near end and the crockery joinery at the far end.
+  const x=fraction=>left+(right-left)*fraction;
+  const near=fraction=>join+(entrance-join)*fraction;
+  const deep=fraction=>far+(join-far)*fraction;
+  const trim=[.84,.83,.79],diffuser=[.86,.85,.81];
+
+  function circuit(id,zone,name,kelvin){
+    model.circuits.push({id,zone,name,kelvin});
+    return id;
+  }
+  function downlight(circuit,room,x,z){
+    model.boxes.push(
+      {center:[x,ceiling+.0075,z],size:[.074,.019,.074],color:trim,group:"light-housing",circular:true},
+      {center:[x,ceiling-.0055,z],size:[.05,.007,.05],color:diffuser,group:"light-lens",circuit,emissive:"down",circular:true});
+    model.fixtures.push({room,position:[x,ceiling-.02,z],intensity:.49,circuit});
+  }
+  function strip(circuit,room,x1,z1,x2,z2,cornerSide=0){
+    // Let the horizontal segment fill the bend; butt the vertical strip against it.
+    const yaw=Math.atan2(x2-x1,z2-z1),length=Math.hypot(x2-x1,z2-z1);
+    const middleX=(x1+x2)/2,middleZ=(z1+z2)/2;
+    for(const [group,width,height,y,color] of [
+      ["light-housing",.034,.013,ceiling+.0045,trim],
+      ["light-lens",.016,.005,ceiling-.0045,diffuser]
+    ]){
+      const lens=group==="light-lens";
+      model.boxes.push({center:[middleX,y,middleZ+cornerSide*width/4],size:[width,height,length-Math.abs(cornerSide)*width/2],
+        color,group,yaw,...(lens?{circuit,emissive:"down"}:{})});
+    }
+    model.fixtures.push({room,position:[middleX,ceiling-.02,middleZ],intensity:.4,circuit});
+  }
+  function corner(circuit,room,bendX,bendZ,tipX,tipZ){
+    const halfHousing=.017;
+    strip(circuit,room,bendX-Math.sign(tipX-bendX)*halfHousing,bendZ,tipX,bendZ);
+    strip(circuit,room,bendX,bendZ,bendX,tipZ,Math.sign(tipZ-bendZ));
+  }
+
+  const drawingSpots=circuit("draw-spots","Drawing room","Downlights",5000);
+  for(const position of [.60,.72,.84])downlight(drawingSpots,drawing,x(.12),near(position));
+  const diningSpots=circuit("dining-spots","Dining","Downlights",5000);
+  for(const position of [.19,.32,.44])downlight(diningSpots,dining,x(.85),deep(position));
+  corner(circuit("draw-profile","Drawing room","Corner profile",5000),drawing,x(.86),near(.80),x(.73),near(.49));
+  corner(circuit("dining-profiles","Dining","Corner profile",5000),dining,x(.12),deep(.15),x(.29),deep(.48));
+  const middle=circuit("draw-accent","Drawing room","Middle profiles",3000);
+  for(const [from,to] of [[.10,.25],[.72,.87]])strip(middle,drawing,x(from),join,x(to),join);
+
+  const zoomer=circuit("drawing-zoomer","Drawing room","Zoomer chandelier",3000);
+  const center=x(.49),bronze=[.39,.30,.20];
+  function chandelierPart(x,y,z,width,height,color,lit=false){
+    model.boxes.push({center:[x,y,z],size:[width,height,width],color,group:"ceiling",mountedRoom:drawing,circular:true,
+      ...(lit?{circuit:zoomer,emissive:true}:{})});
+  }
+  chandelierPart(center,ceiling-.012,join,.128,.024,bronze);
+  chandelierPart(center,ceiling-.099,join,.016,.16,bronze);
+  chandelierPart(center,ceiling-.182,join,.29,.018,bronze);
+  for(let i=0;i<5;i++){
+    const angle=i*2*Math.PI/5;
+    chandelierPart(center+Math.sin(angle)*.102,ceiling-.219,join+Math.cos(angle)*.102,.063,.063,[.93,.88,.77],true);
+  }
+  model.fixtures.push({room:drawing,position:[center,ceiling-.25,join],intensity:.53,spread:.74,circuit:zoomer,beam:"ambient"});
 }
 function addWardrobeSensors(model){
   const loftEnd=model.confirmedDimensions.loftBottom/1000;
@@ -4639,10 +4719,10 @@ function renderServiceJoinery(model){
       span(a+p,b-p,bottom,bottom+p,depth-p,offset+p);
       span(a+p,b-p,top-p,top,depth-p,offset+p);
     }
-    function leaf(id,label,a,b,bottom,top,depth,{right=false,slide=false,glass=false,hardwareHeight,travel=.28}={}){
+    function leaf(id,label,a,b,bottom,top,depth,{right=false,slide=false,glass=false,hardwareHeight,travel=.28,swing=1.16}={}){
       const width=b-a-.004,height=top-bottom-.004,panel=.018,y=(bottom+top)/2;
       const center=(a+b)/2,hinge=right?b-.002:a+.002,delta=center-hinge;
-      const turn=right?1.16:-1.16;
+      const turn=right?swing:-swing;
       const closed={center:point(center,y,depth-panel/2),size:[width,height,panel],yaw};
       const open=slide?
         {...closed,center:point(center,y,depth+travel)}:
@@ -4667,6 +4747,7 @@ function renderServiceJoinery(model){
         model.boxes.push({center:[hx,y+(slide?height*.30:0),hz],size:slide?[.07,.008,.014]:[.011,.061,.014],yaw:yaw+angle,color:metal,group:"interior",joinery,furniture:name,cabinetDoor:id,cabinetPose:pose});
       }
       worldInteractions.push({id,label,room,joinery,type:"cabinet",key:id,closed,open,position:closed.center});
+      return {hinge:point(hinge,0,depth-panel/2),angle:turn};
     }
     function upper(id,label,a,b,bottom,top,depth,{glass=false,pair=false}={}){
       openBox(a,b,bottom,top,depth);
@@ -4698,7 +4779,43 @@ function renderServiceJoinery(model){
     function worktop(a,b,depth=baseDepth){
       span(a,b,lowerTop,counter,depth,0,{color:worktopColor,finish:[7,1],furniture:"material-platform"});
     }
-    return {point,part,span,openBox,leaf,upper,slideBay,plinth,worktop};
+    function tandemPantry(id,a,b,bottom,top,depth){
+      openBox(a,b,bottom,top,depth);
+      const {hinge,angle}=leaf(id,"Pantry cabinet",a,b,bottom,top,depth,{right:true,swing:Math.PI/2});
+      const doorWidth=b-a-.19,rearWidth=b-a-.085;
+      const doorCenter=(a+b)/2-.012,rearCenter=(a+b)/2;
+      const rearDepth=.36,doorDepth=.115,rail=.013;
+      const hardware={color:metal,finish:[0,1],cabinetDoor:id};
+      function doorPart(a,h,d,w,height,depth){
+        part(a,h,d,w,height,depth,{...hardware,furniture:"pantry-door-rack",cabinetPose:"closed"});
+        const closed=model.boxes.at(-1);
+        model.boxes.push({...closed,center:rotateJoineryPoint(closed.center,hinge,angle),yaw:yaw+angle,cabinetPose:"open"});
+      }
+      for(const cabinetPose of ["closed","open"]){
+        const rearFace=cabinetPose==="open"?depth+.19:depth-.16;
+        const rearHardware={...hardware,furniture:"pantry-rear-rack",cabinetPose};
+        const doorFace=depth-.023;
+        for(const fraction of [.18,.36,.54,.72,.89]){
+          const y=bottom+(top-bottom)*fraction;
+          part(rearCenter,y,rearFace-rearDepth/2,rearWidth,.017,rearDepth,rearHardware);
+          part(rearCenter,y+.033,rearFace-.008,rearWidth,.049,rail,rearHardware);
+          for(const edge of [-1,1]){
+            part(rearCenter+edge*(rearWidth-rail)/2,y+.033,rearFace-rearDepth/2,rail,.049,rearDepth,rearHardware);
+          }
+          if(cabinetPose!=="closed")continue;
+          doorPart(doorCenter,y+.036,doorFace-doorDepth/2,doorWidth,.015,doorDepth);
+          doorPart(doorCenter,y+.071,doorFace-doorDepth+rail/2,doorWidth,.05,rail);
+          for(const edge of [-1,1]){
+            doorPart(doorCenter+edge*(doorWidth-rail)/2,y+.071,doorFace-doorDepth/2,rail,.05,doorDepth);
+          }
+        }
+        for(const edge of [-1,1]){
+          part(rearCenter+edge*(rearWidth-rail)/2,(bottom+top)/2,rearFace-rearDepth+.04,rail,top-bottom-.29,rail,rearHardware);
+          if(cabinetPose==="closed")doorPart(doorCenter+edge*(doorWidth-rail)/2,(bottom+top)/2,doorFace-.015,rail,top-bottom-.29,rail);
+        }
+      }
+    }
+    return {point,part,span,openBox,leaf,upper,slideBay,plinth,worktop,tandemPantry};
   }
   const bench=run("room-guest-bedroom","","guest-rolling-bench",1.1245,5.67125092,Math.PI/2);
   const benchWidth=inch(72),benchHeight=inch(16),benchDepth=inch(24),lip=inch(1),wheel=.045;
@@ -4727,12 +4844,7 @@ function renderServiceJoinery(model){
   storeFront.plinth(0,inch(90));
   storeFront.span(0,inch(24),skirting,skirting+.018);
   storeFront.worktop(0,inch(24));
-  storeFront.openBox(inch(24),inch(51),skirting,pantryHead,baseDepth);
-  for(const fraction of [.18,.36,.54,.72,.89]){
-    const y=skirting+(pantryHead-skirting)*fraction;
-    storeFront.span(inch(24)+.018,inch(51)-.018,y-.009,y+.009,baseDepth-.045,.018);
-  }
-  storeFront.leaf("store-front-pantry","Pull out pantry",inch(24),inch(51),skirting,pantryHead,baseDepth,{slide:true});
+  storeFront.tandemPantry("store-front-pantry",inch(24),inch(51),skirting,pantryHead,baseDepth);
   storeFront.upper("store-front-double","Store tall cupboard",inch(51),inch(90),skirting,pantryHead,baseDepth,{pair:true});
   for(const [i,[a,b]] of [[0,24],[24,51],[51,90]].entries()){
     storeFront.upper("store-front-loft-"+(i+1),"Store front loft",inch(a),inch(b),pantryHead,ceiling,baseDepth,{pair:i===2});
@@ -4779,14 +4891,14 @@ function renderServiceJoinery(model){
   utilityWall.upper("kitchen-side-loft-2","Kitchen side loft",sinkEnd,glassEnd,windowHead,ceiling,loftDepth);
   utilityWall.upper("kitchen-side-loft-3","Kitchen side loft",glassEnd,utilityEnd,windowHead,ceiling,loftDepth,{pair:true});
   utilityWall.upper("kitchen-filter","Water filter cabinet",0,sinkEnd,upperLow,windowHead,upperDepth);
-  utilityWall.upper("kitchen-side-glass","Glass shelf",sinkEnd,glassEnd,upperLow,windowHead,upperDepth,{glass:true});
+  utilityWall.upper("kitchen-side-glass","Chimney-side display",sinkEnd,glassEnd,upperLow,windowHead,upperDepth,{glass:true});
   const chimneyCenter=(glassEnd+utilityEnd)/2;
   utilityWall.part(chimneyCenter,upperLow+.048,upperDepth/2,utilityEnd-glassEnd,.096,upperDepth,{color:metal,finish:[0,1]});
   utilityWall.part(chimneyCenter,upperLow+.30,.111,.275,.45,.19,{color:[.58,.60,.57],finish:[0,1]});
   // Fixed corner returns bridge the different run offsets without changing the dimensioned cupboard widths.
   const cornerFront={finish:publicFinish,color:frontColor};
   utilityWall.span(utilityEnd,utilityEnd+baseDepth-loftDepth,windowHead,ceiling,loftDepth,0,cornerFront);
-  utilityWall.span(utilityEnd,utilityEnd+baseDepth-upperDepth,upperLow,windowHead,upperDepth,0,cornerFront);
+  utilityWall.upper("kitchen-chimney-end-glass","Chimney-side display",utilityEnd,utilityEnd+baseDepth-upperDepth,upperLow,windowHead,upperDepth,{glass:true});
   // Sink and hob locations follow the two working bays shown in the elevation.
   utilityWall.part(inch(12),counter+.009,.30,.452,.018,.398,{color:metal,furniture:"kitchen-sink",finish:[0,1]});
   utilityWall.part(inch(12),counter+.021,.30,.341,.012,.274,{color:[.49,.61,.59],furniture:"kitchen-sink",finish:[0,1]});
@@ -4814,11 +4926,8 @@ function renderServiceJoinery(model){
   const center=4.4905-model.boxes[kw.index].center[2];
   const halfWindow=kw.width/2000;
   const left=center-halfWindow,right=center+halfWindow;
-  const firstGlassEnd=upperDepth+(left-upperDepth)/2;
-  windowWall.upper("kitchen-window-glass-a","Glass shelf",upperDepth,firstGlassEnd,upperLow,windowHead,upperDepth,{glass:true});
-  windowWall.upper("kitchen-window-glass-b","Glass shelf",firstGlassEnd,left,upperLow,windowHead,upperDepth,{glass:true});
-  windowWall.upper("kitchen-window-glass-c","Glass shelf",right,towerStart,upperLow,windowHead,upperDepth,{glass:true});
-  const divisions=[loftDepth,firstGlassEnd,left,right,towerStart,towerEnd];
+  const loftSeam=upperDepth+(left-upperDepth)/2;
+  const divisions=[loftDepth,loftSeam,left,right,towerStart,towerEnd];
   for(const [i,start] of divisions.slice(0,-1).entries()){
     windowWall.upper("kitchen-window-loft-"+(i+1),"Kitchen window loft",start,divisions[i+1],windowHead,ceiling,
       i===4?baseDepth:loftDepth,{pair:i===2||i===3});
@@ -6060,6 +6169,7 @@ try {
     removeWiringOnlyFixtures(model);
     addWardrobeSensors(model);
     addMediaSensors(model);
+    rebuildDrawingDiningCeiling(model);
     setupAutomation(model);
     addSofas(model);
     addCrockery(model);
