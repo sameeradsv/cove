@@ -100,3 +100,5 @@ The kids’ bedroom door is hinged on the opposite jamb and still opens into the
 The guest dressing wardrobe and loft meet the right wall. The Murphy-bed bedside ledge follows the original right nightstand height and extends to the corner. The arched mirror above it aligns with the 600 mm bench projection. The master mirror starts at floor level. Both mirrors finish at 2,100 mm.
 
 The three master ledges project 250 mm. The ledge beside the sit-out uses the kids’ ledge length and mounting height.
+
+The utility platform and base run to the window-end wall. Two hinged utility cupboards share the kitchen water-filter cabinet datum and 350 mm depth. The platform cupboard is 600 mm wide, and the cupboard behind the utility door is 900 mm wide and starts at the far corner so the entry door can swing fully open. Both are 600 mm high.

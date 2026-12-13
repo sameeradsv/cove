@@ -4578,6 +4578,23 @@ function renderServiceJoinery(model){
   const upperDepth=inch(14),loftDepth=inch(16);
   const towerStart=inch(110),towerEnd=inch(132);
   const sinkEnd=inch(24),glassEnd=inch(39),utilityEnd=inch(72);
+  const utilityRoom=model.roomViews.find(room=>room.id==="room-utility");
+  const [platformEnd,partition,doorWall,backCorner]=utilityRoom.regions[0];
+  const platform=model.boxes.find(box=>box.furniture==="material-platform"&&box.center[2]>partition&&box.center[0]<doorWall);
+  const base=model.boxes.find(box=>box.group==="interior"&&box.center[0]===platform.center[0]&&
+    box.center[2]===platform.center[2]&&box.size[0]===platform.size[0]&&box.center[1]<platform.center[1]);
+  const capEnd=platform.center[0]+platform.size[0]/2;
+  for(const part of [base,platform]){
+    part.center[0]=(platformEnd+capEnd)/2;
+    part.size[0]=capEnd-platformEnd;
+  }
+
+  const utilityUpper=run("room-utility","","utility-platform-cupboard",platformEnd,partition,0);
+  utilityUpper.upper("utility-platform-upper","Utility platform cupboard",0,inch(24),upperLow,windowHead,upperDepth,{pair:true});
+  // Start at the far corner of the wall behind the open door, clear of the door leaf.
+  const behindDoor=run("room-utility","","utility-door-wall-cupboard",doorWall,backCorner-inch(36),-Math.PI/2);
+  behindDoor.upper("utility-door-wall-upper","Utility door-wall cupboard",0,inch(36),upperLow,windowHead,upperDepth,{pair:true});
+
   utilityWall.plinth(0,inch(72));
   utilityWall.worktop(0,inch(72));
   utilityWall.upper("kitchen-sink-base","Sink cabinet",0,inch(24),skirting,lowerTop,baseDepth,{pair:true});
