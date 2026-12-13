@@ -90,3 +90,7 @@ The crockery cabinet follows the dining wall to the hand-wash jamb. Its right en
 The kitchen upper doors and appliance tower align at 1,500 mm and 2,100 mm, and fixed returns join the two upper runs at the corner. The 24 in appliance bays are modeled at 600 mm each, with a 75 mm filler under the mixer above the 825 mm counter. The indicated Tandem and basket heights are modeled as internal hardware heights. The visible drawer fronts span the base bays and align across matching drawer columns.
 
 The dining and drawing-room display cases now meet the 2,700 mm finished ceiling. The guest bench fronts open independently into five storage bays. The dining table moves with all six chairs, including their backs.
+
+## Wardrobe joins and door sensors
+
+Wardrobe doors extend up to the underside of the loft with a 3 mm operating seam. The guest window seat and its overhead cabinetry run to the right wall, while the scheduled window stays in place. TV and wardrobe wiring feeds are shown in the Electrical view. The interior strips switch with their cabinet doors and are excluded from wall panels and lighting controls. Wardrobe strips are cool and TV cabinet strips are warm.
