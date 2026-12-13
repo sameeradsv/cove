@@ -4144,11 +4144,12 @@ function removeWiringOnlyFixtures(model){
 }
 function addWardrobeSensors(model){
   const loftEnd=model.confirmedDimensions.loftBottom/1000;
+  const guestDressing=model.joinery.find(item=>item.id==="guest");
   const rows=[
     ["master","room-main-bedroom",[-5.63640612,loftEnd-.025,-5.72],.88,0],
     ["master","room-main-bedroom",[-4.63640612,loftEnd-.025,-5.72],.88,0],
     ["master-shelves","room-main-bedroom",[-1.18,loftEnd-.025,-3.16],.89,-Math.PI/2],
-    ["guest","room-guest-bedroom",[2.70,loftEnd-.025,1.97],1.40,-Math.PI/2],
+    ["guest","room-guest-bedroom",[2.70,loftEnd-.025,guestDressing.origin[1]+guestDressing.width/2],guestDressing.width-.124,-Math.PI/2],
     ["kids","room-kids-bedroom",[5.13,loftEnd-.025,-5.5624817],.88,-Math.PI/2,"open-left"],
     ["kids","room-kids-bedroom",[5.13,loftEnd-.025,-4.5624817],.88,-Math.PI/2,"open-right"],
     ["guest-main","room-guest-bedroom",[5.13,loftEnd-.025,3.51747832],.88,-Math.PI/2,"open-left"],
@@ -4214,6 +4215,86 @@ function addMediaSensors(model){
 }
 
 
+
+function extendGuestDressing(model){
+  const room=model.roomViews.find(room=>room.id==="room-guest-bedroom");
+  const rightWall=room.regions[1][3];
+  const wardrobe=model.joinery.find(item=>item.id==="guest");
+  const boundary=wardrobe.origin[1]+.508;
+  const oldEnd=wardrobe.origin[1]+wardrobe.width;
+  const factor=(rightWall-boundary)/(oldEnd-boundary);
+  const project=z=>z>boundary?boundary+(z-boundary)*factor:z;
+  function widen(part){
+    const [x,y,z]=part.center;
+    const [width,height,depth]=part.size;
+    const low=project(z-width/2),high=project(z+width/2);
+    part.center=[x,y,(low+high)/2];
+    part.size=[high-low,height,depth];
+  }
+  function widenDoor(closed,open,front,back){
+    const turn=open.yaw-closed.yaw;
+    widen(closed);
+    const hinge=[closed.center[0],0,closed.center[2]+Math.sign(turn)*closed.size[0]/2];
+    open.center=rotateJoineryPoint(closed.center,hinge,turn);
+    open.size=[...closed.size];
+    front.forEach((piece,i)=>{
+      // Shift hardware with the door and keep its own width.
+      if(piece.size[0]<.04)piece.center=[piece.center[0],piece.center[1],project(piece.center[2])];
+      else widen(piece);
+      back[i].center=rotateJoineryPoint(piece.center,hinge,turn);
+      back[i].size=[...piece.size];
+      back[i].yaw=(piece.yaw||0)+turn;
+    });
+  }
+
+  const stock=model.boxes.filter(box=>box.joinery==="guest");
+  for(const piece of stock){
+    if(!piece.cabinetDoor&&!piece.doorState)widen(piece);
+  }
+  const groups=state=>{
+    const parts=stock.filter(box=>box.doorState===state);
+    const doors=[];
+    for(const part of parts){
+      if(part.size[0]>.25&&part.size[1]>1)doors.push([]);
+      doors.at(-1)?.push(part);
+    }
+    return doors;
+  };
+  const fronts=groups("closed"),backs=groups("open");
+  fronts.forEach((door,i)=>{
+    if(door[0].center[2]<=boundary)return;
+    const [front]=door,[back]=backs[i];
+    widenDoor({...front},{...back},door,backs[i]);
+  });
+  for(const entry of cabinetDoors.filter(door=>door.joinery==="guest"&&door.closed.center[2]>boundary)){
+    const front=stock.filter(box=>box.cabinetDoor===entry.id&&box.cabinetPose==="closed");
+    const back=stock.filter(box=>box.cabinetDoor===entry.id&&box.cabinetPose==="open");
+    widenDoor(entry.closed,entry.open,front,back);
+  }
+  wardrobe.width=rightWall-wardrobe.origin[1];
+}
+function refineBedroomMirrors(model){
+  // The two original nightstands each have a base and two lamp pieces.
+  const tables=new Set([4.22737678,2.33637678]);
+  model.boxes=model.boxes.filter(box=>!tables.has(box.center[0])||box.center[2]!==6.13585092);
+  const guest=model.roomViews.find(room=>room.id==="room-guest-bedroom");
+  const [corner,,,wall]=guest.regions[0];
+  const murphy=model.boxes.find(box=>box.size[0]===1.63&&box.center[0]>3&&box.center[0]<3.5&&box.center[2]>6);
+  const bedside=murphy.center[0]-murphy.size[0]/2;
+  const ledgeTop=.52,ledgeDepth=.10;
+  model.boxes.push({center:[(corner+bedside)/2,ledgeTop-.0125,wall-ledgeDepth/2],size:[bedside-corner,.025,ledgeDepth],
+    color:[.59,.409,.256],group:"interior",finish:[2,1],furniture:"guest-murphy-ledge"});
+
+  const master=model.boxes.find(box=>box.reflector==="main-wash-mirror");
+  const mirrorTop=2.1;
+  master.center[1]=mirrorTop/2;
+  master.size[1]=mirrorTop;
+  const width=.60;
+  model.boxes.push({...master,center:[corner+width/2,(ledgeTop+mirrorTop)/2,wall-.014],
+    size:[width,mirrorTop-ledgeTop,.012],rounding:[0,0,width/2,width/2],roundingPlane:"xy",
+    reflector:"guest-murphy-mirror",furniture:"guest-murphy-arched-mirror"});
+}
+
 function updateBedroomDetails(model){
   const besideKidsBed=model.boxes.findIndex(box=>box.center[0]===1.6772953&&box.center[2]===-6.0275822&&box.size[1]===.61);
   const blockTop=model.boxes[besideKidsBed+1];
@@ -4225,7 +4306,7 @@ function updateBedroomDetails(model){
   const [windowWall,,,leftWall]=master.regions[0];
   const window=model.confirmedDimensions.openings.find(opening=>opening.name==="Master south window");
   const sill=window.sill/1000,upperLength=1.50,lowerLength=.90,overlap=.30,drop=.15;
-  const projection=.10,edge=.025;
+  const projection=.25,edge=.025;
   // Viewed from the room, the lower ledge extends left from the upper one's entrance-side end.
   const ledges=[
     {name:"master-left-upper-ledge",start:windowWall,length:upperLength,top:sill},
@@ -4235,6 +4316,13 @@ function updateBedroomDetails(model){
     model.boxes.push({center:[start+length/2,top-edge/2,leftWall-projection/2],size:[length,edge,projection],
       color:[.59,.409,.256],group:"interior",finish:[2,1],furniture:name});
   }
+
+  const kidsLedge=model.boxes.find(box=>box.furniture==="kids-bedroom-tv-provision-ledge");
+  const seatDoor=cabinetDoors.find(door=>door.id==="master-seat-2").closed;
+  const adjacentWall=master.regions[0][2];
+  const start=seatDoor.center[2]+.06,length=kidsLedge.size[0];
+  model.boxes.push({...kidsLedge,center:[adjacentWall-projection/2,kidsLedge.center[1],start+length/2],
+    size:[projection,kidsLedge.size[1],length],furniture:"master-sitout-side-ledge"});
 }
 
 function addRoundedEntrances(model){
@@ -5756,6 +5844,8 @@ try {
     updateBedroomDetails(model);
     extendWardrobeFronts(model);
     extendGuestWindowJoinery(model);
+    extendGuestDressing(model);
+    refineBedroomMirrors(model);
     removeWiringOnlyFixtures(model);
     addWardrobeSensors(model);
     addMediaSensors(model);

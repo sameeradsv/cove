@@ -96,3 +96,7 @@ The dining and drawing-room display cases now meet the 2,700 mm finished ceiling
 Wardrobe doors extend up to the underside of the loft with a 3 mm operating seam. The guest window seat and its overhead cabinetry run to the right wall, while the scheduled window stays in place. TV and wardrobe wiring feeds are shown in the Electrical view. The interior strips switch with their cabinet doors and are excluded from wall panels and lighting controls. Wardrobe strips are cool and TV cabinet strips are warm.
 
 The kids’ bedroom door is hinged on the opposite jamb and still opens into the bedroom. The standalone block across from its entrance was removed. The master left wall has two floating ledges with top heights of 900 and 750 mm, spans of 1,500 and 900 mm, and a 300 mm overlap. The upper ledge starts at the window-wall corner.
+
+The guest dressing wardrobe and loft meet the right wall. The Murphy-bed bedside ledge follows the original right nightstand height and extends to the corner. The arched mirror above it aligns with the 600 mm bench projection. The master mirror starts at floor level. Both mirrors finish at 2,100 mm.
+
+The three master ledges project 250 mm. The ledge beside the sit-out uses the kids’ ledge length and mounting height.
