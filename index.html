@@ -2480,6 +2480,7 @@ function createRenderer(boxes) {
     attribute vec3 doorTexture;
     uniform vec3 eye, right, up, back;
     uniform vec2 poseOffset, poseRotation;
+    uniform float poseLift;
     uniform vec4 poseRoll;
     uniform vec4 projection;
     uniform bool orthographic;
@@ -2492,7 +2493,7 @@ function createRenderer(boxes) {
       float c = poseRotation.x, s = poseRotation.y;
       vec2 p = position.xy - poseRoll.zw;
       vec2 rotated = vec2(p.x*poseRoll.x - p.y*poseRoll.y,p.x*poseRoll.y + p.y*poseRoll.x) + poseRoll.zw;
-      vec3 world = vec3(rotated.x*c + position.z*s + poseOffset.x, rotated.y, position.z*c - rotated.x*s + poseOffset.y);
+      vec3 world = vec3(rotated.x*c + position.z*s + poseOffset.x, rotated.y + poseLift, position.z*c - rotated.x*s + poseOffset.y);
       vec3 offset = world - eye;
       float z = -dot(back, offset);
       gl_Position = vec4(
@@ -2721,7 +2722,7 @@ function createRenderer(boxes) {
   const boundsBySubject = new Map();
   for (const box of boxes) {
     if(box.group==="replaced-door")continue;
-    const key = [["upper","ceiling","robot","false-ceiling","swing-back","swing-arm","fan","switchboard","ceiling-detail","light-housing","light-lens","room-door"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || "", box.interactiveBed || "",box.control||"",box.powered===undefined?"":String(box.powered),box.cabinetDoor||"",box.cabinetPose||"",box.reflector||""].join("|");
+    const key = [["upper","ceiling","robot","false-ceiling","swing-back","swing-arm","fan","switchboard","ceiling-detail","light-housing","light-lens","room-door","desk-lift","swivel-chair"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || "", box.interactiveBed || "",box.control||"",box.powered===undefined?"":String(box.powered),box.cabinetDoor||"",box.cabinetPose||"",box.reflector||""].join("|");
     if (!batches.has(key)) batches.set(key, []);
     batches.get(key).push(box);
   }
@@ -2804,7 +2805,7 @@ function createRenderer(boxes) {
   bindAttribute("finish", finishes, 2);
   bindAttribute("doorTexture", doorTextures);
   const uniforms = Object.fromEntries(
-    ["eye", "right", "up", "back", "projection", "orthographic", "skyLight", "sunLight", "sunDirection", "lamps[0]", "windows[0]", "lampStrength", "windowStrength", "roomRegions[0]", "roomRegionCount", "showWireframe", "showCeilingSymbols", "wireColor", "lampColors[0]", "lampCount", "emitterOn", "emitterColor", "materialPalette", "roomMap", "finishMapBounds", "paletteRows", "paletteRoom", "paletteColumns", "poseOffset", "poseRotation", "poseRoll", "materialOpacity","reflectionMap","reflectionClip","reflectionPixels","showReflection"].map(name => [name, gl.getUniformLocation(program, name)])
+    ["eye", "right", "up", "back", "projection", "orthographic", "skyLight", "sunLight", "sunDirection", "lamps[0]", "windows[0]", "lampStrength", "windowStrength", "roomRegions[0]", "roomRegionCount", "showWireframe", "showCeilingSymbols", "wireColor", "lampColors[0]", "lampCount", "emitterOn", "emitterColor", "materialPalette", "roomMap", "finishMapBounds", "paletteRows", "paletteRoom", "paletteColumns", "poseOffset", "poseRotation", "poseLift", "poseRoll", "materialOpacity","reflectionMap","reflectionClip","reflectionPixels","showReflection"].map(name => [name, gl.getUniformLocation(program, name)])
   );
   gl.enable(gl.DEPTH_TEST);
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -2944,6 +2945,7 @@ function createRenderer(boxes) {
     let previousActor = "";
     gl.uniform2f(uniforms.poseOffset,0,0);
     gl.uniform2f(uniforms.poseRotation,1,0);
+    gl.uniform1f(uniforms.poseLift,0);
     gl.uniform4f(uniforms.poseRoll,1,0,0,0);
     gl.uniform1f(uniforms.materialOpacity,1);
     for (const { layer, item, state, bed, circuit, mountedRoom, mirror, rack, opacity, movableBed, control, powered, cabinetDoor, cabinetState, reflector, start, count } of wireframe ? edgeRanges : drawRanges) {
@@ -2965,10 +2967,10 @@ function createRenderer(boxes) {
       gl.uniform1i(uniforms.showReflection,Boolean(reflection));
       if(reflection)useMirrorTexture(reflection);
       if (rack&&!rackLowered) continue;
-      const actor=layer==="robot"||layer==="swing-back"||layer==="swing-arm"?layer:(layer==="fan"||layer==="room-door")?control:"";
+      const actor=layer==="robot"||layer==="swing-back"||layer==="swing-arm"||layer==="desk-lift"||layer==="swivel-chair"?layer:(layer==="fan"||layer==="room-door")?control:"";
       if(actor!==previousActor){
         const fan=fanPivots.get(actor);
-        const door=roomDoors.get(actor);
+        const door=roomDoors.get(actor)||workstationPose(actor);
         const doorPose=door?roomDoorTransform(door):null;
         const angle=doorPose?.angle??(actor==="robot"?robot.yaw:fan?.on?frame*.013:0);
         const cosine=Math.cos(angle),sine=Math.sin(angle);
@@ -2978,6 +2980,7 @@ function createRenderer(boxes) {
         const offsetZ=doorPose?doorPose.offset[2]:actor==="robot"?robot.z:z-z*cosine+x*sine;
         gl.uniform2f(uniforms.poseOffset,offsetX,offsetZ);
         gl.uniform2f(uniforms.poseRotation,cosine,sine);
+        gl.uniform1f(uniforms.poseLift,doorPose?.offset[1]??0);
         gl.uniform4f(uniforms.poseRoll,flipping?Math.cos(swingAngle):1,flipping?-Math.sin(swingAngle):0,swingPivot[0],swingPivot[1]);
         previousActor=actor;
       }
@@ -4379,6 +4382,175 @@ function detailKitchenFridge(model){
   }
 }
 
+
+const workstation={startHeight:.9,height:.9,target:.9,from:.9,liftStart:0,angle:0,angleTarget:0,angleFrom:0,turnStart:0,chairPivot:[0,0]};
+const deskLift=()=>workstation.height-workstation.startHeight;
+function changeWorkstation(type,direction){
+  const now=performance.now(),instant=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(type==="desk-height"){
+    workstation.from=workstation.height;
+    workstation.target=clamp(workstation.target+direction*.05,.70,1.20);
+    workstation.liftStart=now;
+    if(instant)workstation.height=workstation.target;
+  }else{
+    workstation.angleFrom=workstation.angle;
+    workstation.angleTarget+=Math.PI/4;
+    workstation.turnStart=now;
+    if(instant)workstation.angle=workstation.angleTarget;
+  }
+  if(instant)updateCollision();
+  redraw();
+}
+function stepWorkstation(time){
+  const fraction=start=>{
+    const t=clamp((time-start)/220,0,1);
+    return t*t*(3-2*t);
+  };
+  if(workstation.height!==workstation.target){
+    workstation.height=workstation.from+(workstation.target-workstation.from)*fraction(workstation.liftStart);
+  }
+  if(workstation.angle!==workstation.angleTarget){
+    workstation.angle=workstation.angleFrom+(workstation.angleTarget-workstation.angleFrom)*fraction(workstation.turnStart);
+  }
+}
+function addMasterWorkstation(model){
+  const window=model.confirmedDimensions.openings.find(o=>o.name==="Master south window");
+  const [,,z]=model.boxes[window.index].center;
+  const wall=model.roomViews.find(r=>r.id==="room-main-bedroom").regions[0][0];
+  const ledge=model.boxes.find(b=>b.furniture==="master-left-upper-ledge");
+  const y=ledge.center[1]+ledge.size[1]/2;
+  workstation.startHeight=workstation.height=workstation.target=workstation.from=y;
+  const width=1.20,depth=.53,x=wall+.02+depth/2,front=x+depth/2;
+  const dark=[.21,.245,.23],metal=[.49,.54,.51],wood=[.63,.47,.315],screen=[.17,.31,.32];
+  const shape=(name,center,size,color,style={})=>model.boxes.push({center,size,color,group:"interior",furniture:name,...style});
+  const lift=(name,center,size,color,style)=>shape(name,center,size,color,{group:"desk-lift",...style});
+  lift("master-desk-top",[x,y-.018,z],[depth,.036,width],wood,{rounding:[.018,.018,.018,.018],roundingPlane:"xz",finish:[2,1]});
+  for(const direction of [-1,1]){
+    const legZ=z+direction*.50;
+    shape("master-desk-foot",[x,.026,legZ],[.49,.045,.082],dark,{rounding:[.012,.012,.012,.012],roundingPlane:"xz"});
+    shape("master-desk-leg-sleeve",[x-.025,.325,legZ],[.069,.60,.073],dark);
+    lift("master-desk-telescoping-leg",[x-.025,y-.36,legZ],[.047,.67,.051],metal);
+  }
+  lift("master-desk-control",[front-.018,y-.064,z-.45],[.041,.059,.106],dark);
+  for(const direction of [-1,1]){
+    const buttonZ=z-.45+direction*.026;
+    const button=[front+.006,y-.064,buttonZ];
+    lift("master-desk-height-button",button,[.006,.035,.041],[.44,.55,.47]);
+    lift("master-desk-button-symbol",[front+.010,button[1],buttonZ],[.004,.003,.017],[.94,.96,.91]);
+    if(direction===1)lift("master-desk-button-symbol",[front+.010,button[1],buttonZ],[.004,.016,.003],[.94,.96,.91]);
+    worldInteractions.push({type:"desk-height",key:direction,id:direction===1?"desk-raise":"desk-lower",
+      room:"room-main-bedroom",label:direction===1?"Raise desk":"Lower desk",position:button,hit:[.024,.047,.049],normal:[1,0,0]});
+  }
+
+  const diagonal=.95,aspect=21/9,screenH=diagonal/Math.hypot(aspect,1),screenW=screenH*aspect;
+  const monitorZ=z-.147,monitorX=x-.127,monitorY=y+.36;
+  lift("master-monitor-stand",[monitorX-.014,y+.12,monitorZ],[.038,.235,.065],dark);
+  lift("master-monitor-foot",[monitorX+.017,y+.009,monitorZ],[.18,.018,.265],dark,{rounding:[.013,.013,.013,.013],roundingPlane:"xz"});
+  lift("master-38-inch-monitor",[monitorX,monitorY,monitorZ],[.031,screenH,screenW],dark);
+  lift("master-monitor-screen",[monitorX+.017,monitorY,monitorZ],[.005,screenH-.021,screenW-.019],screen);
+  const laptopZ=z+.447,laptopX=x-.041;
+  lift("master-laptop-base",[laptopX+.052,y+.012,laptopZ],[.197,.024,.266],metal);
+  lift("master-laptop-keyboard",[laptopX+.035,y+.026,laptopZ],[.090,.004,.224],dark);
+  lift("master-laptop-lid",[laptopX-.041,y+.119,laptopZ],[.012,.209,.266],dark);
+  lift("master-laptop-display",[laptopX-.033,y+.119,laptopZ],[.004,.184,.239],screen);
+  lift("master-desk-keyboard",[x+.133,y+.009,z-.115],[.118,.018,.393],dark,{rounding:[.010,.010,.010,.010],roundingPlane:"xz"});
+  lift("master-desk-mouse",[x+.13,y+.016,z+.198],[.084,.032,.056],dark,{rounding:[.020,.020,.020,.020],roundingPlane:"xz"});
+
+  const chairX=front+.49,chairZ=z+.01;
+  workstation.chairPivot=[chairX,chairZ];
+  const chair=(name,dx,height,dz,size,color,style)=>shape(name,[chairX+dx,height,chairZ+dz],size,color,{group:"swivel-chair",...style});
+  chair("work-chair-seat",0,.485,0,[.46,.094,.487],dark,{rounding:[.055,.055,.055,.055],roundingPlane:"xz"});
+  chair("work-chair-cylinder",0,.234,0,[.065,.37,.065],metal,{circular:true});
+  chair("work-chair-back-support",.205,.62,0,[.076,.29,.075],metal);
+  chair("work-chair-mesh-back",.229,.80,0,[.075,.49,.435],[.255,.29,.272],{rounding:[.038,.038,.038,.038]});
+  chair("work-chair-headrest-bracket",.239,1.045,0,[.051,.16,.067],metal);
+  chair("work-chair-headrest",.217,1.149,0,[.104,.129,.284],dark,{rounding:[.041,.041,.041,.041]});
+  for(const side of [-1,1]){
+    chair("work-chair-arm-support",.042,.575,side*.251,[.04,.19,.04],metal);
+    chair("work-chair-armrest",.016,.678,side*.251,[.255,.043,.062],dark,{rounding:[.019,.019,.019,.019],roundingPlane:"xz"});
+  }
+  for(let i=0;i<5;i++){
+    const angle=i*Math.PI*2/5;
+    const sx=Math.sin(angle),sz=Math.cos(angle);
+    chair("work-chair-spoke",sx*.127,.066,sz*.127,[.038,.039,.265],metal,{yaw:angle});
+    chair("work-chair-caster",sx*.255,.033,sz*.255,[.054,.064,.061],dark,{rounding:[.023,.023,.023,.023]});
+  }
+  worldInteractions.push({type:"swivel-chair",id:"master-work-chair",room:"room-main-bedroom",label:"Rotate work chair",
+    position:[chairX,.60,chairZ],hit:[.58,1.16,.58]});
+}
+const diningExtension="dining-table-extension";
+function addDiningExtension(model){
+  const tabletop=model.boxes.find(b=>b.designer==="dining-set"&&b.size[2]>1.7);
+  const [x,y,z]=tabletop.center,[width,thickness,length]=tabletop.size;
+  const insert=.60,gap=.003,half=(length-insert)/2;
+  const keep=model.boxes.filter(b=>b.designer==="dining-set"&&b!==tabletop);
+  const remove=new Set([tabletop,...keep]);
+  model.boxes=model.boxes.filter(b=>!remove.has(b));
+  function tablePose(box,closedZ,openZ){
+    for(const [pose,poseZ] of [["closed",closedZ],["open",openZ]]){
+      model.boxes.push({...box,center:[box.center[0],box.center[1],poseZ],cabinetDoor:diningExtension,cabinetPose:pose});
+    }
+  }
+  for(const side of [-1,1]){
+    const split={...tabletop,furniture:"dining-table-half",size:[width,thickness,half-gap]};
+    tablePose(split,z+side*half/2,z+side*(half/2+insert/2));
+  }
+  model.boxes.push({...tabletop,furniture:"dining-extension-leaf",size:[width,thickness,insert-gap],
+    cabinetDoor:diningExtension,cabinetPose:"open"});
+  for(const side of [-1,1]){
+    model.boxes.push({...tabletop,furniture:"dining-extension-rail",center:[x+side*.26,y-.067,z],
+      size:[.035,.048,.92],color:[.37,.40,.36],finish:[0,1],cabinetDoor:diningExtension,cabinetPose:"open"});
+  }
+  for(const part of keep){
+    const delta=part.center[2]-z;
+    if(Math.abs(delta)<.19)continue;
+    const leg=part.size[1]>.6;
+    const closedShift=Math.sign(delta)*(leg?insert/2:.18);
+    tablePose(part,part.center[2]-closedShift,part.center[2]);
+  }
+  const closed={center:[x,y+.035,z],size:[width,.12,length-insert],yaw:0};
+  const open={...closed,size:[width,.12,length]};
+  worldInteractions.push({id:diningExtension,key:diningExtension,type:"dining-extension",room:"room-living-dining",
+    label:"Extend dining table",designer:"dining-set",closed,open,position:closed.center});
+}
+
+
+function workstationPose(layer){
+  if(layer==="desk-lift")return {slide:[0,deskLift(),0],progress:1};
+  if(layer==="swivel-chair"){
+    const [x,z]=workstation.chairPivot;
+    return {hinge:[x,0,z],swing:workstation.angle,progress:1};
+  }
+  return null;
+}
+const fixedMirrorLights=[];
+function addFixedMirrorLights(model){
+  for(const [id,room] of [["main-wash-mirror","room-main-bedroom"],["guest-murphy-mirror","room-guest-bedroom"]]){
+    const mirror=model.boxes.find(box=>box.reflector===id);
+    const [x,y,z]=mirror.center,[width,height]=mirror.size;
+    const circuit=id+"-presence";
+    const motion={mirror,on:false};
+    fixedMirrorLights.push(motion);
+    sensorLights.set(circuit,{kelvin:3000,isOpen:()=>motion.on});
+    for(const side of [-1,1]){
+      const stripX=x+side*(width/2-.012);
+      model.boxes.push({center:[stripX,y-.08,z+.004],size:[.012,height-.34,.016],color:[.93,.87,.77],group:"interior",
+        emissive:true,circuit,control:circuit,powered:true,furniture:"fixed-mirror-sensor-strip"});
+      model.fixtures.push({room,position:[stripX,y,z-.045],intensity:.22,spread:.52,circuit,sensor:true});
+    }
+  }
+}
+function updateFixedMirrorLights(){
+  let changed=false;
+  for(const light of fixedMirrorLights){
+    const [x,,z]=light.mirror.center;
+    const ahead=z-walk.z,limit=light.on?1.22:1.06;
+    const on=walk.active&&ahead>.06&&ahead<limit&&Math.abs(walk.x-x)<light.mirror.size[0]/2+.32;
+    if(on!==light.on){light.on=on;changed=true;}
+  }
+  if(changed)chooseLights();
+}
+
 function addSofas(model){
   const recliner={x:3.09,z:.375,yaw:Math.PI,id:"living-recliner",color:[.70,.60,.48]};
   const [drawingBack,, ,entryWall]=model.roomViews.find(room=>room.id==="room-drawing").regions[0];
@@ -4467,19 +4639,19 @@ function renderServiceJoinery(model){
       span(a+p,b-p,bottom,bottom+p,depth-p,offset+p);
       span(a+p,b-p,top-p,top,depth-p,offset+p);
     }
-    function leaf(id,label,a,b,bottom,top,depth,{right=false,slide=false,glass=false,hardwareHeight}={}){
+    function leaf(id,label,a,b,bottom,top,depth,{right=false,slide=false,glass=false,hardwareHeight,travel=.28}={}){
       const width=b-a-.004,height=top-bottom-.004,panel=.018,y=(bottom+top)/2;
       const center=(a+b)/2,hinge=right?b-.002:a+.002,delta=center-hinge;
       const turn=right?1.16:-1.16;
       const closed={center:point(center,y,depth-panel/2),size:[width,height,panel],yaw};
       const open=slide?
-        {...closed,center:point(center,y,depth+.28)}:
+        {...closed,center:point(center,y,depth+travel)}:
         {...closed,center:point(hinge+Math.cos(turn)*delta,y,depth-panel/2-Math.sin(turn)*delta),yaw:yaw+turn};
       const surface={center:closed.center,size:closed.size,yaw,group:"interior",joinery,furniture:name,color:glass?[.58,.72,.68]:frontColor,finish:glass?[0,1]:publicFinish,cabinetDoor:id,...(glass?{opacity:.47}:{})};
       model.boxes.push({...surface,cabinetPose:"closed"},{...surface,...open,cabinetPose:"open"});
       const move=slide?.016:Math.min(.055,width/3)*(right?1:-1);
       if(slide){
-        const trayDepth=.29,trayFace=depth+.256,wall=.016;
+        const trayDepth=.29,trayFace=depth+travel-.024,wall=.016;
         const yFloor=bottom+.024;
         const trayFinish={cabinetDoor:id,cabinetPose:"open"};
         part(center,yFloor,trayFace-trayDepth/2,width-.025,wall,trayDepth,trayFinish);
@@ -4625,8 +4797,15 @@ function renderServiceJoinery(model){
   }
   windowWall.plinth(0,inch(132));
   windowWall.worktop(0,inch(132));
-  windowWall.openBox(0,inch(29),skirting,lowerTop,baseDepth);
-  windowWall.upper("kitchen-corner-door","Corner cupboard",inch(29),inch(46),skirting,lowerTop,baseDepth);
+  const blindCorner=inch(29),cornerEnd=inch(46),cornerTravel=.36;
+  windowWall.span(0,cornerEnd,skirting,lowerTop,.018);
+  windowWall.span(0,cornerEnd,skirting,skirting+.018);
+  windowWall.span(cornerEnd-.018,cornerEnd,skirting,lowerTop,baseDepth);
+  windowWall.span(0,blindCorner,skirting,lowerTop,.018,baseDepth-.018,cornerFront);
+  windowWall.leaf("kitchen-corner-door","Kitchen corner pull-out",blindCorner,cornerEnd,skirting,lowerTop,baseDepth,{slide:true,travel:cornerTravel});
+  // The narrow window-side opening is the access point for the corner pull-out.
+  windowWall.span(blindCorner+.027,cornerEnd-.027,.49,.508,.31,baseDepth+cornerTravel-.335,
+    {cabinetDoor:"kitchen-corner-door",cabinetPose:"open"});
   windowWall.slideBay("kitchen-window-drawer-a","Tandem drawer",inch(46),inch(70),[8,8]);
   windowWall.slideBay("kitchen-window-drawer-b","Tandem drawer",inch(70),inch(94),[8,8]);
   windowWall.upper("kitchen-window-shelf","Shelf cabinet",inch(94),inch(110),skirting,lowerTop,baseDepth);
@@ -4797,7 +4976,9 @@ function updateAutomation(){
 function activateWorld(point){
   if(!point)return;
   const {type,key}=point;
-  if(type==="room-door"){
+  if(type==="desk-height"||type==="swivel-chair"){
+    changeWorkstation(type,key);
+  }else if(type==="room-door"){
     toggleRoomDoor(roomDoors.get(key));
   }else if(type==="panel-off"||type==="panel-lights"){
     for(const id of point.circuitIds)updateDevice(id,type==="panel-lights");
@@ -4805,7 +4986,7 @@ function activateWorld(point){
   }else if(type==="switch"||type==="light"){
     updateDevice(key,!switchIsOn(key));
     updateAutomation();
-  }else if(type==="cabinet"||type==="recliner"){
+  }else if(type==="cabinet"||type==="recliner"||type==="dining-extension"){
     if(openCabinetDoors.has(key))openCabinetDoors.delete(key);else openCabinetDoors.add(key);
     updateCollision();refreshLighting();
   }else if(type==="door"){
@@ -4833,7 +5014,8 @@ function cabinetWorldPose(point){
   return {...pose,center:[x+offset.x,y,z+offset.z]};
 }
 function worldPosition(point){
-  if(point.type==="cabinet"||point.type==="recliner"&&point.open)return cabinetWorldPose(point).center;
+  if(point.type==="desk-height")return add(point.position,[0,deskLift(),0]);
+  if(point.type==="cabinet"||point.type==="dining-extension"||point.type==="recliner"&&point.open)return cabinetWorldPose(point).center;
   if(point.type==="swing"){
     const [shift,rise]=swingBackrestOffset();
     return [point.position[0]+shift,point.position[1]+rise,point.position[2]];
@@ -4872,7 +5054,7 @@ function pickWorld(eye,ray,reach=2.8){
   for(const point of worldInteractions){
     if(point.normal&&dot(ray,point.normal)>-.20)continue;
     const door=point.type==="room-door"?roomDoors.get(point.key):null;
-    const part=door?roomDoorPart(door,door.leaf):point.type==="cabinet"?cabinetWorldPose(point):null;
+    const part=door?roomDoorPart(door,door.leaf):point.type==="cabinet"||point.type==="dining-extension"?cabinetWorldPose(point):null;
     const distance=traceHit(eye,ray,part?.center??worldPosition(point),part?.size||point.hit,part?.yaw??point.yaw??0);
     if(distance>=best||blockedView(eye,ray,Math.max(0,distance-.025)))continue;
     best=distance;picked=point;
@@ -4888,6 +5070,8 @@ function useLabel(point){
   if(point.type==="panel-off")return "Turn this panel’s devices off";
   if(point.type==="panel-lights")return "Turn this panel’s lights on";
   if(point.type==="switch")return (switchIsOn(point.key)?"Turn off · ":"Turn on · ")+point.label;
+  if(point.type==="desk-height")return point.label+" · "+Math.round(workstation.height*1000)+" mm";
+  if(point.type==="dining-extension")return cabinetPose(point.id)==="open"?"Retract to four seats":"Extend for six seats";
   if(point.type==="recliner")return (cabinetPose(point.key)==="open"?"Retract · ":"Extend · ")+point.label;
   if(point.type==="door")return doorsFor(point.key)==="closed"?point.label+(point.side?" · "+point.side+" side":""):"Adjust "+point.label;
   if(point.type==="swing")return "Flip swing backrest";
@@ -5013,6 +5197,7 @@ function updateHotspots(right,up,back,eye,scale,orthographic){
     const x=(1+dot(right,relative)*factor/aspect())*w/2;
     const y=(1-dot(up,relative)*factor)*h/2;
     if(x<14||x>w-14||y<52||y>h-96)continue;
+    if(point.type==="dining-extension")button.textContent=useLabel(point);
     button.hidden=false;
     const bw=button.offsetWidth,bh=button.offsetHeight;
     const l=clamp(x-bw/2,4,w-bw-4), t=clamp(y-bh/2,4,h-bh-4);
@@ -5029,7 +5214,7 @@ function initSceneUI(){
   for(const point of interactionPoints){
     const hotspot=document.createElement("button");hotspot.type="button";hotspot.className="scene-hotspot";
     hotspot.textContent=point.label;hotspot.hidden=true;
-    hotspot.addEventListener("click",()=>point.type==="cabinet"?activateWorld(point):openInteraction(point));
+    hotspot.addEventListener("click",()=>point.type==="cabinet"||point.type==="dining-extension"?activateWorld(point):openInteraction(point));
     hotspotLayer.append(hotspot);hotspots.set(point.id,hotspot);
   }
 }
@@ -5052,7 +5237,8 @@ function redraw() {
     const swinging=swingAngle!==swingGoal;
     const fans=[...fanPivots.values()].some(fan=>fan.on&&(walk.active?fan.room===walk.room?.id:ceilingShown));
     const doorsMoving=[...roomDoors.values()].some(door=>door.motion);
-    const animated=autoRotate||cleaning||moving||swinging||fans||doorsMoving;
+    const furnitureMoving=workstation.height!==workstation.target||workstation.angle!==workstation.angleTarget;
+    const animated=autoRotate||cleaning||moving||swinging||fans||doorsMoving||furnitureMoving;
     if (animated && !moving && !pointers.size && lastFrameTime && time-lastFrameTime<1000/30) {
       redraw();
       return;
@@ -5064,6 +5250,11 @@ function redraw() {
     if(cleaning)advanceRobot(time);
     if(doorsMoving)stepRoomDoors(time);
     walkStep(time);
+    if(furnitureMoving){
+      stepWorkstation(time);
+      if(workstation.height===workstation.target&&workstation.angle===workstation.angleTarget)updateCollision();
+    }
+    updateFixedMirrorLights();
     if(swinging){
       const phase=clamp((time-swingStart)/520,0,1);
       swingAngle=phase>=1?swingGoal:swingFrom+(swingGoal-swingFrom)*phase*phase*(3-2*phase);
@@ -5226,7 +5417,7 @@ function makeRobotGrid(boxes,{height=robotHeight,radius=robotRadius,pathStep=.09
     const layer=source.group;
     if(["upper","ceiling","false-ceiling","robot","replaced-door"].includes(layer)||robotFloor(source))continue;
     if(layer==="room-door"&&!source.doorCollider)continue;
-    const door=layer==="room-door"?roomDoors.get(source.control):null;
+    const door=layer==="room-door"?roomDoors.get(source.control):workstationPose(layer);
     const box=door?roomDoorPart(door,source,door.motion?0:door.progress):source;
     const doors=doorsFor(box.joinery);
     if (box.cabinetPose&&box.cabinetPose!==cabinetPose(box.cabinetDoor)) continue;
@@ -5855,14 +6046,17 @@ try {
     loadSharedDesign();
     restoreGuestPartition(model);
     fitDiningSet(model);
+    addDiningExtension(model);
     extendDrawingDisplay(model);
     addRoundedEntrances(model);
     addRoomDoors(model);
     updateBedroomDetails(model);
+    addMasterWorkstation(model);
     extendWardrobeFronts(model);
     extendGuestWindowJoinery(model);
     extendGuestDressing(model);
     refineBedroomMirrors(model);
+    addFixedMirrorLights(model);
     removeWiringOnlyFixtures(model);
     addWardrobeSensors(model);
     addMediaSensors(model);
@@ -5884,7 +6078,7 @@ try {
     for (const room of roomViews) paletteArea.add(new Option(room.name, room.id));
     for (const [id,palette] of Object.entries(coordinatedPalettes)) paletteChoice.add(new Option(palette.label,id));
     ceilingFixtures = buildSceneLighting(model);
-    interactionPoints = [...(model.interactions || []),...worldInteractions.filter(point=>point.type==="cabinet")];
+    interactionPoints = [...worldInteractions.filter(point=>point.type==="dining-extension"),...(model.interactions || []),...worldInteractions.filter(point=>point.type==="cabinet")];
     robotScene = model;
     lightingCircuits = model.circuits || [];
     for (const circuit of lightingCircuits) circuitSettings.set(circuit.id, { on: true, kelvin: circuit.kelvin });

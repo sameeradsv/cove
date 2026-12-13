@@ -102,3 +102,5 @@ The guest dressing wardrobe and loft meet the right wall. The Murphy-bed bedside
 The three master ledges project 250 mm. The ledge beside the sit-out uses the kids’ ledge length and mounting height.
 
 The utility platform and base run to the window-end wall. Two hinged utility cupboards share the kitchen water-filter cabinet datum and 350 mm depth. The platform cupboard is 600 mm wide, and the cupboard behind the utility door is 900 mm wide and starts at the far corner so the entry door can swing fully open. Both are 600 mm high.
+
+The master window workstation starts at the ledge height of 900 mm. The right-hand controls adjust it from 700 to 1,200 mm in 50 mm steps. Click or tap the chair to swivel it. Click or tap the dining table to reveal the centre extension leaf. Four chairs are modeled in both configurations. The kitchen blind corner is served by one pull-out on the window run. The fixed master and guest mirrors light up when approached in the walkthrough.
