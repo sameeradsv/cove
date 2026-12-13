@@ -2321,10 +2321,7 @@ function buildSceneLighting(model){
     byCircuit.get(box.circuit).push(box);
   }
   return (model.fixtures||[]).flatMap(fixture=>{
-    if(fixture.sensor||fixture.beam==="ambient")return [fixture];
-    if(fixture.position[1]<2){
-      return fixture.circuit==="master-bed"?[{...fixture,beam:"strip"}]:[fixture];
-    }
+    if(fixture.sensor||fixture.beam==="ambient"||fixture.position[1]<2)return [fixture];
     const candidates=byCircuit.get(fixture.circuit)||[];
     const [px,,pz]=fixture.position;
     let lens,best=.16;
@@ -2362,7 +2359,7 @@ function chooseLights() {
   }
   let lights = [];
   for (const group of groupFixtures.values()) {
-    if (hasRoomPlan || walk.active) {
+    if (hasRoomPlan || walk.active || group[0].ropeAxis) {
       lights.push(...group);
       continue;
     }
@@ -2381,7 +2378,8 @@ function chooseLights() {
     const color = lampColor(settings?.kelvin ?? 5000);
     activeLamps.set([...light.position, light.intensity], index*4);
     // Encode the source beam alongside its falloff, keeping the existing WebGL light budget.
-    const optics=light.beam==="strip"?-(4+(light.spread||.62)):light.beam==="spot"?-(light.spread||.43):(light.spread||.97);
+    const optics=light.ropeAxis?(light.ropeAxis==="x"?5:10)+light.halfLength:
+      light.beam==="strip"?-(4+(light.spread||.62)):light.beam==="spot"?-(light.spread||.43):(light.spread||.97);
     activeLampColors.set([...color,optics],index*4);
   });
 }
@@ -2675,15 +2673,21 @@ function createRenderer(boxes) {
       for (int i = 0; i < 32; i++) {
         if (i >= lampCount) break;
         vec3 toLamp = lamps[i].xyz - worldPosition;
-        vec3 fromSurface = normalize(toLamp + vec3(0.0001));
         float optics = lampColors[i].w;
-        bool directional = optics < 0.0;
+        bool rope = optics >= 5.0;
+        if (rope) {
+          // Use the closest point on the light run rather than a string of point sources.
+          if (optics < 10.0) toLamp.x -= clamp(toLamp.x, 5.0-optics, optics-5.0);
+          else toLamp.z -= clamp(toLamp.z, 10.0-optics, optics-10.0);
+        }
+        vec3 fromSurface = normalize(toLamp + vec3(0.0001));
+        bool directional = optics < 0.0 || rope;
         bool strip = optics < -4.0;
-        float spread = abs(optics) - (strip ? 4.0 : 0.0);
+        float spread = rope ? 5.0 : abs(optics) - (strip ? 4.0 : 0.0);
         float falloff = 1.0 / (1.0 + spread * dot(toLamp, toLamp));
         float faceDot = max(0.0, dot(normal, fromSurface));
         float facing = directional ? .08 + .92 * faceDot : .25 + .75 * faceDot;
-        float beam = directional ? smoothstep(strip ? .34 : .55, strip ? .82 : .88, fromSurface.y) : 1.0;
+        float beam = rope ? smoothstep(.22, .71, fromSurface.y) : directional ? smoothstep(strip ? .34 : .55, strip ? .82 : .88, fromSurface.y) : 1.0;
         indoor += lampColors[i].rgb * lamps[i].w * falloff * facing * beam;
       }
       for (int i = 0; i < 4; i++) {
@@ -4244,6 +4248,93 @@ function extendGuestWindowJoinery(model){
   record.width=rightWall-record.origin[1];
   model.confirmedDimensions.guestWardrobe.sitOutWidth=Math.round((rightWall-start)*1000);
 }
+function updateKidsWindowJoinery(model){
+  const joinery="kids",room="room-kids-bedroom";
+  const wardrobe=model.joinery.find(item=>item.id===joinery);
+  const [,,,corner]=model.roomViews.find(item=>item.id===room).regions[0];
+  const window=model.confirmedDimensions.openings.find(item=>item.name==="Bedroom 3 wardrobe window");
+  const windowZ=model.boxes[window.index].center[2],width=window.width/1000;
+  const start=windowZ-width/2,windowHead=(window.sill+window.height)/1000;
+  const stretch=z=>start+(z-start)*(corner-start)/width;
+  function widen(box){
+    const left=stretch(box.center[2]-box.size[0]/2),right=stretch(box.center[2]+box.size[0]/2);
+    box.center[2]=(left+right)/2;
+    box.size[0]=right-left;
+  }
+
+  model.boxes=model.boxes.filter(box=>box.furniture!=="mirror-pocket-head-trim"&&!/^kids-seat-[12]$/.test(box.cabinetDoor||""));
+  for(let i=cabinetDoors.length-1;i>=0;i--){
+    if(/^kids-seat-[12]$/.test(cabinetDoors[i].id))cabinetDoors.splice(i,1);
+  }
+
+  for(const box of model.boxes){
+    if(box.joinery!==joinery)continue;
+    if(box.mirrorState){
+      if(box.size[1]>1.8){
+        const lower=box.center[1]-box.size[1]/2;
+        box.size[1]=windowHead-lower;
+        box.center[1]=(windowHead+lower)/2;
+      }else if(box.furniture==="sitout-mirror-slides-top"){
+        box.center[1]=windowHead-.02;
+      }
+    }else if(box.center[2]>=start&&box.center[1]>=windowHead&&!box.cabinetDoor&&!box.doorState)widen(box);
+  }
+
+  for(const {id,closed,open} of cabinetDoors.filter(door=>/^kids-loft-[56]$/.test(door.id))){
+    const angle=open.yaw-closed.yaw,oldOpen=[...open.center];
+    const hinge=[closed.center[0],0,stretch(closed.center[2]+Math.sign(angle)*closed.size[0]/2)];
+    widen(closed);
+    open.center=rotateJoineryPoint(closed.center,hinge,angle);
+    open.size[0]=closed.size[0];
+    for(const piece of model.boxes.filter(box=>box.cabinetDoor===id)){
+      if(piece.cabinetPose==="closed"){
+        if(piece.size[0]>.2)widen(piece);
+        else piece.center[2]=stretch(piece.center[2]);
+      }else{
+        if(piece.size[0]>.2){
+          piece.center=[...open.center];
+          piece.size[0]=open.size[0];
+        }else{
+          const offset=subtract(piece.center,oldOpen);
+          piece.center=add(open.center,offset);
+        }
+      }
+    }
+  }
+  wardrobe.width=corner-wardrobe.origin[1];
+
+  const seatTop=model.boxes.find(box=>box.joinery===joinery&&box.center[2]===windowZ&&box.center[1]>.50&&box.center[1]<.53&&box.size[0]>1.1&&box.size[2]>.5);
+  const cushion=model.boxes.find(box=>box.joinery===joinery&&box.center[2]===windowZ&&box.center[1]>.53&&box.center[1]<.57&&box.size[2]>.5);
+  const topRear=seatTop.center[0]+seatTop.size[2]/2;
+  const panel=seatTop.size[1],depth=seatTop.size[2];
+  const hingeY=seatTop.center[1],lid="kids-seat-lid",angle=Math.PI*.38;
+  model.boxes=model.boxes.filter(box=>box!==seatTop&&box!==cushion);
+  model.boxes.push({center:[5.00250178,.3125,windowZ],size:[width,.425,.023],yaw:-Math.PI/2,color:[.694,.512,.338],
+    group:"interior",joinery,furniture:"kids-seat-fixed-front",finish:[6,1]});
+  // The hinge runs along the window edge; lift the room-side edge.
+  function pose(part,state){
+    const [x,y,z]=part.center,reach=topRear-x,rise=y-hingeY;
+    const open=state==="open";
+    const center=open?[topRear-reach*Math.cos(angle)-rise*Math.sin(angle),hingeY+reach*Math.sin(angle)+rise*Math.cos(angle),z]:part.center;
+    const result={...part,center,tilt:open?-angle:0,cabinetDoor:lid,cabinetPose:state};
+    model.boxes.push(result);
+    return result;
+  }
+  const lidPanel={...seatTop,furniture:"kids-seat-lid-panel",finish:[6,1],size:[width-.006,panel,depth]};
+  const closed=pose(lidPanel,"closed"),opened=pose(lidPanel,"open");
+  for(const state of ["closed","open"]){
+    pose({...cushion,furniture:"kids-seat-lid-cushion"},state);
+    pose({...seatTop,center:[seatTop.center[0]-depth/2+.015,hingeY-.005,windowZ],size:[.11,.009,.012],
+      furniture:"kids-seat-lid-pull",color:[.30,.24,.17],finish:[0,1]},state);
+  }
+  const hit=part=>{
+    const tilt=part.tilt||0;
+    return {center:part.center,yaw:0,size:[depth*Math.cos(tilt)+.05,depth*Math.abs(Math.sin(tilt))+.09,width]};
+  };
+  worldInteractions.push({id:lid,key:lid,room,joinery,type:"cabinet",label:"Window-seat lid",
+    closed:hit(closed),open:hit(opened),position:closed.center});
+}
+
 const sensorLights=new Map();
 function addSensorStrip(model,{id,room,center,length,yaw=0,joinery,designer,kelvin=5000,visible}){
   sensorLights.set(id,{kelvin,isOpen:visible});
@@ -4925,6 +5016,120 @@ function workstationPose(layer){
   return null;
 }
 const fixedMirrorLights=[];
+function addMurphyLoftAndLights(model){
+  const room="room-guest-bedroom",bedKey="guest";
+  const underside=model.confirmedDimensions.loftBottom/1000,ceiling=model.confirmedDimensions.finishedCeiling/1000;
+  const header=model.boxes.find(box=>box.center[1]===2.22&&box.size[0]===1.63);
+  const [x,,z]=header.center,[width,baseThickness,depth]=header.size;
+  const left=x-width/2,right=x+width/2,face=z-depth/2,back=z+depth/2;
+  const trim=.019,loftHeight=ceiling-underside;
+  const maple=[.67,.52,.36],handleColor=[.31,.27,.21];
+
+  function part(name,center,size,style={}){
+    model.boxes.push({furniture:"guest-murphy-"+name,center,size,color:maple,group:"interior",mountedRoom:room,finish:[6,1],...style});
+  }
+
+  const bedShell=model.boxes.filter(box=>box.group==="interior"&&!box.interactiveBed&&
+    box.size[1]>2&&Math.abs(box.center[0]-x)<width/2&&box.center[2]>face&&box.center[2]<back+.07);
+  for(const box of bedShell){
+    const bottom=box.center[1]-box.size[1]/2;
+    box.center[1]=(underside+bottom)/2;
+    box.size[1]=underside-bottom;
+  }
+  header.center[1]=underside+baseThickness/2;
+  header.furniture="guest-murphy-loft-base";
+  header.finish=[6,1];
+  part("loft-cap",[x,ceiling-trim/2,z],[width,trim,depth]);
+  part("loft-back",[x,(ceiling+underside)/2,back-trim/2],[width,loftHeight,trim]);
+  for(const side of [-1,1]){
+    part("loft-jamb",[x+side*(width-trim)/2,(ceiling+underside)/2,z],[trim,loftHeight,depth]);
+  }
+
+  const doorWidth=(width-2*trim)/2-.003,doorHeight=loftHeight-.006;
+  const doorCenter=(ceiling+underside)/2,doorZ=face+.014;
+  for(const [index,side] of [-1,1].entries()){
+    const key="guest-murphy-loft-"+(index+1);
+    const closed={center:[x+side*(doorWidth+.003)/2,doorCenter,doorZ],size:[doorWidth,doorHeight,.023],yaw:0};
+    const pivot=[side<0?left+trim:right-trim,doorCenter,doorZ];
+    const angle=-side*1.20;
+    const rotate=point=>rotateJoineryPoint(point,pivot,angle);
+    const open={...closed,center:rotate(closed.center),yaw:angle};
+    const handle=[x+side*.061,underside+.114,doorZ-.018];
+    for(const [state,door,handleCenter] of [["closed",closed,handle],["open",open,rotate(handle)]]){
+      const pose={cabinetDoor:key,cabinetPose:state,yaw:door.yaw};
+      part("loft-door",door.center,door.size,pose);
+      part("loft-handle",handleCenter,[.016,.082,.020],{...pose,color:handleColor,finish:[0,1]});
+    }
+    worldInteractions.push({id:key,key,room,type:"cabinet",label:"Murphy loft "+(index+1),closed,open,position:closed.center});
+  }
+
+  const storedBed=model.boxes.filter(box=>box.interactiveBed===bedKey&&box.bedState==="alternate");
+  const oldHandle=storedBed.find(box=>box.size[0]===.25);
+  model.boxes=model.boxes.filter(box=>box!==oldHandle);
+  for(const box of storedBed)box.center[1]-=.066;
+  const panelBottom=.154,panelTop=underside-.006;
+  const panelHeight=panelTop-panelBottom,panelY=(panelBottom+panelTop)/2;
+  const frontWidth=width-.112,frontDepth=.024,frontZ=face+.016;
+  const stored={interactiveBed:bedKey,bedState:"alternate"};
+  for(const side of [-1,1]){
+    part("wardrobe-front",[x+side*frontWidth/4,panelY,frontZ],[frontWidth/2-.002,panelHeight,frontDepth],stored);
+    part("wardrobe-pull",[x+side*.059,1.105,frontZ-.019],[.018,.182,.025],{...stored,color:handleColor,finish:[0,1]});
+  }
+  const interaction=model.interactions.find(point=>point.id==="bed-guest");
+  interaction.poses={
+    normal:{center:interaction.position,size:[1.35,.74,1.30]},
+    alternate:{center:[x,panelY,frontZ-.01],size:[frontWidth,panelHeight,.09]}
+  };
+
+  const circuit="guest-murphy-downlights";
+  sensorLights.set(circuit,{kelvin:3000,isOpen:()=>bedFor(bedKey)==="normal"});
+  for(const offset of [-.49,0,.49]){
+    const cx=x+offset,cz=face+.093;
+    const lit={circular:true,interactiveBed:bedKey,bedState:"normal",finish:[0,1]};
+    part("light-housing",[cx,underside-.006,cz],[.056,.012,.056],{...lit,color:[.44,.42,.36]});
+    part("light-lens",[cx,underside-.014,cz],[.038,.006,.038],{...lit,circuit,color:[.93,.88,.79],emissive:"down"});
+    model.fixtures.push({room,circuit,position:[cx,underside-.021,cz],intensity:.30,spread:.54,beam:"spot",sensor:true});
+  }
+}
+
+function replaceFloatingBedLighting(model){
+  const circuit="master-bed",room="room-main-bedroom";
+  const oldLenses=new Set(model.boxes.filter(box=>box.circuit===circuit));
+  const oldParts=new Set(oldLenses);
+  model.boxes.forEach((box,index)=>{
+    if(oldLenses.has(box))oldParts.add(model.boxes[index-1]);
+  });
+  model.boxes=model.boxes.filter(box=>!oldParts.has(box));
+  model.fixtures=model.fixtures.filter(fixture=>fixture.circuit!==circuit);
+  const setting=model.circuits.find(item=>item.id===circuit);
+  setting.name="Floating bed rope light";
+  const control=model.interactions.find(point=>point.key===circuit);
+  control.label="Floating bed rope light";
+
+  const y=.232,foot=-4.575,rear=-5.938,left=-4.442,right=-2.807,radius=.072;
+  const bend=foot-radius,diameter=.015;
+  const outline=[[rear,left]];
+  for(const [z,from,to] of [[left+radius,-Math.PI/2,0],[right-radius,0,Math.PI/2]]){
+    for(let i=0;i<=8;i++){
+      const angle=from+(to-from)*i/8;
+      outline.push([bend+radius*Math.cos(angle),z+radius*Math.sin(angle)]);
+    }
+  }
+  outline.push([rear,right]);
+  for(let i=1;i<outline.length;i++){
+    const [ax,az]=outline[i-1],[bx,bz]=outline[i],dx=bx-ax,dz=bz-az;
+    model.boxes.push({center:[(ax+bx)/2,y,(az+bz)/2],size:[diameter,Math.hypot(dx,dz)+.002,diameter],
+      yaw:Math.atan2(dx,dz),tilt:Math.PI/2,circular:true,group:"interior",mountedRoom:room,
+      color:[.84,.79,.70],emissive:true,circuit,furniture:"floating-bed-led-rope"});
+  }
+
+  const sideLength=(bend-rear)/2;
+  for(const z of [left,right]){
+    model.fixtures.push({room,circuit,position:[(rear+bend)/2,y-.008,z],intensity:.55,ropeAxis:"x",halfLength:sideLength});
+  }
+  model.fixtures.push({room,circuit,position:[foot,y-.008,(left+right)/2],intensity:.62,ropeAxis:"z",halfLength:(right-left)/2-radius});
+}
+
 function addFixedMirrorLights(model){
   for(const [id,room] of [["main-wash-mirror","room-main-bedroom"],["guest-murphy-mirror","room-guest-bedroom"]]){
     const mirror=model.boxes.find(box=>box.reflector===id);
@@ -5653,7 +5858,7 @@ function activateWorld(point){
     updateCollision();refreshLighting();
   }else if(type==="bed"){
     bedOverrides.set(key,bedFor(key)==="alternate"?"normal":"alternate");
-    updateCollision();redraw();
+    updateCollision();refreshLighting();
   }else if(type==="mirror"||type==="rack"){
     (type==="mirror"?mirrorButton:rackButton).click();
   }else if(type==="swing"){
@@ -5672,6 +5877,7 @@ function cabinetWorldPose(point){
 }
 function worldPosition(point){
   if(point.type==="desk-height")return add(point.position,[0,deskLift(),0]);
+  if(point.type==="bed"&&point.poses)return point.poses[bedFor(point.key)].center;
   if(point.type==="cabinet"||point.type==="dining-extension"||point.type==="recliner"&&point.open)return cabinetWorldPose(point).center;
   if(point.type==="swing"){
     const [shift,rise]=swingBackrestOffset();
@@ -5711,7 +5917,7 @@ function pickWorld(eye,ray,reach=2.8){
   for(const point of worldInteractions){
     if(point.normal&&dot(ray,point.normal)>-.20)continue;
     const door=point.type==="room-door"?roomDoors.get(point.key):null;
-    const part=door?roomDoorPart(door,door.leaf):point.type==="cabinet"||point.type==="dining-extension"?cabinetWorldPose(point):null;
+    const part=door?roomDoorPart(door,door.leaf):point.type==="cabinet"||point.type==="dining-extension"?cabinetWorldPose(point):point.poses?.[bedFor(point.key)];
     const distance=traceHit(eye,ray,part?.center??worldPosition(point),part?.size||point.hit,part?.yaw??point.yaw??0);
     if(distance>=best||blockedView(eye,ray,Math.max(0,distance-.025)))continue;
     best=distance;picked=point;
@@ -5732,6 +5938,7 @@ function useLabel(point){
   if(point.type==="recliner")return (cabinetPose(point.key)==="open"?"Retract · ":"Extend · ")+point.label;
   if(point.type==="door")return doorsFor(point.key)==="closed"?point.label+(point.side?" · "+point.side+" side":""):"Adjust "+point.label;
   if(point.type==="swing")return "Flip swing backrest";
+  if(point.id==="kids-seat-lid")return cabinetPose(point.id)==="closed"?"Lift window-seat lid":"Lower window-seat lid";
   if(point.type==="cabinet")return (cabinetPose(point.id)==="closed"?"Open · ":"Close · ")+point.label;
   if(point.type==="mirror")return mirrorOpen?"Retract mirror":"Pull out mirror";
   if(point.type==="rack")return rackLowered?"Raise drying rack":"Lower drying rack";
@@ -5796,7 +6003,7 @@ function openInteraction(point){
     const alternate=bedFor(key)==="alternate";
     const label=key==="kids"?(alternate?"Lower mattress platform":"Lift mattress platform"):(alternate?"Deploy Murphy bed":"Stow Murphy bed");
     action(label,()=>{
-      bedOverrides.set(key,alternate?"normal":"alternate");updateCollision();redraw();openInteraction(point);
+      bedOverrides.set(key,alternate?"normal":"alternate");updateCollision();refreshLighting();openInteraction(point);
     });
   }else if(type==="light"||type==="lights"){
     for(const circuit of lightingCircuits.filter(circuit=>type==="light"?circuit.id===key:circuit.zone===key))circuitUI(circuit);
@@ -5854,7 +6061,7 @@ function updateHotspots(right,up,back,eye,scale,orthographic){
     const x=(1+dot(right,relative)*factor/aspect())*w/2;
     const y=(1-dot(up,relative)*factor)*h/2;
     if(x<14||x>w-14||y<52||y>h-96)continue;
-    if(point.type==="dining-extension"||point.id==="kids-folding-table")button.textContent=useLabel(point);
+    if(point.type==="dining-extension"||["kids-folding-table","kids-seat-lid"].includes(point.id))button.textContent=useLabel(point);
     button.hidden=false;
     const bw=button.offsetWidth,bh=button.offsetHeight;
     const l=clamp(x-bw/2,4,w-bw-4), t=clamp(y-bh/2,4,h-bh-4);
@@ -6480,7 +6687,7 @@ bedsButton.addEventListener("click", () => {
   bedsButton.setAttribute("aria-pressed", String(bedState === "alternate"));
   bedOverrides.clear();
   updateCollision();
-  redraw();
+  refreshLighting();
 });
 doorSelect.addEventListener("change", () => {
   doorState = doorSelect.value;
@@ -6788,8 +6995,11 @@ try {
     addMasterWorkstation(model);
     extendWardrobeFronts(model);
     extendGuestWindowJoinery(model);
+    updateKidsWindowJoinery(model);
     extendGuestDressing(model);
     refineBedroomMirrors(model);
+    addMurphyLoftAndLights(model);
+    replaceFloatingBedLighting(model);
     addFixedMirrorLights(model);
     removeWiringOnlyFixtures(model);
     addWardrobeSensors(model);
