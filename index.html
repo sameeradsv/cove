@@ -4121,11 +4121,10 @@ function addSensorStrip(model,{id,room,center,length,yaw=0,joinery,designer,kelv
     circuit:id,beam:"strip",spread:.32,sensor:true,designer});
 }
 function removeWiringOnlyFixtures(model){
-  const feeds=new Set(["draw-tv-ceiling","kids-profile","guest-profile","draw-tv-panel"]);
+  const feeds=new Set(["draw-tv-ceiling","kids-profile","kids-mirror","guest-profile","draw-tv-panel","living-tv-profile"]);
   const isFeed=box=>{
     if(feeds.has(box.circuit))return true;
     if(box.circuit==="master-profile")return Math.abs(box.center[0]+4.56330604)<.01;
-    if(box.circuit==="living-tv-profile")return Math.abs(box.center[0]-4.10247328)<.01;
     return false;
   };
   const removed=new Set();
@@ -4136,18 +4135,19 @@ function removeWiringOnlyFixtures(model){
     if(box.group==="light-lens"&&housing?.group==="light-housing"||
       box.circuit==="draw-tv-panel"&&housing?.group==="interior"&&Math.abs(housing.center[0]-box.center[0])<.04)removed.add(housing);
     if(box.group==="light-lens"){
-      electricalPoint("Services",box.circuit.includes("tv")?"TV cabinet wiring point":"Wardrobe wiring point",box.center);
+      const label=box.circuit==="living-tv-profile"&&box.center[0]<4?"Sliding-door wiring point":
+        box.circuit.includes("tv")?"TV cabinet wiring point":
+        box.circuit==="kids-mirror"?"Kids’ mirror wiring point":"Wardrobe wiring point";
+      electricalPoint("Services",label,box.center);
     }
   }
   model.boxes=model.boxes.filter(b=>!removed.has(b));
   model.fixtures=model.fixtures.filter(f=>!isFeed({circuit:f.circuit,center:f.position}));
   model.circuits=model.circuits.filter(c=>!feeds.has(c.id));
-  const sliding=model.circuits.find(c=>c.id==="living-tv-profile");
-  if(sliding)sliding.name="Sliding-door ceiling profile";
   model.interactions=model.interactions.filter(p=>!feeds.has(p.key));
 }
-function rebuildDrawingDiningCeiling(model){
-  const oldCircuits=new Set(["draw-spots","draw-profile","draw-accent","dining-spots","dining-profiles"]);
+function clearCeilingFixtures(model,ids){
+  const oldCircuits=new Set(ids);
   const legacyParts=new Set();
   model.boxes.forEach((box,index)=>{
     if(!oldCircuits.has(box.circuit))return;
@@ -4158,28 +4158,21 @@ function rebuildDrawingDiningCeiling(model){
   });
   model.boxes=model.boxes.filter(box=>!legacyParts.has(box));
   model.fixtures=model.fixtures.filter(fixture=>!oldCircuits.has(fixture.circuit));
-  model.circuits=model.circuits.filter(circuit=>!oldCircuits.has(circuit.id));
+}
 
+function ceilingFittings(model){
   const ceiling=model.confirmedDimensions.finishedCeiling/1000;
-  const drawing="room-drawing",dining="room-living-dining";
-  const [left,join,right,entrance]=model.roomViews.find(room=>room.id===drawing).regions[0];
-  const far=model.roomViews.find(room=>room.id===dining).regions[0][1];
-  // Sketch coordinates run left to right across the drawing-room width, with
-  // the main entrance at the near end and the crockery joinery at the far end.
-  const x=fraction=>left+(right-left)*fraction;
-  const near=fraction=>join+(entrance-join)*fraction;
-  const deep=fraction=>far+(join-far)*fraction;
   const trim=[.84,.83,.79],diffuser=[.86,.85,.81];
 
   function circuit(id,zone,name,kelvin){
     model.circuits.push({id,zone,name,kelvin});
     return id;
   }
-  function downlight(circuit,room,x,z){
+  function downlight(circuit,room,x,z,intensity=.49){
     model.boxes.push(
       {center:[x,ceiling+.0075,z],size:[.074,.019,.074],color:trim,group:"light-housing",circular:true},
       {center:[x,ceiling-.0055,z],size:[.05,.007,.05],color:diffuser,group:"light-lens",circuit,emissive:"down",circular:true});
-    model.fixtures.push({room,position:[x,ceiling-.02,z],intensity:.49,circuit});
+    model.fixtures.push({room,position:[x,ceiling-.02,z],intensity,circuit});
   }
   function strip(circuit,room,x1,z1,x2,z2,cornerSide=0){
     // Let the horizontal segment fill the bend; butt the vertical strip against it.
@@ -4200,6 +4193,23 @@ function rebuildDrawingDiningCeiling(model){
     strip(circuit,room,bendX-Math.sign(tipX-bendX)*halfHousing,bendZ,tipX,bendZ);
     strip(circuit,room,bendX,bendZ,bendX,tipZ,Math.sign(tipZ-bendZ));
   }
+
+  return {ceiling,circuit,downlight,strip,corner};
+}
+
+function rebuildDrawingDiningCeiling(model){
+  const ids=["draw-spots","draw-profile","draw-accent","dining-spots","dining-profiles"];
+  clearCeilingFixtures(model,ids);
+  model.circuits=model.circuits.filter(circuit=>!ids.includes(circuit.id));
+  const {ceiling,circuit,downlight,strip,corner}=ceilingFittings(model);
+  const drawing="room-drawing",dining="room-living-dining";
+  const [left,join,right,entrance]=model.roomViews.find(room=>room.id===drawing).regions[0];
+  const far=model.roomViews.find(room=>room.id===dining).regions[0][1];
+  // Sketch coordinates run left to right across the drawing-room width, with
+  // the main entrance at the near end and the crockery joinery at the far end.
+  const x=fraction=>left+(right-left)*fraction;
+  const near=fraction=>join+(entrance-join)*fraction;
+  const deep=fraction=>far+(join-far)*fraction;
 
   const drawingSpots=circuit("draw-spots","Drawing room","Downlights",5000);
   for(const position of [.60,.72,.84])downlight(drawingSpots,drawing,x(.12),near(position));
@@ -4224,6 +4234,34 @@ function rebuildDrawingDiningCeiling(model){
     chandelierPart(center+Math.sin(angle)*.102,ceiling-.219,join+Math.cos(angle)*.102,.063,.063,[.93,.88,.77],true);
   }
   model.fixtures.push({room:drawing,position:[center,ceiling-.25,join],intensity:.53,spread:.74,circuit:zoomer,beam:"ambient"});
+}
+function rebuildLivingAndMasterCeilings(model){
+  clearCeilingFixtures(model,["living-spots-a","living-spots-b","living-profiles","master-profile","master-approach"]);
+  model.circuits=model.circuits.filter(circuit=>circuit.id!=="master-approach");
+  const {downlight,strip,corner}=ceilingFittings(model);
+  const living="room-living-dining",master="room-main-bedroom";
+  const [,tvWall,slider,oppositeWall]=model.roomViews.find(room=>room.id===living).regions[0];
+  const livingStart=model.roomViews.find(room=>room.id==="room-drawing").regions[0][2];
+  const x=fraction=>livingStart+(slider-livingStart)*fraction;
+  const z=fraction=>tvWall+(oppositeWall-tvWall)*fraction;
+  // The TV wall is above the drawing on paper; the balcony slider is to the right.
+  for(const [id,points] of [
+    ["living-spots-a",[[.13,.15],[.36,.15],[.13,.38]]],
+    ["living-spots-b",[[.85,.47],[.85,.83],[.59,.83]]]
+  ]){
+    for(const [across,depth] of points)downlight(id,living,x(across),z(depth),.43);
+  }
+  corner("living-profiles",living,x(.87),z(.14),x(.70),z(.27));
+  corner("living-profiles",living,x(.12),z(.89),x(.28),z(.73));
+
+  // Master sketch left is the window/wardrobe side. Its four strips run
+  // parallel to those walls; the V-shaped marks only group the controls.
+  for(const [start,end,depth] of [
+    [-3.78,-5.32,-5.17],
+    [-4.22,-4.81,-4.69],
+    [-3.50,-5.06,-2.10],
+    [-4.02,-4.64,-2.62]
+  ])strip("master-profile",master,start,depth,end,depth);
 }
 function addWardrobeSensors(model){
   const loftEnd=model.confirmedDimensions.loftBottom/1000;
@@ -4864,17 +4902,60 @@ function renderServiceJoinery(model){
   const sinkEnd=inch(24),glassEnd=inch(39),utilityEnd=inch(72);
   const utilityRoom=model.roomViews.find(room=>room.id==="room-utility");
   const [platformEnd,partition,doorWall,backCorner]=utilityRoom.regions[0];
-  const platform=model.boxes.find(box=>box.furniture==="material-platform"&&box.center[2]>partition&&box.center[0]<doorWall);
-  const base=model.boxes.find(box=>box.group==="interior"&&box.center[0]===platform.center[0]&&
-    box.center[2]===platform.center[2]&&box.size[0]===platform.size[0]&&box.center[1]<platform.center[1]);
-  const capEnd=platform.center[0]+platform.size[0]/2;
-  for(const part of [base,platform]){
-    part.center[0]=(platformEnd+capEnd)/2;
-    part.size[0]=capEnd-platformEnd;
+  const originalPlatform=model.boxes.findIndex(box=>box.furniture==="material-platform"&&box.center[2]>partition&&box.center[0]<doorWall);
+  const stockPlatform=model.boxes[originalPlatform];
+  const clearanceEnd=stockPlatform.center[0]+stockPlatform.size[0]/2;
+  // Replace the old platform, solid base, and five simplified appliance/basin parts.
+  model.boxes.splice(originalPlatform-1,7);
+  const utility=run("room-utility","","utility-elevation",platformEnd,partition,0);
+  const width=clearanceEnd-platformEnd;
+  const basinEnd=width*.36,washerStart=width*.70;
+  const basinTop=inch(35),applianceTop=inch(40),stone=.026;
+  const basinCenter=basinEnd/2,applianceCenter=(basinEnd+width)/2;
+  for(const [a,b,h] of [[0,basinEnd,basinTop],[basinEnd,width,applianceTop]]){
+    utility.span(a,b,h-stone,h,baseDepth,0,{color:worktopColor,finish:[7,1],furniture:"material-platform"});
   }
+  utility.upper("utility-basin-base","Utility basin cupboard",0,basinEnd,skirting,basinTop-stone,baseDepth,{pair:true});
+  utility.plinth(0,basinEnd);
+  const steel={color:[.46,.51,.49],finish:[0,1]};
+  utility.part(basinCenter,basinTop+.004,.32,.46,.008,.40,{...steel,furniture:"utility-basin"});
+  utility.part(basinCenter,basinTop+.009,.32,.37,.006,.31,{color:[.28,.34,.33],finish:[0,1],furniture:"utility-basin"});
+  utility.part(basinCenter,basinTop+.068,.09,.035,.136,.035,{...steel,circular:true,furniture:"utility-basin-tap"});
+  utility.part(basinCenter,basinTop+.132,.15,.027,.028,.15,{...steel,furniture:"utility-basin-tap"});
 
-  const utilityUpper=run("room-utility","","utility-platform-cupboard",platformEnd,partition,0);
-  utilityUpper.upper("utility-platform-upper","Utility platform cupboard",0,inch(24),upperLow,windowHead,upperDepth,{pair:true});
+  const applianceColor={color:[.90,.90,.87],finish:[0,1]};
+  function appliance(a,b,washer){
+    const furniture=washer?"utility-washing-machine":"utility-dishwasher";
+    const center=(a+b)/2,w=Math.min(.60,b-a-.034),h=.85,depth=.56;
+    utility.part(center,h/2,.309,w,h,depth,{...applianceColor,furniture});
+    utility.part(center,h-.045,.594,w-.026,.065,.012,{color:[.27,.30,.28],finish:[0,1],furniture});
+    utility.part(center+w*.23,h-.045,.602,.078,.026,.007,{color:[.40,.52,.48],finish:[0,1],furniture});
+    if(washer){
+      utility.part(center,.405,.600,.40,.034,.40,{...steel,furniture,circular:true,tilt:Math.PI/2});
+      utility.part(center,.405,.624,.32,.018,.32,{color:[.23,.31,.31],finish:[0,1],furniture,circular:true,tilt:Math.PI/2});
+    }else{
+      utility.part(center,.389,.596,w-.03,.64,.017,{...applianceColor,furniture});
+      utility.part(center,.687,.612,w*.78,.025,.018,{...steel,furniture});
+    }
+  }
+  appliance(basinEnd,washerStart,false);
+  appliance(washerStart,width,true);
+  utility.span(basinEnd,basinEnd+.018,.01,applianceTop-stone,baseDepth);
+  utility.span(washerStart-.009,washerStart+.009,.01,applianceTop-stone,baseDepth);
+  utility.span(width-.018,width,.01,applianceTop-stone,baseDepth);
+
+  const cabinetWidth=inch(36),cabinetHeight=inch(24),cabinetDepth=inch(12);
+  utility.upper("utility-platform-upper","Utility platform cupboard",applianceCenter-cabinetWidth/2,
+    applianceCenter+cabinetWidth/2,upperLow,upperLow+cabinetHeight,cabinetDepth,{pair:true});
+  const outlet=width-.20,outletHeight=upperLow+cabinetHeight/2;
+  utility.part(outlet,outletHeight,.011,.105,.075,.021,{color:[.88,.87,.82],finish:[0,1],furniture:"utility-elevation-outlet"});
+  for(const offset of [-.024,.024]){
+    utility.part(outlet+offset,outletHeight,.023,.029,.033,.004,{color:[.27,.29,.27],finish:[0,1],furniture:"utility-elevation-outlet"});
+  }
+  electricalPoint("Power","Utility elevation · double outlet",utility.point(outlet,outletHeight,.027));
+  const platformControl=model.interactions.find(point=>point.id==="utility-platform");
+  platformControl.position=utility.point(applianceCenter,applianceTop+.01,baseDepth*.69);
+
   // Start at the far corner of the wall behind the open door, clear of the door leaf.
   const behindDoor=run("room-utility","","utility-door-wall-cupboard",doorWall,backCorner-inch(36),-Math.PI/2);
   behindDoor.upper("utility-door-wall-upper","Utility door-wall cupboard",0,inch(36),upperLow,windowHead,upperDepth,{pair:true});
@@ -6170,6 +6251,7 @@ try {
     addWardrobeSensors(model);
     addMediaSensors(model);
     rebuildDrawingDiningCeiling(model);
+    rebuildLivingAndMasterCeilings(model);
     setupAutomation(model);
     addSofas(model);
     addCrockery(model);
