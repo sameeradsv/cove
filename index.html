@@ -2847,7 +2847,7 @@ function createRenderer(boxes) {
   const boundsBySubject = new Map();
   for (const box of boxes) {
     if(box.group==="replaced-door")continue;
-    const key = [["upper","ceiling","robot","false-ceiling","swing-back","swing-arm","fan","switchboard","ceiling-detail","light-housing","light-lens","room-door","desk-lift","swivel-chair","corridor"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || "", box.interactiveBed || "",box.control||"",box.powered===undefined?"":String(box.powered),box.cabinetDoor||"",box.cabinetPose||"",box.reflector||""].join("|");
+    const key = [["upper","ceiling","robot","false-ceiling","swing-back","swing-arm","fan","switchboard","ceiling-detail","light-housing","light-lens","room-door","pocket-door","desk-lift","swivel-chair","corridor"].includes(box.group) ? box.group : "", box.joinery || "", box.doorState || "", box.bedState || "", box.circuit || "", box.mountedRoom || "", box.mirrorState || "", box.opacity ?? 1, box.rackState || "", box.interactiveBed || "",box.control||"",box.powered===undefined?"":String(box.powered),box.cabinetDoor||"",box.cabinetPose||"",box.reflector||""].join("|");
     if (!batches.has(key)) batches.set(key, []);
     batches.get(key).push(box);
   }
@@ -3109,7 +3109,7 @@ function createRenderer(boxes) {
         gl.uniform1i(uniforms.roomRegionCount,pujaEntry?0:focusedRoom.regions.length);
         clippedPujaEntry=pujaEntry;
       }
-      const actor=layer==="robot"||layer==="swing-back"||layer==="swing-arm"||layer==="desk-lift"||layer==="swivel-chair"?layer:(layer==="fan"||layer==="room-door")?control:"";
+      const actor=layer==="robot"||layer==="swing-back"||layer==="swing-arm"||layer==="desk-lift"||layer==="swivel-chair"?layer:(layer==="fan"||layer==="room-door"||layer==="pocket-door")?control:"";
       if(actor!==previousActor){
         const fan=fanPivots.get(actor);
         const door=roomDoors.get(actor)||workstationPose(actor);
@@ -3123,7 +3123,9 @@ function createRenderer(boxes) {
         gl.uniform2f(uniforms.poseOffset,offsetX,offsetZ);
         gl.uniform2f(uniforms.poseRotation,cosine,sine);
         gl.uniform1f(uniforms.poseLift,doorPose?.offset[1]??0);
-        gl.uniform4f(uniforms.poseRoll,flipping?Math.cos(swingAngle):1,flipping?-Math.sin(swingAngle):0,swingPivot[0],swingPivot[1]);
+        const roll=doorPose?.roll??(flipping?-swingAngle:0);
+        const pivot=doorPose?.pivot??swingPivot;
+        gl.uniform4f(uniforms.poseRoll,Math.cos(roll),Math.sin(roll),pivot[0],pivot[1]);
         previousActor=actor;
       }
       if (!wireframe) {
@@ -3664,7 +3666,7 @@ function visibleRoomInteractions(){
   const room=walk.active?walk.room?.id:focusedRoom?.id||joineryLightRooms[subject];
   if(!room)return [];
   const selected=walk.active?null:joinery.find(item=>item.id===subject);
-  return interactionPoints.filter(point=>canUseInteraction(point)&&point.room===room&&(!selected||(point.type==="door"&&point.key===selected.id)||(point.type==="cabinet"&&point.joinery===selected.id)||(selected.id==="kids"&&point.type==="mirror")));
+  return interactionPoints.filter(point=>canUseInteraction(point)&&point.room===room&&(!selected||(point.type==="door"&&point.key===selected.id)||(["cabinet","room-door"].includes(point.type)&&point.joinery===selected.id)||(selected.id==="kids"&&point.type==="mirror")));
 }
 function openWalkPanel(title){
   if(document.pointerLockElement===canvas)document.exitPointerLock();
@@ -4076,6 +4078,11 @@ const roomDoors=new Map();
 const mainEntranceDoorId="room-door-181";
 const reduceDoorMotion=matchMedia("(prefers-reduced-motion: reduce)");
 function roomDoorTransform(door,progress=door.progress){
+  if(door.pocket){
+    const {pivot,travel}=door.pocket;
+    const lift=Math.min(progress*2,1),retract=Math.max(progress*2-1,0);
+    return {angle:0,offset:[-travel*retract,0,0],roll:lift*Math.PI/2,pivot};
+  }
   if(door.slide)return {angle:0,offset:scale(door.slide,progress)};
   const angle=door.swing*progress;
   const [x,,z]=door.hinge;
@@ -4083,8 +4090,14 @@ function roomDoorTransform(door,progress=door.progress){
   return {angle,offset:[x-x*c-z*s,0,z-z*c+x*s]};
 }
 function roomDoorPart(door,part,progress){
-  const {angle,offset}=roomDoorTransform(door,progress);
+  const {angle,offset,roll,pivot}=roomDoorTransform(door,progress);
   const [x,y,z]=part.center;
+  if(door.pocket){
+    const [px,py]=pivot,rx=x-px,ry=y-py,c=Math.cos(roll),s=Math.sin(roll);
+    const [w,h,d]=part.size;
+    return {...part,yaw:0,center:[px+rx*c-ry*s+offset[0],py+rx*s+ry*c,z],
+      size:[d*c+h*s,h*c+d*s,w]};
+  }
   const c=Math.cos(angle),s=Math.sin(angle);
   return {...part,center:[x*c+z*s+offset[0],y,-x*s+z*c+offset[2]],yaw:(part.yaw||0)+angle};
 }
@@ -4115,7 +4128,7 @@ function stepRoomDoors(time){
   for(const door of roomDoors.values()){
     if(!door.motion)continue;
     const {from,start}=door.motion;
-    const phase=clamp((time-start)/290,0,1);
+    const phase=clamp((time-start)/(door.pocket?620:290),0,1);
     door.progress=from+(door.target-from)*phase*phase*(3-2*phase);
     if(phase===1){door.motion=null;settled=true;}
   }
@@ -5533,7 +5546,7 @@ function renderServiceJoinery(model){
       span(a+p,b-p,bottom,bottom+p,depth-p,offset+p);
       span(a+p,b-p,top-p,top,depth-p,offset+p);
     }
-    function leaf(id,label,a,b,bottom,top,depth,{right=false,slide=false,glass=false,hardwareHeight,travel=.28,swing=1.16,hingeInset=.002}={}){
+    function leaf(id,label,a,b,bottom,top,depth,{right=false,slide=false,glass=false,hardwareHeight,travel=.28,swing=1.16,hingeInset=.002,meetingPull=false}={}){
       const width=b-a-.004,height=top-bottom-.004,panel=.018,y=(bottom+top)/2;
       const center=(a+b)/2,hinge=right?b-hingeInset:a+hingeInset,delta=center-hinge;
       const turn=right?swing:-swing;
@@ -5543,7 +5556,7 @@ function renderServiceJoinery(model){
         {...closed,center:point(hinge+Math.cos(turn)*delta,y,depth-panel/2-Math.sin(turn)*delta),yaw:yaw+turn};
       const surface={center:closed.center,size:closed.size,yaw,group:"interior",joinery,furniture:name,color:glass?[.58,.72,.68]:frontColor,finish:glass?[0,1]:publicFinish,cabinetDoor:id,...(glass?{opacity:.47}:{})};
       model.boxes.push({...surface,cabinetPose:"closed"},{...surface,...open,cabinetPose:"open"});
-      const move=slide?.016:Math.min(.055,width/3)*(right?1:-1);
+      const move=slide?.016:meetingPull?(right?-1:1)*(width/2-.044):Math.min(.055,width/3)*(right?1:-1);
       if(slide){
         const trayDepth=.29,trayFace=depth+travel-.024,wall=.016;
         const yFloor=bottom+.024;
@@ -5563,13 +5576,13 @@ function renderServiceJoinery(model){
       worldInteractions.push({id,label,room,joinery,type:"cabinet",key:id,closed,open,position:closed.center});
       return {hinge:point(hinge,0,depth-panel/2),angle:turn};
     }
-    function upper(id,label,a,b,bottom,top,depth,{glass=false,pair=false}={}){
+    function upper(id,label,a,b,bottom,top,depth,{glass=false,pair=false,meetingPull=false}={}){
       openBox(a,b,bottom,top,depth);
       if(glass)span(a+.018,b-.018,(bottom+top)/2-.008,(bottom+top)/2+.008,depth-.027,.018,{color:[.65,.76,.71],opacity:.7,furniture:id+"-shelf"});
       if(pair){
         const m=(a+b)/2;
-        leaf(id+"-1",label+" · left",a,m,bottom,top,depth,{glass});
-        leaf(id+"-2",label+" · right",m,b,bottom,top,depth,{glass,right:true});
+        leaf(id+"-1",label+" · left",a,m,bottom,top,depth,{glass,meetingPull});
+        leaf(id+"-2",label+" · right",m,b,bottom,top,depth,{glass,right:true,meetingPull});
       }else leaf(id,label,a,b,bottom,top,depth,{glass});
     }
     function slideBay(key,label,a,b,heights){
@@ -5777,7 +5790,7 @@ function renderServiceJoinery(model){
     {cabinetDoor:"kitchen-corner-door",cabinetPose:"open"});
   const drawerEnd=cornerEnd+inch(32);
   windowWall.slideBay("kitchen-window-tandem","32 in Tandem drawer",cornerEnd,drawerEnd,[8,8]);
-  windowWall.upper("kitchen-window-shelf","32 in shelf cabinet",drawerEnd,towerStart,skirting,lowerTop,baseDepth,{pair:true});
+  windowWall.upper("kitchen-window-shelf","32 in shelf cabinet",drawerEnd,towerStart,skirting,lowerTop,baseDepth,{pair:true,meetingPull:true});
   const shelfY=(lowerTop+skirting)/2;
   windowWall.span(drawerEnd+.018,towerStart-.018,shelfY-.009,shelfY+.009,baseDepth-.052,.018,
     {furniture:"kitchen-window-interior-shelf"});
@@ -5804,6 +5817,28 @@ function renderServiceJoinery(model){
   windowWall.part(towerCenter+.18,microwaveBottom+.147,baseDepth-.018,.046,.023,.046,{...microwave,color:[.65,.65,.61],circular:true,tilt:Math.PI/2});
 
   const room="room-kitchen",shutter="kitchen-mixer-shutter",tray="kitchen-mixer-tray";
+  const ovenDoor="kitchen-oven-glass-door",doorHingeY=upperLow-.051;
+  const doorFace=baseDepth+.013,doorBottom=microwaveBottom+.03;
+  const doorHeight=doorHingeY-doorBottom,doorWidth=towerEnd-towerStart-.019;
+  const doorY=(doorHingeY+doorBottom)/2,frame=.024;
+  const pocketPart=(name,a,h,d,width,height,depth,style={})=>
+    windowWall.part(a,h,d,width,height,depth,{furniture:ovenDoor+"-"+name,group:"pocket-door",control:ovenDoor,
+      color:[.31,.33,.30],finish:[0,1],...style});
+  pocketPart("pane",towerCenter,doorY,doorFace,doorWidth-2*frame,doorHeight-2*frame,.008,
+    {color:[.65,.74,.70],opacity:.32});
+  for(const edge of [-1,1]){
+    pocketPart("stile",towerCenter+edge*(doorWidth-frame)/2,doorY,doorFace,frame,doorHeight,.017);
+    pocketPart("rail",towerCenter,doorY+edge*(doorHeight-frame)/2,doorFace,doorWidth-2*frame,frame,.017);
+    windowWall.part(towerCenter+edge*(doorWidth/2-.007),doorHingeY-.012,baseDepth/2,.018,.022,baseDepth-.079,
+      {color:metal,finish:[0,1],furniture:ovenDoor+"-track"});
+  }
+  const handleY=doorBottom+.018,handleD=doorFace+.016;
+  pocketPart("pull",towerCenter,handleY,handleD,.148,.014,.021,{color:[.42,.44,.39]});
+  const leaf={center:windowWall.point(towerCenter,doorY,doorFace),size:[doorWidth,doorHeight,.017],yaw:Math.PI/2};
+  const handle={center:windowWall.point(towerCenter,handleY,handleD),size:[.148,.014,.021],yaw:Math.PI/2};
+  roomDoors.set(ovenDoor,{pocket:{pivot:windowWall.point(towerCenter,doorHingeY,doorFace),travel:.539,handle},
+    progress:0,target:0,motion:null,leaf});
+  worldInteractions.push({id:ovenDoor,key:ovenDoor,room,joinery:"kitchen-loft",type:"room-door",label:"Microwave glass door"});
   const shutterBottom=upperLow+.023,shutterTop=windowHead-.092;
   const shutterWidth=towerEnd-towerStart-.056,shutterFace=baseDepth-.015;
   const cassetteHeight=.104;
@@ -6049,7 +6084,7 @@ function cabinetWorldPose(point){
 }
 function worldPosition(point){
   if(point.type==="desk-height")return add(point.position,[0,deskLift(),0]);
-  if(point.type==="room-door"){const door=roomDoors.get(point.key);return roomDoorPart(door,door.leaf).center;}
+  if(point.type==="room-door")return roomDoorHit(roomDoors.get(point.key)).center;
   if(point.type==="bed"&&point.poses)return point.poses[bedFor(point.key)].center;
   if(point.type==="cabinet"||point.type==="dining-extension"||point.type==="recliner"&&point.open)return cabinetWorldPose(point).center;
   if(point.type==="swing"){
@@ -6085,12 +6120,17 @@ function blockedView(eye,ray,max){
   }
   return false;
 }
+function roomDoorHit(door){
+  if(!door.pocket||door.progress<.5)return roomDoorPart(door,door.leaf);
+  const handle=roomDoorPart(door,door.pocket.handle);
+  return {...handle,size:[Math.max(.057,handle.size[0]),Math.max(.071,handle.size[1]),.21]};
+}
 function pickWorld(eye,ray,reach=2.8){
   let picked,best=reach;
   for(const point of worldInteractions){
     if(!canUseInteraction(point)||point.normal&&dot(ray,point.normal)>-.20)continue;
     const door=point.type==="room-door"?roomDoors.get(point.key):null;
-    const part=door?roomDoorPart(door,door.leaf):point.type==="cabinet"||point.type==="dining-extension"?cabinetWorldPose(point):point.poses?.[bedFor(point.key)];
+    const part=door?roomDoorHit(door):point.type==="cabinet"||point.type==="dining-extension"?cabinetWorldPose(point):point.poses?.[bedFor(point.key)];
     const distance=traceHit(eye,ray,part?.center??worldPosition(point),part?.size||point.hit,part?.yaw??point.yaw??0);
     if(distance>=best||blockedView(eye,ray,Math.max(0,distance-.025)))continue;
     best=distance;picked=point;
@@ -6455,8 +6495,9 @@ function makeRobotGrid(boxes,{height=robotHeight,radius=robotRadius,pathStep=.09
   for (const source of boxes) {
     const layer=source.group;
     if(["upper","ceiling","false-ceiling","robot","replaced-door","corridor"].includes(layer)||robotFloor(source))continue;
-    if(layer==="room-door"&&!source.doorCollider)continue;
-    const door=layer==="room-door"?roomDoors.get(source.control):workstationPose(layer);
+    const hinged=layer==="room-door"||layer==="pocket-door";
+    if(hinged&&!source.doorCollider)continue;
+    const door=hinged?roomDoors.get(source.control):workstationPose(layer);
     const box=door?roomDoorPart(door,source,door.motion?0:door.progress):source;
     const doors=doorsFor(box.joinery);
     if (box.cabinetPose&&box.cabinetPose!==cabinetPose(box.cabinetDoor)) continue;
