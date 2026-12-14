@@ -3664,7 +3664,7 @@ function visibleRoomInteractions(){
   const room=walk.active?walk.room?.id:focusedRoom?.id||joineryLightRooms[subject];
   if(!room)return [];
   const selected=walk.active?null:joinery.find(item=>item.id===subject);
-  return interactionPoints.filter(point=>point.room===room&&(!selected||(point.type==="door"&&point.key===selected.id)||(point.type==="cabinet"&&point.joinery===selected.id)||(selected.id==="kids"&&point.type==="mirror")));
+  return interactionPoints.filter(point=>canUseInteraction(point)&&point.room===room&&(!selected||(point.type==="door"&&point.key===selected.id)||(point.type==="cabinet"&&point.joinery===selected.id)||(selected.id==="kids"&&point.type==="mirror")));
 }
 function openWalkPanel(title){
   if(document.pointerLockElement===canvas)document.exitPointerLock();
@@ -5775,9 +5775,12 @@ function renderServiceJoinery(model){
   // The narrow window-side opening is the access point for the corner pull-out.
   windowWall.span(blindCorner+.027,cornerEnd-.027,.49,.508,.31,baseDepth+cornerTravel-.335,
     {cabinetDoor:"kitchen-corner-door",cabinetPose:"open"});
-  windowWall.slideBay("kitchen-window-drawer-a","Tandem drawer",inch(46),inch(70),[8,8]);
-  windowWall.slideBay("kitchen-window-drawer-b","Tandem drawer",inch(70),inch(94),[8,8]);
-  windowWall.upper("kitchen-window-shelf","Shelf cabinet",inch(94),inch(110),skirting,lowerTop,baseDepth);
+  const drawerEnd=cornerEnd+inch(32);
+  windowWall.slideBay("kitchen-window-tandem","32 in Tandem drawer",cornerEnd,drawerEnd,[8,8]);
+  windowWall.upper("kitchen-window-shelf","32 in shelf cabinet",drawerEnd,towerStart,skirting,lowerTop,baseDepth,{pair:true});
+  const shelfY=(lowerTop+skirting)/2;
+  windowWall.span(drawerEnd+.018,towerStart-.018,shelfY-.009,shelfY+.009,baseDepth-.052,.018,
+    {furniture:"kitchen-window-interior-shelf"});
   windowWall.slideBay("kitchen-basket","Drawer and wicker baskets",inch(110),inch(132),[4,4,6]);
   const kw=model.confirmedDimensions.openings.find(opening=>opening.tag==="KW");
   const center=4.4905-model.boxes[kw.index].center[2];
@@ -5789,14 +5792,73 @@ function renderServiceJoinery(model){
     windowWall.upper("kitchen-window-loft-"+(i+1),"Kitchen window loft",start,divisions[i+1],windowHead,ceiling,
       i===4?baseDepth:loftDepth,{pair:i===2||i===3});
   }
-  const mixerBottom=upperLow-inch(24);
-  windowWall.span(towerStart,towerEnd,counter,mixerBottom,baseDepth,0,cornerFront);
-  windowWall.openBox(towerStart,towerEnd,mixerBottom,upperLow,baseDepth);
+  const microwaveBottom=upperLow-inch(24);
+  windowWall.span(towerStart,towerEnd,counter,microwaveBottom,baseDepth,0,cornerFront);
+  windowWall.openBox(towerStart,towerEnd,microwaveBottom,upperLow,baseDepth);
   windowWall.openBox(towerStart,towerEnd,upperLow,windowHead,baseDepth);
   const towerCenter=(towerStart+towerEnd)/2;
-  windowWall.part(towerCenter,upperLow+.207,baseDepth-.17,.49,.32,.30,{color:[.25,.28,.26],furniture:"kitchen-microwave",finish:[0,1]});
-  windowWall.part(towerCenter-inch(1.6),upperLow+.208,baseDepth-.017,.366,.226,.009,{color:[.18,.23,.22],furniture:"kitchen-microwave",finish:[0,1]});
-  windowWall.part(towerCenter,mixerBottom+.14,.29,.19,.28,.18,{color:[.57,.61,.56],furniture:"kitchen-mixer",finish:[0,1]});
+  const microwave={furniture:"kitchen-microwave",finish:[0,1]};
+  windowWall.part(towerCenter,microwaveBottom+.207,baseDepth-.17,.49,.32,.30,{...microwave,color:[.25,.28,.26]});
+  windowWall.part(towerCenter-inch(1.6),microwaveBottom+.208,baseDepth-.017,.366,.226,.009,{...microwave,color:[.18,.23,.22]});
+  windowWall.part(towerCenter+.18,microwaveBottom+.285,baseDepth-.017,.078,.042,.009,{...microwave,color:[.31,.38,.32]});
+  windowWall.part(towerCenter+.18,microwaveBottom+.147,baseDepth-.018,.046,.023,.046,{...microwave,color:[.65,.65,.61],circular:true,tilt:Math.PI/2});
+
+  const room="room-kitchen",shutter="kitchen-mixer-shutter",tray="kitchen-mixer-tray";
+  const shutterBottom=upperLow+.023,shutterTop=windowHead-.092;
+  const shutterWidth=towerEnd-towerStart-.056,shutterFace=baseDepth-.015;
+  const cassetteHeight=.104;
+  windowWall.part(towerCenter,windowHead-cassetteHeight/2-.018,baseDepth-.073,shutterWidth,.104,.114,cornerFront);
+  for(const edge of [towerStart+.024,towerEnd-.024]){
+    windowWall.part(edge,(shutterBottom+shutterTop)/2,shutterFace,.014,shutterTop-shutterBottom,.021,
+      {color:metal,finish:[0,1],furniture:"kitchen-mixer-shutter-track"});
+  }
+  const slats=20,slatHeight=(shutterTop-shutterBottom)/slats;
+  for(let i=0;i<slats;i++){
+    const y=shutterBottom+(i+.5)*slatHeight;
+    windowWall.part(towerCenter,y,shutterFace,shutterWidth,slatHeight-.0012,.013,
+      {...cornerFront,furniture:"kitchen-mixer-shutter-slat",cabinetDoor:shutter,cabinetPose:"closed"});
+  }
+  for(const [cabinetPose,y] of [["closed",shutterBottom+.021],["open",shutterTop-.012]]){
+    windowWall.part(towerCenter,y,shutterFace+.014,.14,.018,.024,
+      {color:metal,finish:[0,1],furniture:"kitchen-mixer-shutter-pull",cabinetDoor:shutter,cabinetPose});
+  }
+
+  const trayWidth=.447,trayDepth=.405,trayY=upperLow+.038,trayTravel=.34,trayCenter=.318;
+  for(const sign of [-1,1]){
+    windowWall.part(towerCenter+sign*(trayWidth/2+.012),trayY-.015,trayCenter,.018,.022,trayDepth,
+      {color:metal,finish:[0,1],furniture:"kitchen-mixer-tray-runner"});
+  }
+  for(const [cabinetPose,offset] of [["closed",0],["open",trayTravel]]){
+    const state={cabinetDoor:tray,cabinetPose,finish:[0,1]};
+    const d=trayCenter+offset,front=d+trayDepth/2;
+    windowWall.part(towerCenter,trayY,d,trayWidth,.021,trayDepth,
+      {...state,color:[.62,.49,.34],finish:[2,1],furniture:"kitchen-mixer-tray-platform"});
+    windowWall.part(towerCenter,trayY+.015,front-.009,trayWidth,.027,.021,
+      {...state,color:[.41,.44,.39],furniture:"kitchen-mixer-tray-edge"});
+    windowWall.part(towerCenter,trayY+.01,front+.014,.127,.016,.031,
+      {...state,color:metal,furniture:"kitchen-mixer-tray-pull"});
+    const mixer={...state,furniture:"kitchen-mixer",circular:true};
+    const base=trayY+.0105,mixerD=d-.026;
+    windowWall.part(towerCenter,base+.048,mixerD,.178,.096,.170,{...mixer,color:[.61,.65,.60]});
+    windowWall.part(towerCenter,base+.113,mixerD,.117,.034,.115,{...mixer,color:[.25,.29,.27]});
+    windowWall.part(towerCenter,base+.206,mixerD,.133,.154,.13,{...mixer,color:[.64,.68,.65]});
+    windowWall.part(towerCenter,base+.291,mixerD,.141,.017,.133,{...mixer,color:[.26,.31,.30]});
+    windowWall.part(towerCenter+.08,base+.221,mixerD,.034,.087,.032,{...mixer,circular:false,color:[.30,.37,.33]});
+    windowWall.part(towerCenter,base+.048,mixerD+.086,.034,.030,.016,{...mixer,circular:false,color:metal});
+  }
+  function hit(y,d,size){
+    return {center:windowWall.point(towerCenter,y,d),size,yaw:Math.PI/2};
+  }
+  const closedShutter=hit((shutterBottom+shutterTop)/2,shutterFace,[shutterWidth,shutterTop-shutterBottom,.044]);
+  const openShutter=hit(shutterTop-.012,shutterFace+.014,[shutterWidth,.052,.039]);
+  const closedTray=hit(trayY+.019,trayCenter+trayDepth/2+.014,[trayWidth,.068,.054]);
+  const openTray=hit(trayY+.019,trayCenter+trayTravel+trayDepth/2+.014,[trayWidth,.068,.054]);
+  worldInteractions.push(
+    {id:shutter,key:shutter,room,joinery:"kitchen-loft",type:"cabinet",label:"Mixer shutter",
+      closed:closedShutter,open:openShutter,position:closedShutter.center,retractOnClose:tray},
+    {id:tray,key:tray,room,joinery:"kitchen-loft",type:"cabinet",label:"Mixer tray",
+      closed:closedTray,open:openTray,position:closedTray.center,requiresOpen:shutter}
+  );
 }
 
 
@@ -5939,8 +6001,11 @@ function updateAutomation(){
   renderLightingSwitches();
   refreshLighting();
 }
+function canUseInteraction(point){
+  return !point.requiresOpen||openCabinetDoors.has(point.requiresOpen);
+}
 function activateWorld(point){
-  if(!point)return;
+  if(!point||!canUseInteraction(point))return;
   const {type,key}=point;
   if(type==="desk-height"||type==="swivel-chair"){
     changeWorkstation(type,key);
@@ -5953,7 +6018,10 @@ function activateWorld(point){
     updateDevice(key,!switchIsOn(key));
     updateAutomation();
   }else if(type==="cabinet"||type==="recliner"||type==="dining-extension"){
-    if(openCabinetDoors.has(key))openCabinetDoors.delete(key);else openCabinetDoors.add(key);
+    if(openCabinetDoors.has(key)){
+      openCabinetDoors.delete(key);
+      if(point.retractOnClose)openCabinetDoors.delete(point.retractOnClose);
+    }else openCabinetDoors.add(key);
     updateCollision();refreshLighting();
   }else if(type==="door"){
     const next=point.side?"open-"+point.side:"open-left";
@@ -6020,7 +6088,7 @@ function blockedView(eye,ray,max){
 function pickWorld(eye,ray,reach=2.8){
   let picked,best=reach;
   for(const point of worldInteractions){
-    if(point.normal&&dot(ray,point.normal)>-.20)continue;
+    if(!canUseInteraction(point)||point.normal&&dot(ray,point.normal)>-.20)continue;
     const door=point.type==="room-door"?roomDoors.get(point.key):null;
     const part=door?roomDoorPart(door,door.leaf):point.type==="cabinet"||point.type==="dining-extension"?cabinetWorldPose(point):point.poses?.[bedFor(point.key)];
     const distance=traceHit(eye,ray,part?.center??worldPosition(point),part?.size||point.hit,part?.yaw??point.yaw??0);
@@ -6043,6 +6111,8 @@ function useLabel(point){
   if(point.type==="recliner")return (cabinetPose(point.key)==="open"?"Retract · ":"Extend · ")+point.label;
   if(point.type==="door")return doorsFor(point.key)==="closed"?point.label+(point.side?" · "+point.side+" side":""):"Adjust "+point.label;
   if(point.type==="swing")return "Flip swing backrest";
+  if(point.id==="kitchen-mixer-shutter")return cabinetPose(point.id)==="closed"?"Raise mixer shutter":"Lower mixer shutter";
+  if(point.id==="kitchen-mixer-tray")return cabinetPose(point.id)==="closed"?"Pull out mixer tray":"Retract mixer tray";
   if(point.id==="kids-seat-lid")return cabinetPose(point.id)==="closed"?"Lift window-seat lid":"Lower window-seat lid";
   if(point.type==="cabinet")return (cabinetPose(point.id)==="closed"?"Open · ":"Close · ")+point.label;
   if(point.type==="mirror")return mirrorOpen?"Retract mirror":"Pull out mirror";
@@ -6166,7 +6236,7 @@ function updateHotspots(right,up,back,eye,scale,orthographic){
     const x=(1+dot(right,relative)*factor/aspect())*w/2;
     const y=(1-dot(up,relative)*factor)*h/2;
     if(x<14||x>w-14||y<52||y>h-96)continue;
-    if(point.type==="dining-extension"||point.type==="room-door"||["kids-folding-table","kids-seat-lid"].includes(point.id))button.textContent=useLabel(point);
+    if(point.type==="dining-extension"||point.type==="room-door"||["kids-folding-table","kids-seat-lid","kitchen-mixer-shutter","kitchen-mixer-tray"].includes(point.id))button.textContent=useLabel(point);
     button.hidden=false;
     const bw=button.offsetWidth,bh=button.offsetHeight;
     const l=clamp(x-bw/2,4,w-bw-4), t=clamp(y-bh/2,4,h-bh-4);
@@ -7133,7 +7203,10 @@ try {
     for (const room of roomViews) paletteArea.add(new Option(room.name, room.id));
     for (const [id,palette] of Object.entries(coordinatedPalettes)) paletteChoice.add(new Option(palette.label,id));
     ceilingFixtures = buildSceneLighting(model);
-    interactionPoints = [...worldInteractions.filter(point=>point.type==="dining-extension"||(point.type==="room-door"&&point.room)),...(model.interactions || []),...worldInteractions.filter(point=>point.type==="cabinet")];
+    const priorityInteractions=worldInteractions.filter(point=>point.id.startsWith("kitchen-mixer-"));
+    interactionPoints = [...priorityInteractions,
+      ...worldInteractions.filter(point=>point.type==="dining-extension"||(point.type==="room-door"&&point.room)),
+      ...(model.interactions || []),...worldInteractions.filter(point=>point.type==="cabinet"&&!priorityInteractions.includes(point))];
     robotScene = model;
     lightingCircuits = model.circuits || [];
     for (const circuit of lightingCircuits) circuitSettings.set(circuit.id, { on: true, kelvin: circuit.kelvin });
