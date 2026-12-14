@@ -4833,10 +4833,10 @@ function addPujaDoors(model){
   const halfOpening=header.size[0]/2;
   const reveal=.010,meetingGap=.006,thickness=.042;
   const [,roomEdge]=model.roomViews.find(item=>item.id===room).regions[0];
-  const openingLow=centerZ-halfOpening;
-  const leftHinge=centerZ+halfOpening-reveal;
-  const rightHinge=Math.max(openingLow+reveal,roomEdge+.068);
-  const leafWidth=(leftHinge-rightHinge-meetingGap)/2;
+  // Mirror the wall-side clearance across the original opening's centerline.
+  const hingeInset=Math.max(reveal,roomEdge+.068-(centerZ-halfOpening));
+  const hingeOffset=halfOpening-hingeInset;
+  const leafWidth=hingeOffset-meetingGap/2;
   // The left leaf wraps around the dining face while the right leaf clears the inner return.
   const hingeX=header.center[0]+header.size[2]/2+.045;
   const timber=[.59,.375,.238],stile=[.46,.287,.188],panel=[.63,.417,.273];
@@ -4852,14 +4852,17 @@ function addPujaDoors(model){
   part("filler-panel",[hingeX+.030,(openingTop+leafTop)/2,centerZ],
     [header.size[0]-.046,openingTop-leafTop-.045,.006],{group:"upper",control:"puja-door-filler",color:timber});
 
-  const rightJambWidth=rightHinge-openingLow-thickness/2-.008;
-  part("right-jamb",[hingeX-.040,(leafTop+threshold)/2,openingLow+rightJambWidth/2],
-    [rightJambWidth,leafTop-threshold,.123],{group:"fixed",color:stile});
+  const jambWidth=hingeInset-thickness/2-.008;
+  for(const side of [1,-1]){
+    const jambCenter=centerZ+side*(halfOpening-jambWidth/2);
+    part("side-jamb",[hingeX-.040,(leafTop+threshold)/2,jambCenter],
+      [jambWidth,leafTop-threshold,.123],{group:"fixed",color:stile});
+  }
 
   const placeholders=[["Adi","Dhana","Dhanya","Gaja"],["Santana","Veera","Vijaya","Vidya"]];
   for(const [leafIndex,side] of [1,-1].entries()){
     const key="puja-door-"+(side===1?"left":"right");
-    const hingeZ=side===1?leftHinge:rightHinge;
+    const hingeZ=centerZ+side*hingeOffset;
     const z=hingeZ-side*leafWidth/2;
     function leafPart(name,x,y,depth,size,color,style={}){
       return part(name,[hingeX+x,y,z+depth],size,{control:key,color,...style});
@@ -4873,8 +4876,8 @@ function addPujaDoors(model){
     leafPart("lower-panel-bead",.027,(solidTop+.058)/2,0,[leafWidth-.087,solidTop-.075,.005],timber);
     const insetTop=leafTop-.028,stripHeight=insetTop-solidTop;
     leafPart("upper-panel",.023,solidTop+stripHeight/2,0,[leafWidth-.054,stripHeight,.008],panel);
-    const plaqueZ=side*.075,bellZ=-side*.123;
-    const flutedWidth=.247,step=.021;
+    const plaqueZ=side*leafWidth*.19,bellZ=-side*leafWidth*.32;
+    const flutedWidth=leafWidth*.65,step=flutedWidth/12;
     for(let i=-5;i<=5;i++){
       leafPart("lakshmi-flute",.029,solidTop+stripHeight/2,plaqueZ+i*step,[.012,stripHeight,.009],timber,
         {roundingPlane:"xz",rounding:[.003,.003,.004,.004]});
