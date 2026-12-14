@@ -2561,104 +2561,6 @@ function residenceArtwork(){
   return artworkAtlas;
 }
 
-const lakshmiForms=["Adi","Dhana","Dhanya","Gaja","Santana","Veera","Vijaya","Vidya"];
-let pujaArtAtlas;
-function pujaPlaqueArtwork(){
-  if(pujaArtAtlas)return pujaArtAtlas;
-  const atlas=document.createElement("canvas");
-  atlas.width=512;atlas.height=256;
-  const ctx=atlas.getContext("2d");
-  const gold="#e5b96e",bright="#f5d695",shadow="#77502f",deep="#442d23";
-  function ellipse(x,y,rx,ry,angle,fill){
-    ctx.beginPath();ctx.ellipse(x,y,rx,ry,angle,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
-  }
-  function path(fill,stroke,shape){
-    const geometry=new Path2D(shape);
-    if(fill){ctx.fillStyle=fill;ctx.fill(geometry);}
-    if(stroke){ctx.strokeStyle=stroke;ctx.stroke(geometry);}
-  }
-  function lotus(x,y,scale){
-    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
-    for(const side of [-1,1]){
-      for(const [offset,angle] of [[0,.22],[5,.56],[11,1.15]])ellipse(side*offset,-2,4.1,12,side*angle,gold);
-    }
-    path(shadow,bright,"M-17,2 Q0,11 17,2 Q14,10 0,13 Q-14,10 -17,2Z");
-    ctx.restore();
-  }
-  function elephant(x,side){
-    ctx.save();ctx.translate(x,0);ctx.scale(side,1);
-    path(gold,shadow,"M0 84 Q-4 76 2 72 Q5 64 12 65 Q21 65 21 75 L21 86 L16 86 L15 78 L9 79 L9 86 L5 86 L5 78 Q0 80 -1 87 Q-7 91 -8 85 Q-4 86 0 84Z");
-    ellipse(6,73,3,4,-.2,shadow);
-    ellipse(1,73,1,1,0,deep);
-    ctx.restore();
-  }
-  function motifs(index){
-    ctx.lineWidth=1.4;
-    if(index===0){
-      lotus(26,65,.56);lotus(102,65,.56);
-    }else if(index===1){
-      path(gold,shadow,"M17 79 L35 79 L33 83 Q39 91 32 96 L20 96 Q13 91 19 83Z");
-      for(const [x,y] of [[98,71],[103,76],[97,81],[105,85],[99,90]])ellipse(x,y,2.8,2,0,bright);
-    }else if(index===2){
-      for(const x of [25,102]){
-        path(null,bright,"M"+x+" 68 v23");
-        for(const side of [-1,1])for(let i=0;i<3;i++){
-          ellipse(x+side*3,72+i*5,2,4.4,-side*.57,gold);
-        }
-      }
-    }else if(index===3){
-      elephant(30,-1);elephant(98,1);
-    }else if(index===4){
-      ellipse(78,61,5.7,6.0,0,bright);
-      path(gold,shadow,"M74 66 Q82 63 86 72 L82 77 Q75 76 69 73Z");
-    }else if(index===5){
-      path(gold,shadow,"M18 68 Q28 65 36 68 L35 79 Q30 85 27 88 Q20 85 18 79Z");
-      path(null,bright,"M27 69 V83 M20 75 H34");
-      path(null,bright,"M96 89 L107 66 M96 76 L105 81");
-      path(gold,null,"M107 66 L107 74 L103 70Z");
-    }else if(index===6){
-      for(const x of [24,103]){
-        path(null,bright,"M"+x+" 67 v25");
-        path(gold,shadow,"M"+x+" 66 l12 3 -5 5 5 3 -12 -1 Z");
-      }
-    }else{
-      path(gold,shadow,"M15 73 Q23 68 30 73 Q38 68 44 73 L44 87 Q37 83 30 88 Q23 83 15 87Z");
-      path(null,bright,"M30 73 V87 M19 76 L26 77 M34 77 L40 76");
-    }
-  }
-  for(const [index,name] of lakshmiForms.entries()){
-    ctx.save();
-    ctx.translate(index%4*128,Math.floor(index/4)*128);
-    const bronze=ctx.createLinearGradient(0,0,128,128);
-    bronze.addColorStop(0,"#745035");bronze.addColorStop(.38,"#513523");bronze.addColorStop(1,"#2e241d");
-    ctx.fillStyle=bronze;ctx.fillRect(0,0,128,128);
-    ctx.strokeStyle="#c39553";ctx.lineWidth=1.8;ctx.strokeRect(6,6,116,116);
-    path(null,"#957041","M13 105 V58 Q13 40 30 33 Q42 29 44 19 Q55 18 64 11 Q73 18 84 19 Q86 29 98 33 Q115 40 115 58 V105");
-    ellipse(64,42,21,22,0,"#875b35");
-    ellipse(64,42,18,19,0,"#aa7743");
-    ctx.lineWidth=3.6;
-    path(null,gold,"M56 54 Q46 51 42 45 L36 39 M72 54 Q82 51 86 45 L92 39 M53 58 Q44 64 37 60 L32 55 M75 58 Q84 64 91 60 L96 55");
-    for(const [x,y] of [[36,39],[92,39],[32,55],[96,55]])ellipse(x,y,2.8,3.7,0,bright);
-    path(shadow,gold,"M49 74 Q40 69 30 75 Q22 81 37 90 Q51 96 64 87 Q77 96 91 90 Q106 81 98 75 Q88 69 79 74Z");
-    path(gold,shadow,"M58 49 L54 53 Q49 61 51 69 L44 76 Q48 85 64 86 Q80 85 84 76 L77 69 Q79 61 74 53 L70 49Z");
-    path("#bc8a54",bright,"M55 55 Q60 69 75 76 M60 56 Q65 67 78 72");
-    ellipse(64,42,7.6,9.2,0,bright);
-    path(gold,shadow,"M54 36 L57 28 L61 28 L64 22 L68 28 L72 28 L74 36Z");
-    path(null,deep,"M60 40 h1.8 M67 40 h1.8 M62 46 q2 1.7 4 0");
-    ellipse(64,39,1,1.25,0,"#a7543b");
-    path(null,bright,"M57 55 Q64 61 71 55 M55 58 Q64 66 73 58");
-    ctx.lineWidth=1;
-    lotus(64,86,1.33);
-    motifs(index);
-    for(const dot of [16,24,104,112])ellipse(dot,103,1.35,1.35,0,gold);
-    ctx.fillStyle="#f6dda9";ctx.font="600 10px Georgia, serif";ctx.textAlign="center";
-    ctx.fillText(name+" Lakshmi",64,115);
-    ctx.restore();
-  }
-  pujaArtAtlas=atlas;
-  return atlas;
-}
-
 function createRenderer(boxes) {
   const gl = canvas.getContext("webgl", { alpha: true, powerPreference: "low-power" });
   const buffers=[],textures=[],shaders=[];
@@ -2720,7 +2622,7 @@ function createRenderer(boxes) {
     varying float emission;
     varying vec2 surfaceFinish;
     varying vec3 panelPattern;
-    uniform sampler2D materialPalette, roomMap, reflectionMap, artworkMap, pujaArtMap;
+    uniform sampler2D materialPalette, roomMap, reflectionMap, artworkMap;
     uniform vec4 reflectionClip;
     uniform vec2 reflectionPixels;
     uniform bool showReflection;
@@ -2816,12 +2718,7 @@ function createRenderer(boxes) {
         }
         material = mix(material, swatch.rgb * surfaceFinish.y * textureShade, roomFacing ? swatch.a : 0.0);
       }
-      if (panelPattern.z > 8.5) {
-        float tile = floor(panelPattern.z - 8.5);
-        vec2 origin = vec2(mod(tile, 4.0), floor(tile / 4.0));
-        vec2 uv = (origin + mix(vec2(.014), vec2(.986), panelPattern.xy)) / vec2(4.0,2.0);
-        material = texture2D(pujaArtMap, uv).rgb;
-      } else if (panelPattern.z > 7.5) {
+      if (panelPattern.z > 7.5) {
         vec2 edge = abs(fract((worldPosition.xz + vec2(6.3755,6.2095)) / .60 + .5) - .5) * .60;
         vec2 filterWidth = ${derivatives?"clamp(fwidth(worldPosition.xz), vec2(.0005), vec2(.031))":"vec2(.006)"};
         vec2 grout = 1.0 - smoothstep(vec2(.0015), vec2(.0015) + filterWidth, edge);
@@ -2962,7 +2859,7 @@ function createRenderer(boxes) {
     const opacity = Number(alpha);
     const start = positions.length / 3;
     const edges = [];
-    for (const { center, size, color = [0.88, 0.84, 0.75], yaw = 0, tilt = 0, emissive = false, finish = [0,1], rounding, roundingPlane, circular, glassFace, doorPattern = 0, mirrorNormal, archCorner, profileOutline, artwork, artworkTop, tiledFloor, lakshmi, artworkSpan=[0,1] } of parts) {
+    for (const { center, size, color = [0.88, 0.84, 0.75], yaw = 0, tilt = 0, emissive = false, finish = [0,1], rounding, roundingPlane, circular, glassFace, doorPattern = 0, mirrorNormal, archCorner, profileOutline, artwork, artworkTop, tiledFloor, artworkSpan=[0,1] } of parts) {
       const cosine = Math.cos(yaw);
       const sine = Math.sin(yaw);
       const tiltCos = Math.cos(tilt), tiltSin = Math.sin(tilt);
@@ -2990,7 +2887,6 @@ function createRenderer(boxes) {
             finishes.push(finish[0], finish[1] * shade);
             const [x,y] = mesh.points[index];
             if(tiledFloor&&ny>.5)doorTextures.push(0,0,8);
-            else if(Number.isInteger(lakshmi)&&nz>.5)doorTextures.push(x/size[0]+.5,.5-y/size[1],lakshmi+9);
             else if(artwork&&(artworkTop?ny>.5:nz>.5)){
               const [top,bottom]=artworkSpan;
               const vertical=artworkTop?.5-mesh.points[index][2]/size[2]:.5-y/size[1];
@@ -3040,7 +2936,7 @@ function createRenderer(boxes) {
   bindAttribute("finish", finishes, 2);
   bindAttribute("doorTexture", doorTextures);
   const uniforms = Object.fromEntries(
-    ["eye", "right", "up", "back", "projection", "orthographic", "skyLight", "sunLight", "sunDirection", "lamps[0]", "windows[0]", "lampStrength", "windowStrength", "roomRegions[0]", "roomRegionCount", "showWireframe", "showCeilingSymbols", "wireColor", "lampColors[0]", "lampCount", "emitterOn", "emitterColor", "materialPalette", "roomMap", "artworkMap", "pujaArtMap", "finishMapBounds", "paletteRows", "paletteRoom", "paletteColumns", "poseOffset", "poseRotation", "poseLift", "poseRoll", "materialOpacity","reflectionMap","reflectionClip","reflectionPixels","showReflection"].map(name => [name, gl.getUniformLocation(program, name)])
+    ["eye", "right", "up", "back", "projection", "orthographic", "skyLight", "sunLight", "sunDirection", "lamps[0]", "windows[0]", "lampStrength", "windowStrength", "roomRegions[0]", "roomRegionCount", "showWireframe", "showCeilingSymbols", "wireColor", "lampColors[0]", "lampCount", "emitterOn", "emitterColor", "materialPalette", "roomMap", "artworkMap", "finishMapBounds", "paletteRows", "paletteRoom", "paletteColumns", "poseOffset", "poseRotation", "poseLift", "poseRoll", "materialOpacity","reflectionMap","reflectionClip","reflectionPixels","showReflection"].map(name => [name, gl.getUniformLocation(program, name)])
   );
   gl.enable(gl.DEPTH_TEST);
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -3079,11 +2975,6 @@ function createRenderer(boxes) {
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,residenceArtwork());
-  gl.generateMipmap(gl.TEXTURE_2D);
-  createLookup(4, uniforms.pujaArtMap);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,pujaPlaqueArtwork());
   gl.generateMipmap(gl.TEXTURE_2D);
   const texture = createLookup(0, uniforms.materialPalette);
   const sceneAreas = ["", ...roomViews.map(room => room.id)];
@@ -3188,6 +3079,7 @@ function createRenderer(boxes) {
     let transparent = false;
     gl.uniform1i(uniforms.showReflection,0);
     let previousActor = "";
+    let clippedPujaEntry=false;
     gl.uniform2f(uniforms.poseOffset,0,0);
     gl.uniform2f(uniforms.poseRotation,1,0);
     gl.uniform1f(uniforms.poseLift,0);
@@ -3213,6 +3105,10 @@ function createRenderer(boxes) {
       gl.uniform1i(uniforms.showReflection,Boolean(reflection));
       if(reflection)useMirrorTexture(reflection);
       if (rack&&!rackLowered) continue;
+      if(pujaEntry!==clippedPujaEntry){
+        gl.uniform1i(uniforms.roomRegionCount,pujaEntry?0:focusedRoom.regions.length);
+        clippedPujaEntry=pujaEntry;
+      }
       const actor=layer==="robot"||layer==="swing-back"||layer==="swing-arm"||layer==="desk-lift"||layer==="swivel-chair"?layer:(layer==="fan"||layer==="room-door")?control:"";
       if(actor!==previousActor){
         const fan=fanPivots.get(actor);
@@ -3247,6 +3143,7 @@ function createRenderer(boxes) {
       gl.disable(gl.BLEND);
       gl.depthMask(true);
     }
+    if(clippedPujaEntry)gl.uniform1i(uniforms.roomRegionCount,focusedRoom.regions.length);
     useMirrorTexture(null);
   }
 
@@ -3399,8 +3296,11 @@ function placeWalker(roomId,entry=false){
   const label=anchor&&robotScene.rooms[anchor[1]];
   if(!room||!label)return;
   buildWalkGrid();
-  const [x,,z]=entry?[.34,0,5.97]:label.position;
-  const spot=walk.grid.nearest([x,z],room.regions);
+  const [x,,z]=label.position;
+  const entryDoor=entry?roomDoors.get(mainEntranceDoorId):null;
+  // Spawn on the doorway centerline, one step inside the threshold.
+  const destination=entryDoor?[entryDoor.leaf.center[0],room.regions[0][3]-.20]:[x,z];
+  const spot=walk.grid.nearest(destination,room.regions);
   if(spot<0){
     walkLocation.textContent="No clear standing area in "+room.name;
     return;
@@ -3408,17 +3308,20 @@ function placeWalker(roomId,entry=false){
   [walk.x,walk.z]=walk.grid.position(spot);
   camera.target=[walk.x,walkEyeHeight(),walk.z];
   stopWalking();
-  const preferred=entry?0:room.yaw||0;
-  let best=-Infinity;
-  for(let i=0;i<12;i++){
-    const yaw=preferred+i*Math.PI/6;
-    let ahead=0;
-    for(let distance=.12;distance<=1.70;distance+=.12){
-      if(!pointIsFree(walk.x-Math.sin(yaw)*distance,walk.z-Math.cos(yaw)*distance))break;
-      ahead=distance;
+  camera.yaw=entry?0:room.yaw||0;
+  if(!entry){
+    const preferred=camera.yaw;
+    let best=-Infinity;
+    for(let i=0;i<12;i++){
+      const yaw=preferred+i*Math.PI/6;
+      let ahead=0;
+      for(let distance=.12;distance<=1.70;distance+=.12){
+        if(!pointIsFree(walk.x-Math.sin(yaw)*distance,walk.z-Math.cos(yaw)*distance))break;
+        ahead=distance;
+      }
+      const score=ahead+.30*Math.cos(yaw-preferred);
+      if(score>best){best=score;camera.yaw=yaw;}
     }
-    const score=ahead+.30*Math.cos(yaw-preferred);
-    if(score>best){best=score;camera.yaw=yaw;}
   }
   camera.pitch=.035;
   if(roomId==="room-balcony")camera.yaw=-Math.PI/2;
@@ -4170,6 +4073,7 @@ function addCrockery(model){
 
 
 const roomDoors=new Map();
+const mainEntranceDoorId="room-door-181";
 const reduceDoorMotion=matchMedia("(prefers-reduced-motion: reduce)");
 function roomDoorTransform(door,progress=door.progress){
   if(door.slide)return {angle:0,offset:scale(door.slide,progress)};
@@ -4928,8 +4832,13 @@ function addPujaDoors(model){
   const leafTop=2.10,solidTop=.90,threshold=.009;
   const halfOpening=header.size[0]/2;
   const reveal=.010,meetingGap=.006,thickness=.042;
-  const leafWidth=halfOpening-reveal-meetingGap/2;
-  const hingeX=model.roomViews.find(item=>item.id===room).regions[0][2]-.081;
+  const [,roomEdge]=model.roomViews.find(item=>item.id===room).regions[0];
+  const openingLow=centerZ-halfOpening;
+  const leftHinge=centerZ+halfOpening-reveal;
+  const rightHinge=Math.max(openingLow+reveal,roomEdge+.068);
+  const leafWidth=(leftHinge-rightHinge-meetingGap)/2;
+  // The left leaf wraps around the dining face while the right leaf clears the inner return.
+  const hingeX=header.center[0]+header.size[2]/2+.045;
   const timber=[.59,.375,.238],stile=[.46,.287,.188],panel=[.63,.417,.273];
   const brass=[.76,.55,.30],rim=[.87,.66,.39],patina=[.37,.25,.14];
 
@@ -4943,15 +4852,20 @@ function addPujaDoors(model){
   part("filler-panel",[hingeX+.030,(openingTop+leafTop)/2,centerZ],
     [header.size[0]-.046,openingTop-leafTop-.045,.006],{group:"upper",control:"puja-door-filler",color:timber});
 
+  const rightJambWidth=rightHinge-openingLow-thickness/2-.008;
+  part("right-jamb",[hingeX-.040,(leafTop+threshold)/2,openingLow+rightJambWidth/2],
+    [rightJambWidth,leafTop-threshold,.123],{group:"fixed",color:stile});
+
+  const placeholders=[["Adi","Dhana","Dhanya","Gaja"],["Santana","Veera","Vijaya","Vidya"]];
   for(const [leafIndex,side] of [1,-1].entries()){
     const key="puja-door-"+(side===1?"left":"right");
-    const hingeZ=centerZ+side*(halfOpening-reveal);
+    const hingeZ=side===1?leftHinge:rightHinge;
     const z=hingeZ-side*leafWidth/2;
     function leafPart(name,x,y,depth,size,color,style={}){
       return part(name,[hingeX+x,y,z+depth],size,{control:key,color,...style});
     }
     const leaf=leafPart("leaf",0,(leafTop+threshold)/2,0,[leafWidth,leafTop-threshold,thickness],stile,{doorCollider:true});
-    roomDoors.set(key,{hinge:[hingeX,0,hingeZ],swing:side*Math.PI/2,progress:0,target:0,motion:null,leaf});
+    roomDoors.set(key,{hinge:[hingeX,0,hingeZ],swing:side===1?-11*Math.PI/12:-Math.PI/2,progress:0,target:0,motion:null,leaf});
     worldInteractions.push({id:key,key,room,type:"room-door",label:side===1?"Left Puja door":"Right Puja door"});
 
     // A solid lower panel and smooth rails surround the two upper columns.
@@ -4959,7 +4873,7 @@ function addPujaDoors(model){
     leafPart("lower-panel-bead",.027,(solidTop+.058)/2,0,[leafWidth-.087,solidTop-.075,.005],timber);
     const insetTop=leafTop-.028,stripHeight=insetTop-solidTop;
     leafPart("upper-panel",.023,solidTop+stripHeight/2,0,[leafWidth-.054,stripHeight,.008],panel);
-    const plaqueZ=-side*.054,bellZ=side*.131;
+    const plaqueZ=side*.075,bellZ=-side*.123;
     const flutedWidth=.247,step=.021;
     for(let i=-5;i<=5;i++){
       leafPart("lakshmi-flute",.029,solidTop+stripHeight/2,plaqueZ+i*step,[.012,stripHeight,.009],timber,
@@ -4973,9 +4887,9 @@ function addPujaDoors(model){
     }
 
     for(const [row,y] of [1.063,1.349,1.635,1.921].entries()){
-      const index=leafIndex*4+row;
-      leafPart("relief-frame",.041,y,plaqueZ,[flutedWidth-.039,.244,.012],brass);
-      leafPart("lakshmi-relief",.051,y,plaqueZ,[flutedWidth-.054,.228,.007],brass,{lakshmi:index});
+      leafPart("image-frame",.041,y,plaqueZ,[flutedWidth-.039,.244,.012],brass);
+      leafPart("lakshmi-placeholder",.050,y,plaqueZ,[flutedWidth-.061,.222,.007],[.58,.49,.36],
+        {placeholderFor:placeholders[leafIndex][row]+" Lakshmi"});
       leafPart("bell-pin",.043,y+.071,bellZ,[.023,.011,.029],rim);
       leafPart("bell-drop",.055,y+.046,bellZ,[.009,.040,.009],brass,{circular:true});
       for(const [dy,width,height,tone] of [

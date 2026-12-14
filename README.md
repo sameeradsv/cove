@@ -95,7 +95,7 @@ The kitchen fridge uses full-height left and right doors in the existing applian
 
 ## Walkthrough doors and controls
 
-Click or tap a room door to switch between closed and open at 90 degrees. The doors start open and their positions affect walking and cleaning routes. The balcony slider opens one bay. Aim with Mouse look and press E to interact from the centre reticle. The reticle appears while Mouse look is active.
+Click or tap a room door to switch between closed and open at 90 degrees. The doors start open and their positions affect walking and cleaning routes. Enter house starts just inside the main entrance, facing the drawing room. The balcony slider opens one bay. Aim with Mouse look and press E to interact from the centre reticle. The reticle appears while Mouse look is active.
 
 The crockery cabinet follows the dining wall to the hand-wash jamb. Its right end curves on the room-facing side and stays square against the wall. The common-area electrical overlay shows W-07 source locations. In the walkthrough, a common-area panel mounts only to the face indicated in the drawing where that wall exists in Cove. Unmounted marks remain visible in the Electrical view. The restored guest-suite partition carries the living-room panel on its W-07 wall face. The dining panel also provides access to the Puja circuits in the simulation.
 
@@ -129,4 +129,4 @@ The main bedroom uses matching 100 mm-thick ledges for the modeled Casio keyboar
 
 The guest Murphy bed has a 600 mm-tall loft up to the false ceiling and a plain two-panel wardrobe-style front in the stowed position. The loft doors open separately. Three shaded downlights below the loft turn on when the bed is deployed. The main bedroom floating bed uses a continuous warm U-shaped rope light. The kids’ window seat opens with one lid hinged along the window. The pull-out mirror ends at the 2,100 mm window head, and the loft continues to the room corner.
 
-The Puja entry has two independently hinged inward-opening leaves. Each has a solid timber base from floor level to 900 mm and four Ashta Lakshmi reliefs on a fluted strip with a brass bell beside each. The leaves close at 2,100 mm and a fixed panel fills the opening up to 2,400 mm. Click either leaf in the walkthrough to open it. The eight forms follow the [Ashtalakshmi Temple listing](https://www.incredibleindia.gov.in/en/tamil-nadu/chennai/ashtalakshmi-temple).
+The Puja entry has two independently hinged leaves. The left leaf folds 165° out toward dining. The right leaf swings inward with clearance from the Puja wall. Each has a solid 900 mm timber base, four blank Ashta Lakshmi image mounts on the fluted hinge-side strip, and four brass bells toward the handle. The leaves reach 2,100 mm, with a fixed panel above to 2,400 mm. Click either leaf in the walkthrough to open it.
